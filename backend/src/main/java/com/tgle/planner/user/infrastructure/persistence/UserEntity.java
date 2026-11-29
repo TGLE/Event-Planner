@@ -1,6 +1,7 @@
 package com.tgle.planner.user.infrastructure.persistence;
 
-import com.tgle.planner.user.domain.Role;
+import com.tgle.planner.user.enums.ProfileVisibility;
+import com.tgle.planner.user.enums.Role;
 import com.tgle.planner.token.domain.TokenType;
 import jakarta.persistence.*;
 import lombok.*;
@@ -24,6 +25,9 @@ public class UserEntity {
     @Column(name = "id", nullable = false, updatable = false)
     private Long id;
 
+    @Column(name = "public_id", nullable = false, updatable = false, unique = true)
+    private Long publicId;
+
     @Column(name = "first_name", nullable = false)
     private String firstName;
 
@@ -44,6 +48,10 @@ public class UserEntity {
     )
     @Column(name = "role")
     private List<Role> roles;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "visibility", nullable = false)
+    private ProfileVisibility visibility;
 
     @Column(name = "locked", nullable = false)
     private boolean locked;

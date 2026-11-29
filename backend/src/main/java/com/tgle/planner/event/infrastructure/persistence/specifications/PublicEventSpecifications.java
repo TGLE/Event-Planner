@@ -24,6 +24,11 @@ public final class PublicEventSpecifications {
                 .and(EventSpecifications.hasEntryType(criteria.entryType()));
     }
 
+    public static Specification<EventEntity> filter(Long organizerId, PublicEventSearchCriteria criteria) {
+        return filter(criteria)
+                .and(EventSpecifications.hasOrganizer(organizerId));
+    }
+
     public static Specification<EventEntity> isPublic() {
         return (root, query, cb) ->
                 cb.equal(root.get("visibility"), EventVisibility.PUBLIC);

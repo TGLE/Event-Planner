@@ -7,7 +7,6 @@ import com.tgle.planner.event.domain.enums.EventVisibility;
 import com.tgle.planner.event.presentation.search.EventSortOption;
 import com.tgle.planner.event.presentation.validator.EventCapacityRange;
 import com.tgle.planner.event.presentation.validator.EventTimeSearchRange;
-import com.tgle.planner.event.presentation.validator.NullOrNotBlank;
 import jakarta.validation.constraints.PositiveOrZero;
 import jakarta.validation.constraints.Size;
 

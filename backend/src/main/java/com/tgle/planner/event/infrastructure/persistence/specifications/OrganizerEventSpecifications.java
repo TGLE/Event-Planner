@@ -8,7 +8,7 @@ import org.springframework.data.jpa.domain.Specification;
 public final class OrganizerEventSpecifications {
     private OrganizerEventSpecifications() {}
 
-    public static Specification<EventEntity> filter(EventSearchCriteria criteria, Long organizerId) {
+    public static Specification<EventEntity> filter(Long organizerId, EventSearchCriteria criteria) {
         return Specification
                 .where(EventSpecifications.hasOrganizer(organizerId))
                 .and(EventSpecifications.matchesSearch(criteria.search()))

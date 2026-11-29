@@ -14,6 +14,7 @@ import com.tgle.planner.token.domain.Token;
 import com.tgle.planner.token.domain.TokenType;
 import com.tgle.planner.user.domain.User;
 import com.tgle.planner.token.application.service.TokenService;
+import com.tgle.planner.user.domain.data.UserCreateData;
 import com.tgle.planner.user.infrastructure.security.UserPrincipal;
 import com.tgle.planner.user.application.service.UserService;
 import lombok.RequiredArgsConstructor;
@@ -38,12 +39,8 @@ public class AuthenticationService {
 
     @Transactional
     public void register(RegisterCommand command) {
-        User user = userService.registerUser(
-                command.firstName(),
-                command.lastName(),
-                command.email(),
-                command.password()
-        );
+        UserCreateData data = new UserCreateData(command.firstName(), command.lastName(), command.email());
+        User user = userService.registerUser(data, command.password());
         String token = tokenService.issueVerificationToken(user.getId());
         applicationEventPublisher.publishEvent(
                 new VerifyEmailRequestedEvent(user.getFullName(), user.getEmail(), token)

@@ -1,5 +1,6 @@
 package com.tgle.planner.event.presentation.validator;
 
+import com.tgle.planner.core.validator.NullOrNotBlank;
 import jakarta.validation.ConstraintValidator;
 import jakarta.validation.ConstraintValidatorContext;
 import org.openapitools.jackson.nullable.JsonNullable;

@@ -21,30 +21,22 @@ import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.test.web.servlet.client.RestTestClient;
 
 import java.time.Duration;
+import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
 public class PublicEventGetControllerTest extends BaseEventControllerTest {
 
-    PublicEventGetControllerTest(
-            RestTestClient restTestClient,
-            UserJpaRepository userJpaRepository,
-            EventJpaRepository eventJpaRepository,
-            JwtTestUtil jwtTestUtil
-    ) {
-        super(restTestClient, userJpaRepository, eventJpaRepository, jwtTestUtil);
-    }
-
     @Test
     void shouldReturnResultWhenFindingOnlyPublishedPublicEvent() {
-        eventJpaRepository.save(EventTestFactory.createPublishedPublic(1L, organizer));
-        eventJpaRepository.save(EventTestFactory.createPublishedPrivate(2L, organizer));
-        eventJpaRepository.save(EventTestFactory.createDefault(3L, organizer));
-        eventJpaRepository.save(EventTestFactory.createFinishedPublic(4L, organizer));
-        eventJpaRepository.save(EventTestFactory.createCancelledPublic(5L, organizer));
-        eventJpaRepository.save(EventTestFactory.publishedBuilder(6L, organizer)
-                .state(EventState.DELETED)
-                .build());
+        eventJpaRepository.saveAll(List.of(
+                EventTestFactory.createPublishedPublic(1L, organizer),
+                EventTestFactory.createPublishedPrivate(2L, organizer),
+                EventTestFactory.createDefault(3L, organizer),
+                EventTestFactory.createFinishedPublic(4L, organizer),
+                EventTestFactory.createCancelledPublic(5L, organizer),
+                EventTestFactory.createDeletedPublishedPublic(6L, organizer)
+        ));
 
         restTestClient.get()
                 .uri(EVENT_PATH)
@@ -65,19 +57,16 @@ public class PublicEventGetControllerTest extends BaseEventControllerTest {
 
         @Test
         void shouldReturnResultWhenFilteringBySearchTerm() {
-            eventJpaRepository.save(EventTestFactory.publishedPublicBuilder(1L, organizer)
-                    .title("The FESTIVAL of LEGENDS").build());
-            eventJpaRepository.save(EventTestFactory.publishedPublicBuilder(2L, organizer)
-                    .title("The Party").build());
-            eventJpaRepository.save(EventTestFactory.publishedPublicBuilder(3L, organizer)
-                    .description("The festival closes soon!").build());
+            eventJpaRepository.saveAll(List.of(
+                    EventTestFactory.publishedPublicBuilder(1L, organizer)
+                            .title("The FESTIVAL of LEGENDS").build(),
+                    EventTestFactory.publishedPublicBuilder(2L, organizer)
+                            .title("The Party").build(),
+                    EventTestFactory.publishedPublicBuilder(3L, organizer)
+                            .description("The festival closes soon!").build()
+            ));
 
-            restTestClient.get()
-                    .uri(uriBuilder -> uriBuilder
-                            .path(EVENT_PATH)
-                            .queryParam("search", "festival")
-                            .build())
-                    .exchange()
+            getPublicEvents("search", "festival")
                     .expectStatus().isOk()
                     .expectBody(new ParameterizedTypeReference<JsonPage<PublicEventSummaryResponse>>() {})
                     .value(response -> {
@@ -91,19 +80,16 @@ public class PublicEventGetControllerTest extends BaseEventControllerTest {
 
         @Test
         void shouldReturnResultWhenFilteringByLocation() {
-            eventJpaRepository.save(EventTestFactory.publishedPublicBuilder(1L, organizer)
-                    .location("Rooftop").build());
-            eventJpaRepository.save(EventTestFactory.publishedPublicBuilder(2L, organizer)
-                    .location("pArTy house").build());
-            eventJpaRepository.save(EventTestFactory.publishedPublicBuilder(3L, organizer)
-                    .location("Graveyard").build());
+            eventJpaRepository.saveAll(List.of(
+                    EventTestFactory.publishedPublicBuilder(1L, organizer)
+                            .location("Rooftop").build(),
+                    EventTestFactory.publishedPublicBuilder(2L, organizer)
+                            .location("pArTy house").build(),
+                    EventTestFactory.publishedPublicBuilder(3L, organizer)
+                            .location("Graveyard").build()
+            ));
 
-            restTestClient.get()
-                    .uri(uriBuilder -> uriBuilder
-                            .path(EVENT_PATH)
-                            .queryParam("location", "party")
-                            .build())
-                    .exchange()
+            getPublicEvents("location", "party")
                     .expectStatus().isOk()
                     .expectBody(new ParameterizedTypeReference<JsonPage<PublicEventSummaryResponse>>() {})
                     .value(response -> {
@@ -117,17 +103,14 @@ public class PublicEventGetControllerTest extends BaseEventControllerTest {
 
         @Test
         void shouldReturnResultWhenFilteringByStartTime() {
-            eventJpaRepository.save(EventTestFactory.publishedPublicBuilder(1L, organizer)
-                    .startTime(TimeTestConfig.TEST_NOW.minus(Duration.ofDays(1))).build());
-            eventJpaRepository.save(EventTestFactory.publishedPublicBuilder(2L, organizer)
-                    .startTime(TimeTestConfig.TEST_NOW.plus(Duration.ofDays(1))).build());
+            eventJpaRepository.saveAll(List.of(
+                    EventTestFactory.publishedPublicBuilder(1L, organizer)
+                            .startTime(TimeTestConfig.TEST_NOW.minus(Duration.ofDays(1))).build(),
+                    EventTestFactory.publishedPublicBuilder(2L, organizer)
+                            .startTime(TimeTestConfig.TEST_NOW.plus(Duration.ofDays(1))).build()
+            ));
 
-            restTestClient.get()
-                    .uri(uriBuilder -> uriBuilder
-                            .path(EVENT_PATH)
-                            .queryParam("startsAfter", TimeTestConfig.TEST_NOW)
-                            .build())
-                    .exchange()
+            getPublicEvents("startsAfter", TimeTestConfig.TEST_NOW)
                     .expectStatus().isOk()
                     .expectBody(new ParameterizedTypeReference<JsonPage<PublicEventSummaryResponse>>() {})
                     .value(response -> {
@@ -141,17 +124,14 @@ public class PublicEventGetControllerTest extends BaseEventControllerTest {
 
         @Test
         void shouldReturnResultWhenFilteringByCapacity() {
-            eventJpaRepository.save(EventTestFactory.publishedPublicBuilder(1L, organizer)
-                    .capacity(50).build());
-            eventJpaRepository.save(EventTestFactory.publishedPublicBuilder(2L, organizer)
-                    .capacity(100).build());
+            eventJpaRepository.saveAll(List.of(
+                    EventTestFactory.publishedPublicBuilder(1L, organizer)
+                            .capacity(50).build(),
+                    EventTestFactory.publishedPublicBuilder(2L, organizer)
+                            .capacity(100).build()
+            ));
 
-            restTestClient.get()
-                    .uri(uriBuilder -> uriBuilder
-                            .path(EVENT_PATH)
-                            .queryParam("minCapacity", 75)
-                            .build())
-                    .exchange()
+            getPublicEvents("minCapacity", 75)
                     .expectStatus().isOk()
                     .expectBody(new ParameterizedTypeReference<JsonPage<PublicEventSummaryResponse>>() {})
                     .value(response -> {
@@ -165,17 +145,14 @@ public class PublicEventGetControllerTest extends BaseEventControllerTest {
 
         @Test
         void shouldReturnResultWhenFilteringByEntryType() {
-            eventJpaRepository.save(EventTestFactory.publishedPublicBuilder(1L, organizer)
-                    .entryType(EventEntryType.FREE).build());
-            eventJpaRepository.save(EventTestFactory.publishedPublicBuilder(2L, organizer)
-                    .entryType(EventEntryType.TICKET_REQUIRED).build());
+            eventJpaRepository.saveAll(List.of(
+                    EventTestFactory.publishedPublicBuilder(1L, organizer)
+                            .entryType(EventEntryType.FREE).build(),
+                    EventTestFactory.publishedPublicBuilder(2L, organizer)
+                            .entryType(EventEntryType.TICKET_REQUIRED).build()
+            ));
 
-            restTestClient.get()
-                    .uri(uriBuilder -> uriBuilder
-                            .path(EVENT_PATH)
-                            .queryParam("entryType", EventEntryType.TICKET_REQUIRED)
-                            .build())
-                    .exchange()
+            getPublicEvents("entryType", EventEntryType.TICKET_REQUIRED)
                     .expectStatus().isOk()
                     .expectBody(new ParameterizedTypeReference<JsonPage<PublicEventSummaryResponse>>() {})
                     .value(response -> {
@@ -197,13 +174,7 @@ public class PublicEventGetControllerTest extends BaseEventControllerTest {
                         .build());
             }
 
-            restTestClient.get()
-                    .uri(uriBuilder -> uriBuilder
-                            .path(EVENT_PATH)
-                            .queryParam("page", 1)
-                            .queryParam("size", 2)
-                            .build())
-                    .exchange()
+            getPublicEvents("page", 1, "size", 2)
                     .expectStatus().isOk()
                     .expectBody(new ParameterizedTypeReference<JsonPage<PublicEventSummaryResponse>>() {})
                     .value(response -> {
@@ -219,24 +190,20 @@ public class PublicEventGetControllerTest extends BaseEventControllerTest {
 
         @Test
         void shouldReturnResultWhenSortingByOldestFirst() {
-            eventJpaRepository.save(EventTestFactory.publishedPublicBuilder(1L, organizer)
-                    .dates(EventDatesEmbeddable.builder()
-                            .publishedAt(TimeTestConfig.TEST_NOW.minus(Duration.ofDays(2)))
-                            .build())
-                    .build());
+            eventJpaRepository.saveAll(List.of(
+                    EventTestFactory.publishedPublicBuilder(1L, organizer)
+                            .dates(EventDatesEmbeddable.builder()
+                                    .publishedAt(TimeTestConfig.TEST_NOW.minus(Duration.ofDays(2)))
+                                    .build())
+                            .build(),
+                    EventTestFactory.publishedPublicBuilder(2L, organizer)
+                            .dates(EventDatesEmbeddable.builder()
+                                    .publishedAt(TimeTestConfig.TEST_NOW.minus(Duration.ofDays(1)))
+                                    .build())
+                            .build()
+            ));
 
-            eventJpaRepository.save(EventTestFactory.publishedPublicBuilder(2L, organizer)
-                    .dates(EventDatesEmbeddable.builder()
-                            .publishedAt(TimeTestConfig.TEST_NOW.minus(Duration.ofDays(1)))
-                            .build())
-                    .build());
-
-            restTestClient.get()
-                    .uri(uriBuilder -> uriBuilder
-                            .path(EVENT_PATH)
-                            .queryParam("sortOption", EventSortOption.OLDEST)
-                            .build())
-                    .exchange()
+            getPublicEvents("sortOption", EventSortOption.OLDEST)
                     .expectStatus().isOk()
                     .expectBody(new ParameterizedTypeReference<JsonPage<PublicEventSummaryResponse>>() {})
                     .value(response -> {
@@ -249,12 +216,7 @@ public class PublicEventGetControllerTest extends BaseEventControllerTest {
 
         @Test
         void shouldReturnEmptyResultWhenNoEventsMatch() {
-            restTestClient.get()
-                    .uri(uriBuilder -> uriBuilder
-                            .path(EVENT_PATH)
-                            .queryParam("search", "Empty")
-                            .build())
-                    .exchange()
+            getPublicEvents("search", "Empty")
                     .expectStatus().isOk()
                     .expectBody(new ParameterizedTypeReference<JsonPage<PublicEventSummaryResponse>>() {})
                     .value(response -> {
@@ -266,13 +228,10 @@ public class PublicEventGetControllerTest extends BaseEventControllerTest {
 
     @Test
     void shouldReturnBadRequestWhenStartsAfterComesAfterStartsBefore() {
-        restTestClient.get()
-                .uri(uriBuilder -> uriBuilder
-                        .path(EVENT_PATH)
-                        .queryParam("startsAfter", TimeTestConfig.TEST_NOW.plus(Duration.ofDays(2)))
-                        .queryParam("startsBefore", TimeTestConfig.TEST_NOW.plus(Duration.ofDays(1)))
-                        .build())
-                .exchange()
+        getPublicEvents(
+                "startsAfter", TimeTestConfig.TEST_NOW.plus(Duration.ofDays(2)),
+                "startsBefore", TimeTestConfig.TEST_NOW.plus(Duration.ofDays(1))
+        )
                 .expectStatus().isBadRequest()
                 .expectBody(ErrorResponse.class)
                 .value(response -> {
@@ -285,13 +244,7 @@ public class PublicEventGetControllerTest extends BaseEventControllerTest {
 
     @Test
     void shouldReturnBadRequestWhenMinCapacityIsGreaterThanMaxCapacity() {
-        restTestClient.get()
-                .uri(uriBuilder -> uriBuilder
-                        .path(EVENT_PATH)
-                        .queryParam("minCapacity", 100)
-                        .queryParam("maxCapacity", 50)
-                        .build())
-                .exchange()
+        getPublicEvents("minCapacity", 100, "maxCapacity", 50)
                 .expectStatus().isBadRequest()
                 .expectBody(ErrorResponse.class)
                 .value(response -> {
@@ -299,5 +252,20 @@ public class PublicEventGetControllerTest extends BaseEventControllerTest {
                     assertThat(response.errorCode()).isEqualTo(ErrorCode.VALIDATION_FAILED.getCode());
                     assertThat(response.validationErrors()).containsEntry("capacityRange", "Invalid capacity range");
                 });
+    }
+
+    private RestTestClient.ResponseSpec getPublicEvents(Object... queryParams) {
+        return restTestClient.get()
+                .uri(uriBuilder -> {
+                    uriBuilder
+                            .path(EVENT_PATH);
+                    for (int i = 0; i < queryParams.length; i += 2) {
+                        String key = String.valueOf(queryParams[i]);
+                        String value = String.valueOf(queryParams[i + 1]);
+                        uriBuilder.queryParam(key, value);
+                    }
+                    return uriBuilder.build();
+                })
+                .exchange();
     }
 }

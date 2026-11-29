@@ -9,6 +9,7 @@ import com.tgle.planner.event.factory.EventTestFactory;
 import com.tgle.planner.event.infrastructure.persistence.entity.EventEntity;
 import com.tgle.planner.event.infrastructure.persistence.repository.EventJpaRepository;
 import com.tgle.planner.event.presentation.dto.response.EventResponse;
+import com.tgle.planner.helpers.EventTestAssertions;
 import com.tgle.planner.user.infrastructure.persistence.UserJpaRepository;
 import com.tgle.planner.util.JwtTestUtil;
 import org.junit.jupiter.api.BeforeEach;
@@ -19,17 +20,6 @@ import org.springframework.test.web.servlet.client.RestTestClient;
 import static org.assertj.core.api.Assertions.assertThat;
 
 public class EventDeleteControllerTest extends BaseEventControllerTest {
-
-    private EventEntity event;
-
-    EventDeleteControllerTest(
-            RestTestClient restTestClient,
-            UserJpaRepository userJpaRepository,
-            EventJpaRepository eventJpaRepository,
-            JwtTestUtil jwtTestUtil
-    ) {
-        super(restTestClient, userJpaRepository, eventJpaRepository, jwtTestUtil);
-    }
 
     @Test
     void shouldReturnOkWhenEventIsActive() {
@@ -71,35 +61,35 @@ public class EventDeleteControllerTest extends BaseEventControllerTest {
 
         @BeforeEach
         void setUpOtherUser() {
-            otherAccessToken = createOtherUserAccessToken();
+            otherAccessToken = createOtherUserAccessToken(2L);
         }
 
         @Test
         void shouldReturnNotFoundForDraftPrivate() {
             event = eventJpaRepository.save(EventTestFactory.createDefault(1L, organizer));
 
-            expectEventNotFound(delete(otherAccessToken));
+            EventTestAssertions.expectEventNotFound(delete(otherAccessToken));
         }
 
         @Test
         void shouldReturnNotFoundForDraftPublic() {
             event = eventJpaRepository.save(EventTestFactory.createDraftPublic(1L, organizer));
 
-            expectEventNotFound(delete(otherAccessToken));
+            EventTestAssertions.expectEventNotFound(delete(otherAccessToken));
         }
 
         @Test
         void shouldReturnNotFoundForPublishedPrivate() {
             event = eventJpaRepository.save(EventTestFactory.createPublishedPrivate(1L, organizer));
 
-            expectEventNotFound(delete(otherAccessToken));
+            EventTestAssertions.expectEventNotFound(delete(otherAccessToken));
         }
 
         @Test
         void shouldReturnForbiddenForPublishedPublic() {
             event = eventJpaRepository.save(EventTestFactory.createPublishedPublic(1L, organizer));
 
-            expectEventForbidden(delete(otherAccessToken));
+            EventTestAssertions.expectEventForbidden(delete(otherAccessToken));
         }
     }
 
@@ -110,7 +100,7 @@ public class EventDeleteControllerTest extends BaseEventControllerTest {
                 .headers(httpHeaders -> httpHeaders.setBearerAuth(accessToken))
                 .exchange();
 
-        expectEventNotFound(response);
+        EventTestAssertions.expectEventNotFound(response);
     }
 
     private RestTestClient.ResponseSpec delete(String accessToken) {
@@ -118,9 +108,5 @@ public class EventDeleteControllerTest extends BaseEventControllerTest {
                 .uri(eventPath(event.getPublicId()))
                 .headers(httpHeaders -> httpHeaders.setBearerAuth(accessToken))
                 .exchange();
-    }
-
-    private static String eventPath(Long publicId) {
-        return EVENT_PATH + "/" + publicId;
     }
 }

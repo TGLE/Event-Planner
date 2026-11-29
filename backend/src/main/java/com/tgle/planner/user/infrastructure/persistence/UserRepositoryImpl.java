@@ -3,7 +3,13 @@ package com.tgle.planner.user.infrastructure.persistence;
 import com.tgle.planner.core.errorhandling.exception.ResourceNotFoundException;
 import com.tgle.planner.user.domain.User;
 import com.tgle.planner.user.domain.UserRepository;
+import com.tgle.planner.user.infrastructure.projections.PublicUserSummary;
+import com.tgle.planner.user.infrastructure.specifications.UserSpecifications;
+import com.tgle.planner.user.presentation.search.UserSearchCriteria;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Repository;
 
 import java.util.*;
@@ -27,6 +33,20 @@ public class UserRepositoryImpl implements UserRepository {
     public Optional<User> findByEmail(String email) {
         return userJpaRepository.findByEmail(email)
                 .map(userMapper::toDomainEntity);
+    }
+
+    @Override
+    public Optional<User> findByPublicId(Long publicId) {
+        return userJpaRepository.findByPublicId(publicId)
+                .map(userMapper::toDomainEntity);
+    }
+
+    @Override
+    public Page<PublicUserSummary> searchUsers(UserSearchCriteria criteria, Pageable pageable) {
+        Specification<UserEntity> specification = UserSpecifications.search(criteria);
+        return userJpaRepository.findBy(specification, query -> query
+                .as(PublicUserSummary.class)
+                .page(pageable));
     }
 
     @Override

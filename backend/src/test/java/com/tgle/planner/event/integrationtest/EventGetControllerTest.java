@@ -1,7 +1,5 @@
 package com.tgle.planner.event.integrationtest;
 
-import com.tgle.planner.core.errorhandling.ErrorCode;
-import com.tgle.planner.core.errorhandling.ErrorResponse;
 import com.tgle.planner.event.baseintegration.BaseEventControllerTest;
 import com.tgle.planner.event.domain.enums.EventState;
 import com.tgle.planner.event.domain.enums.EventStatus;
@@ -11,6 +9,7 @@ import com.tgle.planner.event.infrastructure.persistence.entity.EventEntity;
 import com.tgle.planner.event.infrastructure.persistence.repository.EventJpaRepository;
 import com.tgle.planner.event.presentation.dto.response.EventResponse;
 import com.tgle.planner.event.presentation.dto.response.PublicEventResponse;
+import com.tgle.planner.helpers.EventTestAssertions;
 import com.tgle.planner.user.infrastructure.persistence.UserJpaRepository;
 import com.tgle.planner.util.JwtTestUtil;
 import org.junit.jupiter.api.BeforeEach;
@@ -21,17 +20,6 @@ import org.springframework.test.web.servlet.client.RestTestClient;
 import static org.assertj.core.api.Assertions.assertThat;
 
 public class EventGetControllerTest extends BaseEventControllerTest {
-
-    private EventEntity event;
-
-    EventGetControllerTest(
-            RestTestClient restTestClient,
-            UserJpaRepository userJpaRepository,
-            EventJpaRepository eventJpaRepository,
-            JwtTestUtil jwtTestUtil
-    ) {
-        super(restTestClient, userJpaRepository, eventJpaRepository, jwtTestUtil);
-    }
 
     @Nested
     class WhenUserIsOrganizer {
@@ -158,35 +146,35 @@ public class EventGetControllerTest extends BaseEventControllerTest {
         void shouldReturnNotFoundForDraftPublic() {
             event = eventJpaRepository.save(EventTestFactory.createDraftPublic(1L, organizer));
 
-            expectEventNotFound(getEvent());
+            EventTestAssertions.expectEventNotFound(getEvent());
         }
 
         @Test
         void shouldReturnNotFoundForPublishedPrivate() {
             event = eventJpaRepository.save(EventTestFactory.createPublishedPrivate(1L, organizer));
 
-            expectEventNotFound(getEvent());
+            EventTestAssertions.expectEventNotFound(getEvent());
         }
 
         @Test
         void shouldReturnNotFoundForCancelledPrivate() {
             event = eventJpaRepository.save(EventTestFactory.createCancelled(1L, organizer));
 
-            expectEventNotFound(getEvent());
+            EventTestAssertions.expectEventNotFound(getEvent());
         }
 
         @Test
         void shouldReturnNotFoundForFinishedPrivate() {
             event = eventJpaRepository.save(EventTestFactory.createFinished(1L, organizer));
 
-            expectEventNotFound(getEvent());
+            EventTestAssertions.expectEventNotFound(getEvent());
         }
 
         @Test
         void shouldReturnNotFoundForDeleted() {
             event = eventJpaRepository.save(EventTestFactory.createDeleted(1L, organizer));
 
-            expectEventNotFound(getEvent());
+            EventTestAssertions.expectEventNotFound(getEvent());
         }
     }
 
@@ -196,7 +184,7 @@ public class EventGetControllerTest extends BaseEventControllerTest {
 
         @BeforeEach
         void setUpOtherUser() {
-            otherAccessToken = createOtherUserAccessToken();
+            otherAccessToken = createOtherUserAccessToken(2L);
         }
 
         @Test
@@ -230,42 +218,42 @@ public class EventGetControllerTest extends BaseEventControllerTest {
         void shouldReturnNotFoundForDraftPrivate() {
             event = eventJpaRepository.save(EventTestFactory.createDefault(1L, organizer));
 
-            expectEventNotFound(getEvent(otherAccessToken));
+            EventTestAssertions.expectEventNotFound(getEvent(otherAccessToken));
         }
 
         @Test
         void shouldReturnNotFoundForDraftPublic() {
             event = eventJpaRepository.save(EventTestFactory.createDraftPublic(1L, organizer));
 
-            expectEventNotFound(getEvent(otherAccessToken));
+            EventTestAssertions.expectEventNotFound(getEvent(otherAccessToken));
         }
 
         @Test
         void shouldReturnNotFoundForPublishedPrivate() {
             event = eventJpaRepository.save(EventTestFactory.createPublishedPrivate(1L, organizer));
 
-            expectEventNotFound(getEvent(otherAccessToken));
+            EventTestAssertions.expectEventNotFound(getEvent(otherAccessToken));
         }
 
         @Test
         void shouldReturnNotFoundForCancelledPrivate() {
             event = eventJpaRepository.save(EventTestFactory.createCancelled(1L, organizer));
 
-            expectEventNotFound(getEvent(otherAccessToken));
+            EventTestAssertions.expectEventNotFound(getEvent(otherAccessToken));
         }
 
         @Test
         void shouldReturnNotFoundForFinishedPrivate() {
             event = eventJpaRepository.save(EventTestFactory.createFinished(1L, organizer));
 
-            expectEventNotFound(getEvent(otherAccessToken));
+            EventTestAssertions.expectEventNotFound(getEvent(otherAccessToken));
         }
 
         @Test
         void shouldReturnNotFoundForDeleted() {
             event = eventJpaRepository.save(EventTestFactory.createDeleted(1L, organizer));
 
-            expectEventNotFound(getEvent(otherAccessToken));
+            EventTestAssertions.expectEventNotFound(getEvent(otherAccessToken));
         }
     }
 
@@ -276,7 +264,7 @@ public class EventGetControllerTest extends BaseEventControllerTest {
                 .headers(httpHeaders -> httpHeaders.setBearerAuth(accessToken))
                 .exchange();
 
-        expectEventNotFound(response);
+        EventTestAssertions.expectEventNotFound(response);
     }
 
     private RestTestClient.ResponseSpec getEvent() {
@@ -290,9 +278,5 @@ public class EventGetControllerTest extends BaseEventControllerTest {
                 .uri(eventPath(event.getPublicId()))
                 .headers(httpHeaders -> httpHeaders.setBearerAuth(accessToken))
                 .exchange();
-    }
-
-    private static String eventPath(Long publicId) {
-        return EVENT_PATH + "/" + publicId;
     }
 }

@@ -23,6 +23,8 @@ public interface MailpitInterface {
         registry.add("spring.mail.port", () -> mailpit.getMappedPort(1025));
     }
 
+    void awaitAsyncIdle();
+
     default RestClient getMailpitClient() {
         return RestClient.builder()
                 .baseUrl("http://" + mailpit.getHost() + ":" + mailpit.getMappedPort(8025))
@@ -30,7 +32,8 @@ public interface MailpitInterface {
     }
 
     @AfterEach
-    default void clearMailpit() {
+    default void clearMailpitAfter() {
+        awaitAsyncIdle();
         getMailpitClient().delete()
                 .uri("/api/v1/messages")
                 .retrieve()

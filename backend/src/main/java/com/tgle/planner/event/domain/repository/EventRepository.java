@@ -16,6 +16,7 @@ public interface EventRepository {
     Optional<Event> findByPublicId(Long publicId);
     Page<EventSummary> findOrganizerEvents(Long organizerId, EventSearchCriteria criteria, Pageable pageable);
     Page<PublicEventSummary> findPublicEvents(PublicEventSearchCriteria criteria, Pageable pageable);
+    Page<PublicEventSummary> findPublicEvents(Long organizerId, PublicEventSearchCriteria criteria, Pageable pageable);
     Event save(Event event);
     List<Event> saveAll(List<Event> events);
 }

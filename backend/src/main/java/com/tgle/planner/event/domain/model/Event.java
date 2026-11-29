@@ -44,8 +44,8 @@ public class Event {
     private Event(Long id, Long publicId, String title, String location, String description, String imagePath,
                   Instant startTime, Instant endTime, Capacity capacity, EventVisibility visibility,
                   EventEntryType entryType, EventStatus status, EventState state, Long organizerId,
-                  EventDates dates) {
-
+                  EventDates dates
+    ) {
         EventValidator.validateTitle(title);
         EventValidator.validateLocation(location);
         EventValidator.validateDescription(description);
@@ -190,7 +190,7 @@ public class Event {
     }
 
     public EventAccess resolveAccessFor(Long userId) {
-        boolean owner = userId != null && isOwner(userId);
+        boolean owner = isOwner(userId);
 
         if (!owner && !isPubliclyVisible()) {
             throw new EventNotViewableException("Event could not be found");
@@ -220,7 +220,7 @@ public class Event {
     }
 
     public boolean isOwner(Long userId) {
-        return organizerId.equals(userId);
+        return userId != null && userId.equals(organizerId);
     }
 
     public boolean isPubliclyVisible() {

@@ -3,6 +3,7 @@ package com.tgle.planner.authentication;
 import static org.awaitility.Awaitility.await;
 import static org.assertj.core.api.Assertions.assertThat;
 
+import com.tgle.planner.ApiPaths;
 import com.tgle.planner.BaseIntegrationTest;
 import com.tgle.planner.authentication.presentation.dto.AuthenticationResponse;
 import com.tgle.planner.authentication.presentation.dto.LoginRequest;
@@ -12,9 +13,9 @@ import com.tgle.planner.core.dto.ApiResponse;
 import com.tgle.planner.mailpit.MailpitInterface;
 import com.tgle.planner.mailpit.MailpitMessageResponse;
 import com.tgle.planner.mailpit.MailpitSummaryResponse;
-import com.tgle.planner.token.infrastructure.persistence.TokenJpaRepository;
+import com.tgle.planner.user.enums.ProfileVisibility;
+import com.tgle.planner.user.enums.Role;
 import com.tgle.planner.user.infrastructure.persistence.UserJpaRepository;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.MediaType;
@@ -28,40 +29,46 @@ import java.util.regex.Pattern;
 
 public class AuthenticationControllerTest extends BaseIntegrationTest implements MailpitInterface {
 
-    private static final String AUTH_PATH = "/api/v1/auth";
+    private static final String AUTH_PATH = ApiPaths.AUTH;
     private static final Pattern OTP_PATTERN = Pattern.compile("\\b\\d{6}\\b");
 
-    private final UserJpaRepository userJpaRepository;
-    private final TokenJpaRepository tokenJpaRepository;
+    @Autowired
+    private UserJpaRepository userJpaRepository;
 
-    AuthenticationControllerTest(
-            RestTestClient restTestClient,
-            UserJpaRepository userJpaRepository,
-            TokenJpaRepository tokenJpaRepository
-    ) {
-        super(restTestClient);
-        this.userJpaRepository = userJpaRepository;
-        this.tokenJpaRepository = tokenJpaRepository;
-    }
+    @Test
+    void shouldReturnOkRegisteringDefaultUser() {
+        String firstName = "John";
+        String lastName = "Doe";
+        String userEmail = "JohnDoe@gmail.com";
+        String userPassword = "password123";
+        RegisterRequest request = new RegisterRequest(firstName, lastName, userEmail, userPassword, userPassword);
 
-    @BeforeEach
-    void setUp() {
-        tokenJpaRepository.deleteAllInBatch();
-        userJpaRepository.deleteAllInBatch();
+        register(request)
+                .expectStatus().isOk();
+
+        assertThat(userJpaRepository.findByEmail(userEmail))
+                .hasValueSatisfying(user -> {
+                    assertThat(user.getId()).isNotNull();
+                    assertThat(user.getFirstName()).isEqualTo(firstName);
+                    assertThat(user.getLastName()).isEqualTo(lastName);
+                    assertThat(user.getEmail()).isEqualTo(userEmail);
+                    assertThat(user.getPassword()).isNotEqualTo(userPassword);
+                    assertThat(user.getRoles()).containsExactly(Role.USER);
+                    assertThat(user.getVisibility()).isEqualTo(ProfileVisibility.PRIVATE);
+                    assertThat(user.isEnabled()).isFalse();
+                    assertThat(user.isLocked()).isFalse();
+                });
     }
 
     @Test
     void shouldRegisterAndVerifyAndLoginUser() {
+        String firstName = "John";
+        String lastName = "Doe";
         String userEmail = "JohnDoe@gmail.com";
         String userPassword = "password123";
-        RegisterRequest request = new RegisterRequest(
-                "John", "Doe", userEmail, userPassword, userPassword
-        );
-        restTestClient.post()
-                .uri(AUTH_PATH + "/register")
-                .contentType(MediaType.APPLICATION_JSON)
-                .body(request)
-                .exchange()
+        RegisterRequest request = new RegisterRequest(firstName, lastName, userEmail, userPassword, userPassword);
+
+        register(request)
                 .expectStatus().isOk()
                 .expectBody(ApiResponse.class)
                 .value(response -> {
@@ -74,9 +81,10 @@ public class AuthenticationControllerTest extends BaseIntegrationTest implements
         assertThat(userJpaRepository.findByEmail(userEmail))
                 .hasValueSatisfying(user -> {
                     assertThat(user.getId()).isNotNull();
-                    assertThat(user.getFirstName()).isEqualTo("John");
-                    assertThat(user.getLastName()).isEqualTo("Doe");
+                    assertThat(user.getFirstName()).isEqualTo(firstName);
+                    assertThat(user.getLastName()).isEqualTo(lastName);
                     assertThat(user.getEmail()).isEqualTo(userEmail);
+                    assertThat(user.getPassword()).isNotEqualTo(userPassword);
                 });
 
         AtomicReference<String> verificationCode = new AtomicReference<>();
@@ -84,7 +92,7 @@ public class AuthenticationControllerTest extends BaseIntegrationTest implements
         await().atMost(Duration.ofSeconds(15))
                 .untilAsserted(() -> {
                     MailpitSummaryResponse summary = getMailpitClient().get()
-                            .uri("/api/v1/messages")
+                            .uri("/api/v1/search?query={q}", "to:" + userEmail)
                             .retrieve()
                             .body(MailpitSummaryResponse.class);
 
@@ -92,10 +100,7 @@ public class AuthenticationControllerTest extends BaseIntegrationTest implements
                     assertThat(summary.messages()).isNotEmpty();
 
                     MailpitSummaryResponse.MailpitMessage verificationEmail = summary.messages().stream()
-                            .filter(message -> message.Subject().toLowerCase().contains("verify")
-                                    && message.Subject().toLowerCase().contains("email"))
-                            .filter(message -> message.To().stream()
-                                    .anyMatch(to -> to.Address().equalsIgnoreCase(userEmail)))
+                            .filter(message -> message.Subject().toLowerCase().contains("verify"))
                             .findFirst().orElseThrow(AssertionError::new);
 
                     assertThat(verificationEmail).isNotNull();
@@ -137,5 +142,13 @@ public class AuthenticationControllerTest extends BaseIntegrationTest implements
                     assertThat(response).isNotNull();
                     assertThat(response.accessToken()).isNotBlank();
                 });
+    }
+
+    private RestTestClient.ResponseSpec register(RegisterRequest request) {
+        return restTestClient.post()
+                .uri(AUTH_PATH + "/register")
+                .contentType(MediaType.APPLICATION_JSON)
+                .body(request)
+                .exchange();
     }
 }

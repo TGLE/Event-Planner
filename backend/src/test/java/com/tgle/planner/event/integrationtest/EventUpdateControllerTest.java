@@ -13,6 +13,7 @@ import com.tgle.planner.event.infrastructure.persistence.entity.EventEntity;
 import com.tgle.planner.event.infrastructure.persistence.repository.EventJpaRepository;
 import com.tgle.planner.event.presentation.dto.request.EventUpdateRequest;
 import com.tgle.planner.event.presentation.dto.response.EventResponse;
+import com.tgle.planner.helpers.EventTestAssertions;
 import com.tgle.planner.user.infrastructure.persistence.UserJpaRepository;
 import com.tgle.planner.util.JwtTestUtil;
 import org.junit.jupiter.api.BeforeEach;
@@ -27,17 +28,6 @@ import java.time.Duration;
 import static org.assertj.core.api.Assertions.assertThat;
 
 public class EventUpdateControllerTest extends BaseEventControllerTest {
-
-    private EventEntity event;
-
-    EventUpdateControllerTest(
-            RestTestClient restTestClient,
-            UserJpaRepository userJpaRepository,
-            EventJpaRepository eventJpaRepository,
-            JwtTestUtil jwtTestUtil
-    ) {
-        super(restTestClient, userJpaRepository, eventJpaRepository, jwtTestUtil);
-    }
 
     @Test
     void shouldReturnOkWhenRequestIsValid() {
@@ -281,7 +271,7 @@ public class EventUpdateControllerTest extends BaseEventControllerTest {
 
         @BeforeEach
         void setUpOtherUser() {
-            otherAccessToken = createOtherUserAccessToken();
+            otherAccessToken = createOtherUserAccessToken(2L);
         }
 
         @Test
@@ -289,7 +279,7 @@ public class EventUpdateControllerTest extends BaseEventControllerTest {
             event = eventJpaRepository.save(EventTestFactory.createDefault(1L, organizer));
             EventUpdateRequest request = createEventUpdateRequestTitleOnly();
 
-            expectEventNotFound(update(request, otherAccessToken));
+            EventTestAssertions.expectEventNotFound(update(request, otherAccessToken));
         }
 
         @Test
@@ -297,7 +287,7 @@ public class EventUpdateControllerTest extends BaseEventControllerTest {
             event = eventJpaRepository.save(EventTestFactory.createDraftPublic(1L, organizer));
             EventUpdateRequest request = createEventUpdateRequestTitleOnly();
 
-            expectEventNotFound(update(request, otherAccessToken));
+            EventTestAssertions.expectEventNotFound(update(request, otherAccessToken));
         }
 
         @Test
@@ -305,7 +295,7 @@ public class EventUpdateControllerTest extends BaseEventControllerTest {
             event = eventJpaRepository.save(EventTestFactory.createPublishedPrivate(1L, organizer));
             EventUpdateRequest request = createEventUpdateRequestTitleOnly();
 
-            expectEventNotFound(update(request, otherAccessToken));
+            EventTestAssertions.expectEventNotFound(update(request, otherAccessToken));
         }
 
         @Test
@@ -313,7 +303,7 @@ public class EventUpdateControllerTest extends BaseEventControllerTest {
             event = eventJpaRepository.save(EventTestFactory.createPublishedPublic(1L, organizer));
             EventUpdateRequest request = createEventUpdateRequestTitleOnly();
 
-            expectEventForbidden(update(request, otherAccessToken));
+            EventTestAssertions.expectEventForbidden(update(request, otherAccessToken));
         }
     }
 
@@ -330,7 +320,7 @@ public class EventUpdateControllerTest extends BaseEventControllerTest {
                 .body(request)
                 .exchange();
 
-        expectEventNotFound(response);
+        EventTestAssertions.expectEventNotFound(response);
     }
 
     private static EventUpdateRequest createEventUpdateRequestTitleOnly() {
@@ -349,9 +339,5 @@ public class EventUpdateControllerTest extends BaseEventControllerTest {
                 })
                 .body(request)
                 .exchange();
-    }
-
-    private static String eventPath(Long publicId) {
-        return EVENT_PATH + "/" + publicId;
     }
 }

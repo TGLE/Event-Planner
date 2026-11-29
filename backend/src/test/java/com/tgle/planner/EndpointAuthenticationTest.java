@@ -10,10 +10,6 @@ import java.util.stream.Stream;
 
 public class EndpointAuthenticationTest extends BaseIntegrationTest {
 
-    protected EndpointAuthenticationTest(RestTestClient restTestClient) {
-        super(restTestClient);
-    }
-
     @ParameterizedTest(name = "{0} {1} requires authentication")
     @MethodSource("protectedEndpoints")
     void shouldReturnUnauthorizedWithoutAccessToken(HttpMethod method, String path) {
@@ -25,14 +21,20 @@ public class EndpointAuthenticationTest extends BaseIntegrationTest {
 
     static Stream<Arguments> protectedEndpoints() {
         return Stream.of(
-                Arguments.of(HttpMethod.POST, "/api/v1/events"),
-                Arguments.of(HttpMethod.PATCH, "/api/v1/events/1"),
-                Arguments.of(HttpMethod.POST, "/api/v1/events/publish"),
-                Arguments.of(HttpMethod.POST, "/api/v1/events/cancel"),
-                Arguments.of(HttpMethod.POST, "/api/v1/events/restore"),
-                Arguments.of(HttpMethod.DELETE, "/api/v1/events/1"),
-                Arguments.of(HttpMethod.GET, "/api/v1/events/me"),
-                Arguments.of(HttpMethod.PATCH, "/api/v1/events/1/image")
+                Arguments.of(HttpMethod.POST, mainPath("/events")),
+                Arguments.of(HttpMethod.PATCH, mainPath("/events/1")),
+                Arguments.of(HttpMethod.POST, mainPath("/events/publish")),
+                Arguments.of(HttpMethod.POST, mainPath("/events/cancel")),
+                Arguments.of(HttpMethod.POST, mainPath("/events/restore")),
+                Arguments.of(HttpMethod.DELETE, mainPath("/events/1")),
+                Arguments.of(HttpMethod.GET, mainPath("/events/me")),
+                Arguments.of(HttpMethod.PATCH, mainPath("/events/1/image")),
+                Arguments.of(HttpMethod.PATCH, mainPath("/me")),
+                Arguments.of(HttpMethod.GET, mainPath("/me"))
         );
+    }
+
+    private static String mainPath(String subPath) {
+        return ApiPaths.BASE + subPath;
     }
 }

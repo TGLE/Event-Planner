@@ -1,6 +1,7 @@
 package com.tgle.planner.core.security;
 
 import com.tgle.planner.user.application.service.UserService;
+import com.tgle.planner.user.domain.data.UserCreateData;
 import lombok.RequiredArgsConstructor;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.stereotype.Component;
@@ -13,6 +14,7 @@ public class UserInitializer implements CommandLineRunner {
 
     @Override
     public void run(String... args) throws Exception {
-        userService.registerAdmin("John", "Admin", "JohnAdmin@gmail.com", "admin123");
+        UserCreateData data = new UserCreateData("John", "Admin", "JohnAdmin@gmail.com");
+        userService.registerAdmin(data, "admin123");
     }
 }

@@ -48,6 +48,15 @@ public class EventLookupService {
         return eventRepository.findPublicEvents(criteria, getSortedPageable(pageable, sort));
     }
 
+    @Transactional(readOnly = true)
+    public Page<PublicEventSummary> findPublicEvents(
+            Long organizerId, PublicEventSearchCriteria criteria, Pageable pageable
+    ) {
+        Sort sort = getPublicSort(criteria.sortOption());
+
+        return eventRepository.findPublicEvents(organizerId, criteria, getSortedPageable(pageable, sort));
+    }
+
     private Pageable getSortedPageable(Pageable pageable, Sort sort) {
         return PageRequest.of(pageable.getPageNumber(), pageable.getPageSize(), sort);
     }

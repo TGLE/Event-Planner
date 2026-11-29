@@ -6,6 +6,7 @@ import com.tgle.planner.event.baseintegration.BaseEventImageControllerTest;
 import com.tgle.planner.event.factory.EventTestFactory;
 import com.tgle.planner.event.infrastructure.persistence.entity.EventEntity;
 import com.tgle.planner.event.infrastructure.persistence.repository.EventJpaRepository;
+import com.tgle.planner.helpers.EventTestAssertions;
 import com.tgle.planner.image.application.ImageStorage;
 import com.tgle.planner.image.factory.ImageTestFactory;
 import com.tgle.planner.user.infrastructure.persistence.UserJpaRepository;
@@ -34,18 +35,6 @@ import java.util.stream.Stream;
 import static org.assertj.core.api.Assertions.assertThat;
 
 public class EventImageUpdateControllerTest extends BaseEventImageControllerTest {
-
-    private EventEntity event;
-
-    EventImageUpdateControllerTest(
-            RestTestClient restTestClient,
-            UserJpaRepository userJpaRepository,
-            EventJpaRepository eventJpaRepository,
-            JwtTestUtil jwtTestUtil,
-            ImageStorage imageStorage
-    ) {
-        super(restTestClient, userJpaRepository, eventJpaRepository, jwtTestUtil, imageStorage);
-    }
 
     @Test
     void shouldUpdateEventImage() {
@@ -238,7 +227,7 @@ public class EventImageUpdateControllerTest extends BaseEventImageControllerTest
         void shouldReturnConflictWhenEventIsCancelled() throws IOException {
             event = saveEventWithImage(EventTestFactory.cancelledBuilder(1L, organizer));
             String oldImagePath = event.getImagePath();
-            Set<Path> filesBefore = listFiles(tempDir);
+            Set<Path> filesBefore = listFiles();
 
             update(imageBody, accessToken)
                     .expectStatus().isEqualTo(409)
@@ -253,14 +242,14 @@ public class EventImageUpdateControllerTest extends BaseEventImageControllerTest
                     .hasValueSatisfying(event -> assertThat(event.getImagePath()).isEqualTo(oldImagePath));
 
             assertThat(tempDir.resolve(oldImagePath)).exists();
-            assertThat(listFiles(tempDir)).isEqualTo(filesBefore);
+            assertThat(listFiles()).isEqualTo(filesBefore);
         }
 
         @Test
         void shouldReturnConflictWhenEventIsFinished() throws IOException {
             event = saveEventWithImage(EventTestFactory.finishedBuilder(1L, organizer));
             String oldImagePath = event.getImagePath();
-            Set<Path> filesBefore = listFiles(tempDir);
+            Set<Path> filesBefore = listFiles();
 
             update(imageBody, accessToken)
                     .expectStatus().isEqualTo(409)
@@ -275,14 +264,14 @@ public class EventImageUpdateControllerTest extends BaseEventImageControllerTest
                     .hasValueSatisfying(event -> assertThat(event.getImagePath()).isEqualTo(oldImagePath));
 
             assertThat(tempDir.resolve(oldImagePath)).exists();
-            assertThat(listFiles(tempDir)).isEqualTo(filesBefore);
+            assertThat(listFiles()).isEqualTo(filesBefore);
         }
 
         @Test
         void shouldReturnConflictWhenEventIsDeleted() throws IOException {
             event = saveEventWithImage(EventTestFactory.deletedBuilder(1L, organizer));
             String oldImagePath = event.getImagePath();
-            Set<Path> filesBefore = listFiles(tempDir);
+            Set<Path> filesBefore = listFiles();
 
             update(imageBody, accessToken)
                     .expectStatus().isEqualTo(409)
@@ -297,7 +286,7 @@ public class EventImageUpdateControllerTest extends BaseEventImageControllerTest
                     .hasValueSatisfying(event -> assertThat(event.getImagePath()).isEqualTo(oldImagePath));
 
             assertThat(tempDir.resolve(oldImagePath)).exists();
-            assertThat(listFiles(tempDir)).isEqualTo(filesBefore);
+            assertThat(listFiles()).isEqualTo(filesBefore);
         }
     }
 
@@ -308,7 +297,7 @@ public class EventImageUpdateControllerTest extends BaseEventImageControllerTest
 
         @BeforeEach
         void setUpOtherUserAndImage() {
-            otherAccessToken = createOtherUserAccessToken();
+            otherAccessToken = createOtherUserAccessToken(2L);
             imageBody = multipartImage(ImageTestFactory.createDefaultJpeg());
         }
 
@@ -316,28 +305,28 @@ public class EventImageUpdateControllerTest extends BaseEventImageControllerTest
         void shouldReturnNotFoundForDraftPrivate() {
             event = eventJpaRepository.save(EventTestFactory.createDefault(1L, organizer));
 
-            expectEventNotFound(update(imageBody, otherAccessToken));
+            EventTestAssertions.expectEventNotFound(update(imageBody, otherAccessToken));
         }
 
         @Test
         void shouldReturnNotFoundForDraftPublic() {
             event = eventJpaRepository.save(EventTestFactory.createDraftPublic(1L, organizer));
 
-            expectEventNotFound(update(imageBody, otherAccessToken));
+            EventTestAssertions.expectEventNotFound(update(imageBody, otherAccessToken));
         }
 
         @Test
         void shouldReturnNotFoundForPublishedPrivate() {
             event = eventJpaRepository.save(EventTestFactory.createPublishedPrivate(1L, organizer));
 
-            expectEventNotFound(update(imageBody, otherAccessToken));
+            EventTestAssertions.expectEventNotFound(update(imageBody, otherAccessToken));
         }
 
         @Test
         void shouldReturnForbiddenForPublishedPublic() {
             event = eventJpaRepository.save(EventTestFactory.createPublishedPublic(1L, organizer));
 
-            expectEventForbidden(update(imageBody, otherAccessToken));
+            EventTestAssertions.expectEventForbidden(update(imageBody, otherAccessToken));
         }
     }
 
@@ -352,7 +341,7 @@ public class EventImageUpdateControllerTest extends BaseEventImageControllerTest
                 .body(multipartImage(ImageTestFactory.createDefaultJpeg()))
                 .exchange();
 
-        expectEventNotFound(response);
+        EventTestAssertions.expectEventNotFound(response);
     }
 
     private RestTestClient.ResponseSpec update(
@@ -397,9 +386,5 @@ public class EventImageUpdateControllerTest extends BaseEventImageControllerTest
                     .map(dir::relativize)
                     .collect(Collectors.toSet());
         }
-    }
-
-    private static String eventImagePath(Long publicId) {
-        return EVENT_PATH + "/" + publicId + "/image";
     }
 }

@@ -6,6 +6,7 @@ import com.tgle.planner.event.baseintegration.BaseEventImageControllerTest;
 import com.tgle.planner.event.factory.EventTestFactory;
 import com.tgle.planner.event.infrastructure.persistence.entity.EventEntity;
 import com.tgle.planner.event.infrastructure.persistence.repository.EventJpaRepository;
+import com.tgle.planner.helpers.EventTestAssertions;
 import com.tgle.planner.image.application.ImageStorage;
 import com.tgle.planner.user.infrastructure.persistence.UserJpaRepository;
 import com.tgle.planner.util.JwtTestUtil;
@@ -18,18 +19,6 @@ import org.springframework.test.web.servlet.client.RestTestClient;
 import static org.assertj.core.api.Assertions.assertThat;
 
 public class EventImageGetControllerTest extends BaseEventImageControllerTest {
-
-    private EventEntity event;
-
-    protected EventImageGetControllerTest(
-            RestTestClient restTestClient,
-            UserJpaRepository userJpaRepository,
-            EventJpaRepository eventJpaRepository,
-            JwtTestUtil jwtTestUtil,
-            ImageStorage imageStorage
-    ) {
-        super(restTestClient, userJpaRepository, eventJpaRepository, jwtTestUtil, imageStorage);
-    }
 
     @Nested
     class WhenUserIsOrganizer {
@@ -112,35 +101,35 @@ public class EventImageGetControllerTest extends BaseEventImageControllerTest {
         void shouldReturnNotFoundForDraftPublic() {
             event = saveEventWithImage(EventTestFactory.defaultPublicBuilder(1L, organizer));
 
-            expectEventNotFound(getEventImage());
+            EventTestAssertions.expectEventNotFound(getEventImage());
         }
 
         @Test
         void shouldReturnNotFoundForPublishedPrivate() {
             event = saveEventWithImage(EventTestFactory.publishedBuilder(1L, organizer));
 
-            expectEventNotFound(getEventImage());
+            EventTestAssertions.expectEventNotFound(getEventImage());
         }
 
         @Test
         void shouldReturnNotFoundForCancelledPrivate() {
             event = saveEventWithImage(EventTestFactory.cancelledBuilder(1L, organizer));
 
-            expectEventNotFound(getEventImage());
+            EventTestAssertions.expectEventNotFound(getEventImage());
         }
 
         @Test
         void shouldReturnNotFoundForFinishedPrivate() {
             event = saveEventWithImage(EventTestFactory.finishedBuilder(1L, organizer));
 
-            expectEventNotFound(getEventImage());
+            EventTestAssertions.expectEventNotFound(getEventImage());
         }
 
         @Test
         void shouldReturnNotFoundForDeleted() {
             event = saveEventWithImage(EventTestFactory.deletedBuilder(1L, organizer));
 
-            expectEventNotFound(getEventImage());
+            EventTestAssertions.expectEventNotFound(getEventImage());
         }
     }
 
@@ -150,7 +139,7 @@ public class EventImageGetControllerTest extends BaseEventImageControllerTest {
 
         @BeforeEach
         void setUpOtherUser() {
-            otherAccessToken = createOtherUserAccessToken();
+            otherAccessToken = createOtherUserAccessToken(2L);
         }
 
         @Test
@@ -178,42 +167,42 @@ public class EventImageGetControllerTest extends BaseEventImageControllerTest {
         void shouldReturnNotFoundForDraftPrivate() {
             event = saveEventWithImage(EventTestFactory.defaultBuilder(1L, organizer));
 
-            expectEventNotFound(getEventImage(otherAccessToken));
+            EventTestAssertions.expectEventNotFound(getEventImage(otherAccessToken));
         }
 
         @Test
         void shouldReturnNotFoundForDraftPublic() {
             event = saveEventWithImage(EventTestFactory.defaultPublicBuilder(1L, organizer));
 
-            expectEventNotFound(getEventImage(otherAccessToken));
+            EventTestAssertions.expectEventNotFound(getEventImage(otherAccessToken));
         }
 
         @Test
         void shouldReturnNotFoundForPublishedPrivate() {
             event = saveEventWithImage(EventTestFactory.publishedBuilder(1L, organizer));
 
-            expectEventNotFound(getEventImage(otherAccessToken));
+            EventTestAssertions.expectEventNotFound(getEventImage(otherAccessToken));
         }
 
         @Test
         void shouldReturnNotFoundForCancelledPrivate() {
             event = saveEventWithImage(EventTestFactory.cancelledBuilder(1L, organizer));
 
-            expectEventNotFound(getEventImage(otherAccessToken));
+            EventTestAssertions.expectEventNotFound(getEventImage(otherAccessToken));
         }
 
         @Test
         void shouldReturnNotFoundForFinishedPrivate() {
             event = saveEventWithImage(EventTestFactory.finishedBuilder(1L, organizer));
 
-            expectEventNotFound(getEventImage(otherAccessToken));
+            EventTestAssertions.expectEventNotFound(getEventImage(otherAccessToken));
         }
 
         @Test
         void shouldReturnNotFoundForDeleted() {
             event = saveEventWithImage(EventTestFactory.deletedBuilder(1L, organizer));
 
-            expectEventNotFound(getEventImage(otherAccessToken));
+            EventTestAssertions.expectEventNotFound(getEventImage(otherAccessToken));
         }
     }
 
@@ -224,7 +213,7 @@ public class EventImageGetControllerTest extends BaseEventImageControllerTest {
                 .headers(httpHeaders -> httpHeaders.setBearerAuth(accessToken))
                 .exchange();
 
-        expectEventNotFound(response);
+        EventTestAssertions.expectEventNotFound(response);
     }
 
     @Test
@@ -280,9 +269,5 @@ public class EventImageGetControllerTest extends BaseEventImageControllerTest {
                 .uri(eventImagePath(event.getPublicId()))
                 .headers(httpHeaders -> httpHeaders.setBearerAuth(accessToken))
                 .exchange();
-    }
-
-    private static String eventImagePath(Long publicId) {
-        return EVENT_PATH + "/" + publicId + "/image";
     }
 }

@@ -1,7 +1,5 @@
 package com.tgle.planner.event.application;
 
-import com.tgle.planner.core.errorhandling.exception.EventNotViewableException;
-import com.tgle.planner.core.errorhandling.exception.ResourceNotFoundException;
 import com.tgle.planner.event.EventView;
 import com.tgle.planner.event.application.dto.command.EventCreateCommand;
 import com.tgle.planner.event.application.dto.command.EventImageUploadCommand;
@@ -18,6 +16,7 @@ import com.tgle.planner.event.infrastructure.persistence.projections.PublicEvent
 import com.tgle.planner.event.presentation.EventMapper;
 import com.tgle.planner.event.presentation.search.EventSearchCriteria;
 import com.tgle.planner.event.presentation.search.PublicEventSearchCriteria;
+import com.tgle.planner.user.domain.User;
 import com.tgle.planner.user.infrastructure.security.UserPrincipal;
 import lombok.RequiredArgsConstructor;
 import org.springframework.core.io.Resource;

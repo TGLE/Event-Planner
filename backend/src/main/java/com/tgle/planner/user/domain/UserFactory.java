@@ -1,5 +1,7 @@
 package com.tgle.planner.user.domain;
 
+import com.tgle.planner.user.domain.data.UserCreateData;
+import com.tgle.planner.user.enums.Role;
 import org.springframework.stereotype.Component;
 
 import java.util.List;
@@ -7,11 +9,11 @@ import java.util.List;
 @Component
 public class UserFactory {
 
-    public User createDefault(String firstName, String lastName, String email, String password) {
-        return User.create(firstName, lastName, email, password, List.of(Role.USER), false);
+    public User createDefault(UserCreateData data, Long publicId, String password) {
+        return User.create(data, publicId, password, List.of(Role.USER), false);
     }
 
-    public User createAdmin(String firstName, String lastName, String email, String password) {
-        return User.create(firstName, lastName, email, password, List.of(Role.ADMIN), true);
+    public User createAdmin(UserCreateData data, Long publicId, String password) {
+        return User.create(data, publicId, password, List.of(Role.USER, Role.ADMIN), true);
     }
 }

@@ -24,15 +24,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 public class EventCreateControllerTest extends BaseEventControllerTest {
 
-    EventCreateControllerTest(
-            RestTestClient restTestClient,
-            UserJpaRepository userJpaRepository,
-            EventJpaRepository eventJpaRepository,
-            JwtTestUtil jwtTestUtil
-    ) {
-        super(restTestClient, userJpaRepository, eventJpaRepository, jwtTestUtil);
-    }
-
     @Test
     void shouldReturnOkWhenRequestIsValid() {
         EventCreateRequest request = new EventCreateRequest(

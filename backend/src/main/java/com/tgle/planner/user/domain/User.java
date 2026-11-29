@@ -1,10 +1,11 @@
 package com.tgle.planner.user.domain;
 
-import com.tgle.planner.core.errorhandling.exception.InvalidEmailException;
-import com.tgle.planner.core.errorhandling.exception.TokenCooldownException;
-import com.tgle.planner.core.errorhandling.exception.UserAlreadyVerifiedException;
-import com.tgle.planner.core.errorhandling.exception.UserNotVerifiedException;
+import com.tgle.planner.core.errorhandling.exception.*;
 import com.tgle.planner.token.domain.TokenType;
+import com.tgle.planner.user.domain.data.UserCreateData;
+import com.tgle.planner.user.domain.data.UserUpdateData;
+import com.tgle.planner.user.enums.ProfileVisibility;
+import com.tgle.planner.user.enums.Role;
 import lombok.Builder;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
@@ -12,41 +13,68 @@ import lombok.Singular;
 
 import java.time.Duration;
 import java.time.Instant;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 
 @Getter
-@Builder(toBuilder = true)
 @EqualsAndHashCode(onlyExplicitlyIncluded = true)
 public class User {
     @EqualsAndHashCode.Include
     private final Long id;
+    private final Long publicId;
     private final String firstName;
     private final String lastName;
     private final String email;
     private final String password;
-    @Singular
     private final List<Role> roles;
+    private final ProfileVisibility visibility;
     private final boolean locked;
     private final boolean enabled;
-    @Singular
     private final Map<TokenType, TokenCooldown> cooldowns;
 
-    public static User create(
-            String firstName,
-            String lastName,
-            String email,
-            String password,
-            List<Role> roles,
-            boolean enabled
+    @Builder(toBuilder = true)
+    private User(Long id, Long publicId, String firstName, String lastName, String email, String password,
+                 @Singular List<Role> roles, ProfileVisibility visibility, boolean locked, boolean enabled,
+                 @Singular Map<TokenType, TokenCooldown> cooldowns
     ) {
+        this.id = id;
+        this.publicId = Objects.requireNonNull(publicId, "Public ID must not be null");
+        this.firstName = Objects.requireNonNull(firstName, "First name must not be null");
+        this.lastName = Objects.requireNonNull(lastName, "Last name must not be null");
+        this.email = Objects.requireNonNull(email, "Email must not be null");
+        this.password = Objects.requireNonNull(password, "Password must not be null");
+
+        List<Role> assignedRoles = new ArrayList<>(roles == null ? List.of() : roles);
+        if (!assignedRoles.contains(Role.USER)) {
+            assignedRoles.add(Role.USER);
+        }
+        this.roles = List.copyOf(assignedRoles);
+
+        this.visibility = visibility == null ? ProfileVisibility.PRIVATE : visibility;
+        this.locked = locked;
+        this.enabled = enabled;
+        this.cooldowns = cooldowns == null ? Map.of() : Map.copyOf(cooldowns);
+    }
+
+    public static User create(UserCreateData data, Long publicId, String password, List<Role> roles, boolean enabled) {
         return User.builder()
-                .firstName(firstName)
-                .lastName(lastName)
-                .email(email)
+                .publicId(publicId)
+                .firstName(data.firstName())
+                .lastName(data.lastName())
+                .email(data.email())
                 .password(password)
                 .roles(roles)
                 .enabled(enabled)
+                .build();
+    }
+
+    public User update(UserUpdateData data) {
+        return toBuilder()
+                .firstName(data.firstName() != null ? data.firstName() : firstName)
+                .lastName(data.lastName() != null ? data.lastName() : lastName)
+                .visibility(data.visibility() != null ? data.visibility() : visibility)
                 .build();
     }
 
@@ -133,6 +161,12 @@ public class User {
         }
     }
 
+    public User changeProfileVisibility(ProfileVisibility visibility) {
+        return toBuilder()
+                .visibility(visibility)
+                .build();
+    }
+
     public User advanceCooldown(TokenType type, Duration resetWindow, Instant now) {
         TokenCooldown current = cooldowns.getOrDefault(type, TokenCooldown.builder()
                 .resendCount(0)
@@ -142,5 +176,23 @@ public class User {
         return this.toBuilder()
                 .cooldown(type, updated)
                 .build();
+    }
+
+    public void ensureProfileViewableBy(Long userId) {
+        if (isOwner(userId)) {
+            return;
+        }
+        if (isProfilePublic()) {
+            return;
+        }
+        throw new UserNotViewableException("Profile is not viewable");
+    }
+
+    public boolean isProfilePublic() {
+        return visibility == ProfileVisibility.PUBLIC;
+    }
+
+    public boolean isOwner(Long userId) {
+        return userId != null && userId.equals(id);
     }
 }

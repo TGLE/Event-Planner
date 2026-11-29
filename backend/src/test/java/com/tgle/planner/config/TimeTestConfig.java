@@ -7,7 +7,7 @@ import org.springframework.context.annotation.Profile;
 
 import java.time.*;
 
-@TestConfiguration
+@TestConfiguration(proxyBeanMethods = false)
 @Profile("test")
 public class TimeTestConfig {
 
@@ -15,7 +15,7 @@ public class TimeTestConfig {
 
     @Bean
     @Primary
-    public TestClock clock() {
+    TestClock clock() {
         return new TestClock(TEST_NOW);
     }
 

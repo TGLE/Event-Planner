@@ -9,6 +9,7 @@ import com.tgle.planner.event.factory.EventTestFactory;
 import com.tgle.planner.event.infrastructure.persistence.entity.EventEntity;
 import com.tgle.planner.event.infrastructure.persistence.repository.EventJpaRepository;
 import com.tgle.planner.event.presentation.dto.response.EventResponse;
+import com.tgle.planner.helpers.EventTestAssertions;
 import com.tgle.planner.user.infrastructure.persistence.UserJpaRepository;
 import com.tgle.planner.util.JwtTestUtil;
 import org.junit.jupiter.api.BeforeEach;
@@ -19,17 +20,6 @@ import org.springframework.test.web.servlet.client.RestTestClient;
 import static org.assertj.core.api.Assertions.assertThat;
 
 public class EventCancelControllerTest extends BaseEventControllerTest {
-
-    private EventEntity event;
-
-    EventCancelControllerTest(
-            RestTestClient restTestClient,
-            UserJpaRepository userJpaRepository,
-            EventJpaRepository eventJpaRepository,
-            JwtTestUtil jwtTestUtil
-    ) {
-        super(restTestClient, userJpaRepository, eventJpaRepository, jwtTestUtil);
-    }
 
     @Test
     void shouldReturnOkWhenEventIsActivePublished() {
@@ -103,56 +93,56 @@ public class EventCancelControllerTest extends BaseEventControllerTest {
 
         @BeforeEach
         void setUpOtherUser() {
-            otherAccessToken = createOtherUserAccessToken();
+            otherAccessToken = createOtherUserAccessToken(2L);
         }
 
         @Test
         void shouldReturnNotFoundForDraftPrivate() {
             event = eventJpaRepository.save(EventTestFactory.createDefault(1L, organizer));
 
-            expectEventNotFound(cancel(otherAccessToken));
+            EventTestAssertions.expectEventNotFound(cancel(otherAccessToken));
         }
 
         @Test
         void shouldReturnNotFoundForDraftPublic() {
             event = eventJpaRepository.save(EventTestFactory.createDraftPublic(1L, organizer));
 
-            expectEventNotFound(cancel(otherAccessToken));
+            EventTestAssertions.expectEventNotFound(cancel(otherAccessToken));
         }
 
         @Test
         void shouldReturnNotFoundForPublishedPrivate() {
             event = eventJpaRepository.save(EventTestFactory.createPublishedPrivate(1L, organizer));
 
-            expectEventNotFound(cancel(otherAccessToken));
+            EventTestAssertions.expectEventNotFound(cancel(otherAccessToken));
         }
 
         @Test
         void shouldReturnForbiddenForPublishedPublic() {
             event = eventJpaRepository.save(EventTestFactory.createPublishedPublic(1L, organizer));
 
-            expectEventForbidden(cancel(otherAccessToken));
+            EventTestAssertions.expectEventForbidden(cancel(otherAccessToken));
         }
     }
 
     @Test
     void shouldReturnNotFoundWhenEventDoesNotExist() {
         var response = restTestClient.post()
-                .uri(eventPath(999999L))
+                .uri(cancelEventPath(999999L))
                 .headers(httpHeaders -> httpHeaders.setBearerAuth(accessToken))
                 .exchange();
 
-        expectEventNotFound(response);
-    }
-
-    private static String eventPath(Long publicId) {
-        return EVENT_PATH + "/" + publicId + "/cancel";
+        EventTestAssertions.expectEventNotFound(response);
     }
 
     private RestTestClient.ResponseSpec cancel(String accessToken) {
         return restTestClient.post()
-                .uri(eventPath(event.getPublicId()))
+                .uri(cancelEventPath(event.getPublicId()))
                 .headers(httpHeaders -> httpHeaders.setBearerAuth(accessToken))
                 .exchange();
+    }
+
+    private String cancelEventPath(Long publicId) {
+        return eventPath(publicId) + "/cancel";
     }
 }

@@ -40,6 +40,12 @@ public class GlobalExceptionHandler {
     private final Clock clock;
     private final CookieService cookieService;
 
+    @ExceptionHandler(UserNotViewableException.class)
+    public ResponseEntity<ErrorResponse> handleUserNotViewableException(UserNotViewableException ex) {
+        log.debug("User profile is not viewable: {}", ex.getMessage());
+        return buildErrorResponse(ErrorCode.RESOURCE_NOT_FOUND, new ResourceNotFoundException("User"));
+    }
+
     @ExceptionHandler(EventNotViewableException.class)
     public ResponseEntity<ErrorResponse> handleEventNotViewableException(EventNotViewableException ex) {
         return buildErrorResponse(ErrorCode.RESOURCE_NOT_FOUND, ex);

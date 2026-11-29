@@ -4,7 +4,14 @@ import com.tgle.planner.core.errorhandling.exception.ResourceAlreadyExistsExcept
 import com.tgle.planner.core.errorhandling.exception.ResourceNotFoundException;
 import com.tgle.planner.user.domain.User;
 import com.tgle.planner.user.domain.UserRepository;
+import com.tgle.planner.user.infrastructure.projections.PublicUserSummary;
+import com.tgle.planner.user.presentation.search.UserSearchCriteria;
+import com.tgle.planner.user.presentation.search.UserSortOption;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -22,14 +29,40 @@ public class UserLookupService {
     }
 
     @Transactional(readOnly = true)
+    public User findById(Long id) {
+        return userRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("User"));
+    }
+
+    @Transactional(readOnly = true)
     public User findByEmail(String email) {
         return userRepository.findByEmail(email)
                 .orElseThrow(() -> new ResourceNotFoundException("User", "email", email));
     }
 
     @Transactional(readOnly = true)
-    public User findById(Long id) {
-        return userRepository.findById(id)
+    public User findByPublicId(Long publicId) {
+        return userRepository.findByPublicId(publicId)
                 .orElseThrow(() -> new ResourceNotFoundException("User"));
+    }
+
+    @Transactional(readOnly = true)
+    public Page<PublicUserSummary> searchUsers(UserSearchCriteria criteria, Pageable pageable) {
+        Sort sort = getSort(criteria.sortOption());
+
+        return userRepository.searchUsers(criteria, getSortedPageable(pageable, sort));
+    }
+
+    private Pageable getSortedPageable(Pageable pageable, Sort sort) {
+        return PageRequest.of(pageable.getPageNumber(), pageable.getPageSize(), sort);
+    }
+
+    private Sort getSort(UserSortOption sortOption) {
+        UserSortOption sort = sortOption != null ? sortOption : UserSortOption.NAME;
+        return switch (sort) {
+            case NAME -> Sort.by("lastName", "firstName", "id");
+            case NEWEST -> Sort.by(Sort.Direction.DESC, "createdAt", "id");
+            case OLDEST -> Sort.by(Sort.Direction.ASC, "createdAt", "id");
+        };
     }
 }

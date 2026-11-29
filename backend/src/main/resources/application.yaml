@@ -28,6 +28,15 @@ spring:
       max-file-size: 15MB
       max-request-size: 15MB
 
+logging:
+  level:
+    org:
+      hibernate:
+        SQL: DEBUG
+        orm:
+          jdbc:
+            bind: TRACE
+
 security:
   jwt:
     public-key: ${JWT_PUBLIC_KEY:classpath:keys/local/public.pem}

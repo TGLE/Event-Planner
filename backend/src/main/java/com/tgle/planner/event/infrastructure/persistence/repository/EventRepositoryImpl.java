@@ -42,7 +42,7 @@ public class EventRepositoryImpl implements EventRepository {
 
     @Override
     public Page<EventSummary> findOrganizerEvents(Long organizerId, EventSearchCriteria criteria, Pageable pageable) {
-        Specification<EventEntity> specification = OrganizerEventSpecifications.filter(criteria, organizerId);
+        Specification<EventEntity> specification = OrganizerEventSpecifications.filter(organizerId, criteria);
         return eventJpaRepository.findBy(specification, query -> query
                 .as(EventSummary.class)
                 .page(pageable));
@@ -51,6 +51,16 @@ public class EventRepositoryImpl implements EventRepository {
     @Override
     public Page<PublicEventSummary> findPublicEvents(PublicEventSearchCriteria criteria, Pageable pageable) {
         Specification<EventEntity> specification = PublicEventSpecifications.filter(criteria);
+        return eventJpaRepository.findBy(specification, query -> query
+                .as(PublicEventSummary.class)
+                .page(pageable));
+    }
+
+    @Override
+    public Page<PublicEventSummary> findPublicEvents(
+            Long organizerId, PublicEventSearchCriteria criteria, Pageable pageable
+    ) {
+        Specification<EventEntity> specification = PublicEventSpecifications.filter(organizerId, criteria);
         return eventJpaRepository.findBy(specification, query -> query
                 .as(PublicEventSummary.class)
                 .page(pageable));

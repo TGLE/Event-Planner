@@ -1,11 +1,11 @@
 package com.tgle.planner.core.email;
 
 import com.tgle.planner.authentication.application.event.VerifyEmailRequestedEvent;
-import com.tgle.planner.profile.application.event.PasswordChangeConfirmedEvent;
+import com.tgle.planner.account.application.event.PasswordChangeConfirmedEvent;
 import com.tgle.planner.authentication.application.event.PasswordResetRequestedEvent;
 import com.tgle.planner.authentication.application.event.PasswordResetConfirmedEvent;
-import com.tgle.planner.profile.application.event.EmailChangeRequestedEvent;
-import com.tgle.planner.profile.application.event.EmailChangeConfirmedEvent;
+import com.tgle.planner.account.application.event.EmailChangeRequestedEvent;
+import com.tgle.planner.account.application.event.EmailChangeConfirmedEvent;
 import lombok.RequiredArgsConstructor;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Component;
