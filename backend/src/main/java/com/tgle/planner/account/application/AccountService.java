@@ -25,11 +25,11 @@ import org.springframework.transaction.annotation.Transactional;
 @RequiredArgsConstructor
 public class AccountService {
 
-    private final AccountMapper mapper;
     private final PasswordService passwordService;
-    private final UserService userService;
     private final TokenService tokenService;
+    private final UserService userService;
     private final ApplicationEventPublisher applicationEventPublisher;
+    private final AccountMapper mapper;
 
     @Transactional
     public void changePassword(ChangePasswordCommand command) {

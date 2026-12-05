@@ -10,6 +10,30 @@ public final class ErrorTestAssertions {
 
     private ErrorTestAssertions() {}
 
+    public static void expectForbidden(RestTestClient.ResponseSpec responseSpec, String expectedDetailMessage) {
+        expectErrorResponse(
+                responseSpec.expectStatus().isForbidden(),
+                ErrorCode.ACCESS_DENIED,
+                expectedDetailMessage
+        );
+    }
+
+    public static void expectNotFound(RestTestClient.ResponseSpec responseSpec, String expectedDetailMessage) {
+        expectErrorResponse(
+                responseSpec.expectStatus().isNotFound(),
+                ErrorCode.RESOURCE_NOT_FOUND,
+                expectedDetailMessage
+        );
+    }
+
+    public static void expectConflict(RestTestClient.ResponseSpec responseSpec, String expectedDetailMessage) {
+        expectErrorResponse(
+                responseSpec.expectStatus().isEqualTo(409),
+                ErrorCode.DATA_CONFLICT,
+                expectedDetailMessage
+        );
+    }
+
     public static void expectErrorResponse(
             RestTestClient.ResponseSpec responseSpec,
             ErrorCode expectedErrorCode,

@@ -1,6 +1,7 @@
 package com.tgle.planner.event.presentation.dto.response;
 
 import com.tgle.planner.event.domain.enums.EventEntryType;
+import com.tgle.planner.event.domain.enums.EventRole;
 
 import java.time.Instant;
 
@@ -12,6 +13,7 @@ public record PublicEventSummaryResponse(
         Instant startTime,
         Instant endTime,
         EventEntryType entryType,
-        Instant publishedAt
+        Instant publishedAt,
+        EventRole viewerRole
 ) {
 }

@@ -1,6 +1,7 @@
 package com.tgle.planner.event.presentation;
 
 import com.tgle.planner.event.application.CapacityMapper;
+import com.tgle.planner.event.application.dto.PublicEventSummaryView;
 import com.tgle.planner.event.application.dto.command.EventCreateCommand;
 import com.tgle.planner.event.application.dto.command.EventImageUploadCommand;
 import com.tgle.planner.event.application.dto.command.EventUpdateCommand;
@@ -36,9 +37,11 @@ public interface EventMapper {
 
     PublicEventSearchCriteria toCriteria(PublicEventSearchRequest request);
 
-    @Mapping(source = "imagePath", target = "imageUrl")
-    @Mapping(source = "dates.publishedAt", target = "publishedAt")
-    PublicEventSummaryResponse toResponse(PublicEventSummary summary);
+    @Mapping(source = "summary", target = ".")
+    @Mapping(source = "summary.imagePath", target = "imageUrl")
+    @Mapping(source = "summary.dates.publishedAt", target = "publishedAt")
+    @Mapping(source = "role", target = "viewerRole")
+    PublicEventSummaryResponse toResponse(PublicEventSummaryView view);
 
     @Mapping(source = "imagePath", target = "imageUrl")
     EventResponse toResponse(Event event);

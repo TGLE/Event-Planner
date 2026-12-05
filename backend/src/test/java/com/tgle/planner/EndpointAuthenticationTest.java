@@ -28,6 +28,10 @@ public class EndpointAuthenticationTest extends BaseIntegrationTest {
                 Arguments.of(HttpMethod.POST, mainPath("/events/restore")),
                 Arguments.of(HttpMethod.DELETE, mainPath("/events/1")),
                 Arguments.of(HttpMethod.GET, mainPath("/events/me")),
+                Arguments.of(HttpMethod.POST, mainPath("/events/1/participants")),
+                Arguments.of(HttpMethod.DELETE, mainPath("/events/1/participants/me")),
+                Arguments.of(HttpMethod.DELETE, mainPath("events/1/participants/1/")),
+                Arguments.of(HttpMethod.GET, mainPath("/events/1/participants")),
                 Arguments.of(HttpMethod.PATCH, mainPath("/events/1/image")),
                 Arguments.of(HttpMethod.PATCH, mainPath("/me")),
                 Arguments.of(HttpMethod.GET, mainPath("/me"))

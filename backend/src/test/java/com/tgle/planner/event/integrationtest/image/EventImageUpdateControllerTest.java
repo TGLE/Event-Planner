@@ -5,12 +5,11 @@ import com.tgle.planner.core.errorhandling.ErrorResponse;
 import com.tgle.planner.event.baseintegration.BaseEventImageControllerTest;
 import com.tgle.planner.event.factory.EventTestFactory;
 import com.tgle.planner.event.infrastructure.persistence.entity.EventEntity;
-import com.tgle.planner.event.infrastructure.persistence.repository.EventJpaRepository;
+import com.tgle.planner.helpers.AuthenticatedUser;
+import com.tgle.planner.helpers.ErrorTestAssertions;
 import com.tgle.planner.helpers.EventTestAssertions;
-import com.tgle.planner.image.application.ImageStorage;
 import com.tgle.planner.image.factory.ImageTestFactory;
-import com.tgle.planner.user.infrastructure.persistence.UserJpaRepository;
-import com.tgle.planner.util.JwtTestUtil;
+import com.tgle.planner.participant.factory.ParticipantTestFactory;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
@@ -42,7 +41,7 @@ public class EventImageUpdateControllerTest extends BaseEventImageControllerTest
 
         assertThat(event.getImagePath()).isNull();
 
-        update(multipartImage(ImageTestFactory.createDefaultJpeg()), accessToken)
+        update(multipartImage(ImageTestFactory.createDefaultJpeg()))
                 .expectStatus().isNoContent();
 
         assertThat(eventJpaRepository.findByPublicId(event.getPublicId()))
@@ -93,7 +92,7 @@ public class EventImageUpdateControllerTest extends BaseEventImageControllerTest
 
         var imageBody = multipartImage(ImageTestFactory.createJpeg(2560, 1440));
 
-        update(imageBody, accessToken)
+        update(imageBody)
                 .expectStatus().isNoContent();
 
         String imagePath = eventJpaRepository
@@ -130,7 +129,7 @@ public class EventImageUpdateControllerTest extends BaseEventImageControllerTest
         void shouldReturnBadRequestWhenImageIsMissing() {
             MultipartBodyBuilder builder = new MultipartBodyBuilder();
 
-            update(builder.build(), accessToken)
+            update(builder.build())
                     .expectStatus().isBadRequest()
                     .expectBody(ErrorResponse.class)
                     .value(response -> {
@@ -145,7 +144,7 @@ public class EventImageUpdateControllerTest extends BaseEventImageControllerTest
             byte[] image = new byte[(int) DataSize.ofBytes(0).toBytes()];
             var imageBody = multipartImage(image);
 
-            update(imageBody, accessToken)
+            update(imageBody)
                     .expectStatus().isBadRequest()
                     .expectBody(ErrorResponse.class)
                     .value(response -> {
@@ -160,7 +159,7 @@ public class EventImageUpdateControllerTest extends BaseEventImageControllerTest
             byte[] image = new byte[(int) DataSize.ofMegabytes(5).toBytes() + 1];
             var imageBody = multipartImage(image);
 
-            update(imageBody, accessToken)
+            update(imageBody)
                     .expectStatus().isBadRequest()
                     .expectBody(ErrorResponse.class)
                     .value(response -> {
@@ -175,7 +174,7 @@ public class EventImageUpdateControllerTest extends BaseEventImageControllerTest
             byte[] image = ImageTestFactory.createDefaultJpeg();
             var imageBody = multipartBody(image, "image.gif", MediaType.IMAGE_GIF);
 
-            update(imageBody, accessToken)
+            update(imageBody)
                     .expectStatus().isBadRequest()
                     .expectBody(ErrorResponse.class)
                     .value(response -> {
@@ -192,7 +191,7 @@ public class EventImageUpdateControllerTest extends BaseEventImageControllerTest
 
             var imageBody = multipartImage(ImageTestFactory.createInvalidJpeg());
 
-            update(imageBody, accessToken)
+            update(imageBody)
                     .expectStatus().isEqualTo(422)
                     .expectBody(ErrorResponse.class)
                     .value(response -> {
@@ -229,14 +228,9 @@ public class EventImageUpdateControllerTest extends BaseEventImageControllerTest
             String oldImagePath = event.getImagePath();
             Set<Path> filesBefore = listFiles();
 
-            update(imageBody, accessToken)
-                    .expectStatus().isEqualTo(409)
-                    .expectBody(ErrorResponse.class)
-                    .value(response -> {
-                        assertThat(response).isNotNull();
-                        assertThat(response.errorCode()).isEqualTo(ErrorCode.DATA_CONFLICT.getCode());
-                        assertThat(response.details()).contains("Cannot update the image of an event that is cancelled");
-                    });
+            ErrorTestAssertions.expectConflict(update(imageBody),
+                    "Cannot update the image of an event that is cancelled"
+            );
 
             assertThat(eventJpaRepository.findByPublicId(event.getPublicId()))
                     .hasValueSatisfying(event -> assertThat(event.getImagePath()).isEqualTo(oldImagePath));
@@ -251,14 +245,9 @@ public class EventImageUpdateControllerTest extends BaseEventImageControllerTest
             String oldImagePath = event.getImagePath();
             Set<Path> filesBefore = listFiles();
 
-            update(imageBody, accessToken)
-                    .expectStatus().isEqualTo(409)
-                    .expectBody(ErrorResponse.class)
-                    .value(response -> {
-                        assertThat(response).isNotNull();
-                        assertThat(response.errorCode()).isEqualTo(ErrorCode.DATA_CONFLICT.getCode());
-                        assertThat(response.details()).contains("Cannot update the image of an event that is finished");
-                    });
+            ErrorTestAssertions.expectConflict(update(imageBody),
+                    "Cannot update the image of an event that is finished"
+            );
 
             assertThat(eventJpaRepository.findByPublicId(event.getPublicId()))
                     .hasValueSatisfying(event -> assertThat(event.getImagePath()).isEqualTo(oldImagePath));
@@ -273,14 +262,9 @@ public class EventImageUpdateControllerTest extends BaseEventImageControllerTest
             String oldImagePath = event.getImagePath();
             Set<Path> filesBefore = listFiles();
 
-            update(imageBody, accessToken)
-                    .expectStatus().isEqualTo(409)
-                    .expectBody(ErrorResponse.class)
-                    .value(response -> {
-                        assertThat(response).isNotNull();
-                        assertThat(response.errorCode()).isEqualTo(ErrorCode.DATA_CONFLICT.getCode());
-                        assertThat(response.details()).contains("Cannot update the image of an event that is deleted");
-                    });
+            ErrorTestAssertions.expectConflict(update(imageBody),
+                    "Cannot update the image of an event that is deleted"
+            );
 
             assertThat(eventJpaRepository.findByPublicId(event.getPublicId()))
                     .hasValueSatisfying(event -> assertThat(event.getImagePath()).isEqualTo(oldImagePath));
@@ -297,7 +281,7 @@ public class EventImageUpdateControllerTest extends BaseEventImageControllerTest
 
         @BeforeEach
         void setUpOtherUserAndImage() {
-            otherAccessToken = createOtherUserAccessToken(2L);
+            otherAccessToken = accessTokenFor(2L);
             imageBody = multipartImage(ImageTestFactory.createDefaultJpeg());
         }
 
@@ -331,24 +315,39 @@ public class EventImageUpdateControllerTest extends BaseEventImageControllerTest
     }
 
     @Test
-    void shouldReturnNotFoundWhenEventDoesNotExist() {
-        var response = restTestClient.patch()
-                .uri(eventImagePath(999999L))
-                .headers(httpHeaders -> {
-                    httpHeaders.setBearerAuth(accessToken);
-                    httpHeaders.setContentType(MediaType.MULTIPART_FORM_DATA);
-                })
-                .body(multipartImage(ImageTestFactory.createDefaultJpeg()))
-                .exchange();
+    void shouldReturnNotFoundWhenUserIsJoinedParticipant() {
+        event = eventJpaRepository.save(EventTestFactory.createDefault(1L, organizer));
+        AuthenticatedUser participant = createAuthenticatedUser(2L, "Jane", "Doe");
+        participantJpaRepository.save(ParticipantTestFactory.createJoined(event, participant.user()));
+        var imageBody = multipartImage(ImageTestFactory.createDefaultJpeg());
 
-        EventTestAssertions.expectEventNotFound(response);
+        EventTestAssertions.expectEventNotFound(update(imageBody, participant.accessToken()));
+    }
+
+    @Test
+    void shouldReturnNotFoundWhenEventDoesNotExist() {
+        var imageBody = multipartImage(ImageTestFactory.createDefaultJpeg());
+
+        EventTestAssertions.expectEventNotFound(update(imageBody, accessToken, 999999L));
+    }
+
+    private RestTestClient.ResponseSpec update(
+            MultiValueMap<String, HttpEntity<?>> multipartImage
+    ) {
+        return update(multipartImage, accessToken, event.getPublicId());
     }
 
     private RestTestClient.ResponseSpec update(
             MultiValueMap<String, HttpEntity<?>> multipartImage, String accessToken
     ) {
+        return update(multipartImage, accessToken, event.getPublicId());
+    }
+
+    private RestTestClient.ResponseSpec update(
+            MultiValueMap<String, HttpEntity<?>> multipartImage, String accessToken, Long publicId
+    ) {
         return restTestClient.patch()
-                .uri(eventImagePath(event.getPublicId()))
+                .uri(eventImagePath(publicId))
                 .headers(httpHeaders -> {
                     httpHeaders.setBearerAuth(accessToken);
                     httpHeaders.setContentType(MediaType.MULTIPART_FORM_DATA);

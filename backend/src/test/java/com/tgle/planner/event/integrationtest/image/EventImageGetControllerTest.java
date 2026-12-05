@@ -4,12 +4,9 @@ import com.tgle.planner.core.errorhandling.ErrorCode;
 import com.tgle.planner.core.errorhandling.ErrorResponse;
 import com.tgle.planner.event.baseintegration.BaseEventImageControllerTest;
 import com.tgle.planner.event.factory.EventTestFactory;
-import com.tgle.planner.event.infrastructure.persistence.entity.EventEntity;
-import com.tgle.planner.event.infrastructure.persistence.repository.EventJpaRepository;
+import com.tgle.planner.helpers.AuthenticatedUser;
 import com.tgle.planner.helpers.EventTestAssertions;
-import com.tgle.planner.image.application.ImageStorage;
-import com.tgle.planner.user.infrastructure.persistence.UserJpaRepository;
-import com.tgle.planner.util.JwtTestUtil;
+import com.tgle.planner.participant.factory.ParticipantTestFactory;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
@@ -139,7 +136,7 @@ public class EventImageGetControllerTest extends BaseEventImageControllerTest {
 
         @BeforeEach
         void setUpOtherUser() {
-            otherAccessToken = createOtherUserAccessToken(2L);
+            otherAccessToken = accessTokenFor(2L);
         }
 
         @Test
@@ -207,13 +204,17 @@ public class EventImageGetControllerTest extends BaseEventImageControllerTest {
     }
 
     @Test
-    void shouldReturnNotFoundWhenEventDoesNotExist() {
-        var response = restTestClient.get()
-                .uri(eventImagePath(999999L))
-                .headers(httpHeaders -> httpHeaders.setBearerAuth(accessToken))
-                .exchange();
+    void shouldReturnNotFoundWhenUserIsJoinedParticipant() {
+        event = eventJpaRepository.save(EventTestFactory.createDefault(1L, organizer));
+        AuthenticatedUser participant = createAuthenticatedUser(2L, "Jane", "Doe");
+        participantJpaRepository.save(ParticipantTestFactory.createJoined(event, participant.user()));
 
-        EventTestAssertions.expectEventNotFound(response);
+        EventTestAssertions.expectEventNotFound(getEventImage(participant.accessToken()));
+    }
+
+    @Test
+    void shouldReturnNotFoundWhenEventDoesNotExist() {
+        EventTestAssertions.expectEventNotFound(getEventImage(accessToken, 999999L));
     }
 
     @Test
@@ -259,15 +260,21 @@ public class EventImageGetControllerTest extends BaseEventImageControllerTest {
     }
 
     private RestTestClient.ResponseSpec getEventImage() {
-        return restTestClient.get()
-                .uri(eventImagePath(event.getPublicId()))
-                .exchange();
+        return getEventImage(null);
     }
 
     private RestTestClient.ResponseSpec getEventImage(String accessToken) {
+        return getEventImage(accessToken, event.getPublicId());
+    }
+
+    private RestTestClient.ResponseSpec getEventImage(String accessToken, Long publicId) {
         return restTestClient.get()
-                .uri(eventImagePath(event.getPublicId()))
-                .headers(httpHeaders -> httpHeaders.setBearerAuth(accessToken))
+                .uri(eventImagePath(publicId))
+                .headers(httpHeaders -> {
+                    if (accessToken != null) {
+                        httpHeaders.setBearerAuth(accessToken);
+                    }
+                })
                 .exchange();
     }
 }

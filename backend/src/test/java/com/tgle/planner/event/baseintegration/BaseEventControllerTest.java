@@ -4,6 +4,7 @@ import com.tgle.planner.ApiPaths;
 import com.tgle.planner.BaseControllerTest;
 import com.tgle.planner.event.infrastructure.persistence.entity.EventEntity;
 import com.tgle.planner.event.infrastructure.persistence.repository.EventJpaRepository;
+import com.tgle.planner.participant.infrastructure.persistence.repository.ParticipantJpaRepository;
 import com.tgle.planner.user.infrastructure.persistence.UserEntity;
 import org.junit.jupiter.api.BeforeEach;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -15,8 +16,10 @@ public abstract class BaseEventControllerTest extends BaseControllerTest {
     @Autowired
     protected EventJpaRepository eventJpaRepository;
 
-    protected EventEntity event;
+    @Autowired
+    protected ParticipantJpaRepository participantJpaRepository;
 
+    protected EventEntity event;
     protected UserEntity organizer;
 
     @BeforeEach

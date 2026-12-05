@@ -9,13 +9,14 @@ import com.tgle.planner.event.domain.enums.EventState;
 import com.tgle.planner.event.domain.enums.EventStatus;
 import com.tgle.planner.event.domain.enums.EventVisibility;
 import com.tgle.planner.event.factory.EventTestFactory;
-import com.tgle.planner.event.infrastructure.persistence.entity.EventEntity;
-import com.tgle.planner.event.infrastructure.persistence.repository.EventJpaRepository;
 import com.tgle.planner.event.presentation.dto.request.EventUpdateRequest;
 import com.tgle.planner.event.presentation.dto.response.EventResponse;
+import com.tgle.planner.helpers.AuthenticatedUser;
+import com.tgle.planner.helpers.ErrorTestAssertions;
 import com.tgle.planner.helpers.EventTestAssertions;
-import com.tgle.planner.user.infrastructure.persistence.UserJpaRepository;
-import com.tgle.planner.util.JwtTestUtil;
+import com.tgle.planner.participant.factory.ParticipantTestFactory;
+import com.tgle.planner.user.factory.UserTestFactory;
+import com.tgle.planner.user.infrastructure.persistence.UserEntity;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
@@ -24,6 +25,7 @@ import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.client.RestTestClient;
 
 import java.time.Duration;
+import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -33,7 +35,7 @@ public class EventUpdateControllerTest extends BaseEventControllerTest {
     void shouldReturnOkWhenRequestIsValid() {
         event = eventJpaRepository.save(EventTestFactory.createDefault(1L, organizer));
 
-        EventUpdateRequest request = new EventUpdateRequest(
+        var request = new EventUpdateRequest(
                 "Updated Event",
                 JsonNullable.of("Updated location"),
                 JsonNullable.undefined(), JsonNullable.undefined(), JsonNullable.undefined(),
@@ -42,7 +44,7 @@ public class EventUpdateControllerTest extends BaseEventControllerTest {
                 JsonNullable.of(EventEntryType.TICKET_REQUIRED)
         );
 
-        update(request, accessToken)
+        update(request)
                 .expectStatus().isOk()
                 .expectBody(EventResponse.class)
                 .value(response -> {
@@ -73,12 +75,12 @@ public class EventUpdateControllerTest extends BaseEventControllerTest {
     @Test
     void shouldReturnOkForDraftWhenTitleIsNull() {
         event = eventJpaRepository.save(EventTestFactory.createDefault(1L, organizer));
-        EventUpdateRequest request = new EventUpdateRequest(
+        var request = new EventUpdateRequest(
                 null, JsonNullable.undefined(), JsonNullable.undefined(), JsonNullable.undefined(),
                 JsonNullable.undefined(), JsonNullable.undefined(), JsonNullable.undefined(), JsonNullable.undefined()
         );
 
-        update(request, accessToken)
+        update(request)
                 .expectStatus().isOk()
                 .expectBody(EventResponse.class)
                 .value(response -> {
@@ -97,7 +99,7 @@ public class EventUpdateControllerTest extends BaseEventControllerTest {
         void shouldReturnBadRequestForDraftWhenTimeRangeIsInvalid() {
             event = eventJpaRepository.save(EventTestFactory.createDefault(1L, organizer));
 
-            EventUpdateRequest request = new EventUpdateRequest(
+            var request = new EventUpdateRequest(
                     null,
                     JsonNullable.undefined(), JsonNullable.undefined(),
                     JsonNullable.of(TimeTestConfig.TEST_NOW.plus(Duration.ofHours(2))),
@@ -105,7 +107,7 @@ public class EventUpdateControllerTest extends BaseEventControllerTest {
                     JsonNullable.undefined(), JsonNullable.undefined(), JsonNullable.undefined()
             );
 
-            update(request, accessToken)
+            update(request)
                     .expectStatus().isBadRequest()
                     .expectBody(ErrorResponse.class)
                     .value(response -> {
@@ -127,7 +129,7 @@ public class EventUpdateControllerTest extends BaseEventControllerTest {
                     JsonNullable.undefined(), JsonNullable.undefined(), JsonNullable.undefined()
             );
 
-            update(request, accessToken)
+            update(request)
                     .expectStatus().isBadRequest()
                     .expectBody(ErrorResponse.class)
                     .value(response -> {
@@ -142,7 +144,7 @@ public class EventUpdateControllerTest extends BaseEventControllerTest {
     void shouldReturnBadRequestForPublishedWhenRequestIsInvalid() {
         event = eventJpaRepository.save(EventTestFactory.createPublishedPublic(1L, organizer));
 
-        EventUpdateRequest request = new EventUpdateRequest(
+        var request = new EventUpdateRequest(
                 null,
                 JsonNullable.of(null),
                 JsonNullable.undefined(),
@@ -151,7 +153,7 @@ public class EventUpdateControllerTest extends BaseEventControllerTest {
                 JsonNullable.undefined(), JsonNullable.undefined(), JsonNullable.undefined()
         );
 
-        update(request, accessToken)
+        update(request)
                 .expectStatus().isBadRequest()
                 .expectBody(ErrorResponse.class)
                 .value(response -> {
@@ -170,31 +172,17 @@ public class EventUpdateControllerTest extends BaseEventControllerTest {
         @Test
         void shouldReturnConflictWhenEventIsDeleted() {
             event = eventJpaRepository.save(EventTestFactory.createDeleted(1L, organizer));
-            EventUpdateRequest request = createEventUpdateRequestTitleOnly();
+            var request = createEventUpdateRequestTitleOnly();
 
-            update(request, accessToken)
-                    .expectStatus().isEqualTo(409)
-                    .expectBody(ErrorResponse.class)
-                    .value(response -> {
-                        assertThat(response).isNotNull();
-                        assertThat(response.errorCode()).isEqualTo(ErrorCode.DATA_CONFLICT.getCode());
-                        assertThat(response.details()).contains("Cannot update an event that is deleted");
-                    });
+            ErrorTestAssertions.expectConflict(update(request), "Cannot update an event that is deleted");
         }
 
         @Test
         void shouldReturnConflictWhenEventIsFinished() {
             event = eventJpaRepository.save(EventTestFactory.createFinished(1L, organizer));
-            EventUpdateRequest request = createEventUpdateRequestTitleOnly();
+            var request = createEventUpdateRequestTitleOnly();
 
-            update(request, accessToken)
-                    .expectStatus().isEqualTo(409)
-                    .expectBody(ErrorResponse.class)
-                    .value(response -> {
-                        assertThat(response).isNotNull();
-                        assertThat(response.errorCode()).isEqualTo(ErrorCode.DATA_CONFLICT.getCode());
-                        assertThat(response.details()).contains("Cannot update an event that is finished");
-                    });
+            ErrorTestAssertions.expectConflict(update(request), "Cannot update an event that is finished");
         }
     }
 
@@ -208,7 +196,7 @@ public class EventUpdateControllerTest extends BaseEventControllerTest {
 
         @Test
         void shouldReturnOkWhenOnlyDescriptionIsProvided() {
-            EventUpdateRequest request = new EventUpdateRequest(
+            var request = new EventUpdateRequest(
                     null,
                     JsonNullable.undefined(),
                     JsonNullable.of("Updated description"),
@@ -216,7 +204,7 @@ public class EventUpdateControllerTest extends BaseEventControllerTest {
                     JsonNullable.undefined(), JsonNullable.undefined(), JsonNullable.undefined()
             );
 
-            update(request, accessToken)
+            update(request)
                     .expectStatus().isOk()
                     .expectBody(EventResponse.class)
                     .value(response -> {
@@ -232,21 +220,14 @@ public class EventUpdateControllerTest extends BaseEventControllerTest {
 
         @Test
         void shouldReturnConflictWhenOnlyTitleIsProvided() {
-            EventUpdateRequest request = createEventUpdateRequestTitleOnly();
+            var request = createEventUpdateRequestTitleOnly();
 
-            update(request, accessToken)
-                    .expectStatus().isEqualTo(409)
-                    .expectBody(ErrorResponse.class)
-                    .value(response -> {
-                        assertThat(response).isNotNull();
-                        assertThat(response.errorCode()).isEqualTo(ErrorCode.DATA_CONFLICT.getCode());
-                        assertThat(response.details()).contains("Only the description can be changed");
-                    });
+            ErrorTestAssertions.expectConflict(update(request), "Only the description can be changed");
         }
 
         @Test
         void shouldReturnConflictWhenTitleAndDescriptionAreProvided() {
-            EventUpdateRequest request = new EventUpdateRequest(
+            var request = new EventUpdateRequest(
                     "Updated Event",
                     JsonNullable.undefined(),
                     JsonNullable.of("Update description"),
@@ -254,14 +235,7 @@ public class EventUpdateControllerTest extends BaseEventControllerTest {
                     JsonNullable.undefined(), JsonNullable.undefined(), JsonNullable.undefined()
             );
 
-            update(request, accessToken)
-                    .expectStatus().isEqualTo(409)
-                    .expectBody(ErrorResponse.class)
-                    .value(response -> {
-                        assertThat(response).isNotNull();
-                        assertThat(response.errorCode()).isEqualTo(ErrorCode.DATA_CONFLICT.getCode());
-                        assertThat(response.details()).contains("Only the description can be changed");
-                    });
+            ErrorTestAssertions.expectConflict(update(request), "Only the description can be changed");
         }
     }
 
@@ -271,13 +245,13 @@ public class EventUpdateControllerTest extends BaseEventControllerTest {
 
         @BeforeEach
         void setUpOtherUser() {
-            otherAccessToken = createOtherUserAccessToken(2L);
+            otherAccessToken = accessTokenFor(2L);
         }
 
         @Test
         void shouldReturnNotFoundForDraftPrivate() {
             event = eventJpaRepository.save(EventTestFactory.createDefault(1L, organizer));
-            EventUpdateRequest request = createEventUpdateRequestTitleOnly();
+            var request = createEventUpdateRequestTitleOnly();
 
             EventTestAssertions.expectEventNotFound(update(request, otherAccessToken));
         }
@@ -285,7 +259,7 @@ public class EventUpdateControllerTest extends BaseEventControllerTest {
         @Test
         void shouldReturnNotFoundForDraftPublic() {
             event = eventJpaRepository.save(EventTestFactory.createDraftPublic(1L, organizer));
-            EventUpdateRequest request = createEventUpdateRequestTitleOnly();
+            var request = createEventUpdateRequestTitleOnly();
 
             EventTestAssertions.expectEventNotFound(update(request, otherAccessToken));
         }
@@ -293,7 +267,7 @@ public class EventUpdateControllerTest extends BaseEventControllerTest {
         @Test
         void shouldReturnNotFoundForPublishedPrivate() {
             event = eventJpaRepository.save(EventTestFactory.createPublishedPrivate(1L, organizer));
-            EventUpdateRequest request = createEventUpdateRequestTitleOnly();
+            var request = createEventUpdateRequestTitleOnly();
 
             EventTestAssertions.expectEventNotFound(update(request, otherAccessToken));
         }
@@ -301,26 +275,97 @@ public class EventUpdateControllerTest extends BaseEventControllerTest {
         @Test
         void shouldReturnForbiddenForPublishedPublic() {
             event = eventJpaRepository.save(EventTestFactory.createPublishedPublic(1L, organizer));
-            EventUpdateRequest request = createEventUpdateRequestTitleOnly();
+            var request = createEventUpdateRequestTitleOnly();
 
             EventTestAssertions.expectEventForbidden(update(request, otherAccessToken));
         }
     }
 
+    @Nested
+    class WhenUpdatingParticipantCapacity {
+        private UserEntity firstParticipant;
+        private UserEntity secondParticipant;
+
+        @BeforeEach
+        void setUpParticipants() {
+            firstParticipant = userJpaRepository.save(UserTestFactory.createPrivateUser(
+                    2L, "John", "Smith")
+            );
+            secondParticipant = userJpaRepository.save(UserTestFactory.createPrivateUser(
+                    3L, "Jane", "Doe")
+            );
+        }
+
+        @Test
+        void shouldReturnConflictWhenUpdatingCapacityBelowJoinedParticipantCount() {
+            event = eventJpaRepository.save(EventTestFactory.createPublishedPublic(1L, organizer));
+
+            participantJpaRepository.saveAll(List.of(
+                    ParticipantTestFactory.createJoined(event, firstParticipant),
+                    ParticipantTestFactory.createJoined(event, secondParticipant)
+            ));
+
+            var request = createEventUpdateRequestCapacityOnly();
+
+            update(request)
+                    .expectStatus().isBadRequest()
+                    .expectBody(ErrorResponse.class)
+                    .value(response -> {
+                        assertThat(response).isNotNull();
+                        assertThat(response.errorCode()).isEqualTo(ErrorCode.VALIDATION_FAILED.getCode());
+                        assertThat(response.details()).contains(
+                                "Capacity cannot be lower than the number of registered participants"
+                        );
+                    });
+        }
+
+        @Test
+        void shouldReturnOkWhenUpdatingCapacityBelowRemovedParticipantCount() {
+            event = eventJpaRepository.save(EventTestFactory.createPublishedPublic(1L, organizer));
+
+            participantJpaRepository.saveAll(List.of(
+                    ParticipantTestFactory.createJoined(event, firstParticipant),
+                    ParticipantTestFactory.createRemoved(event, secondParticipant)
+            ));
+
+            var request = createEventUpdateRequestCapacityOnly();
+
+            update(request)
+                    .expectStatus().isOk()
+                    .expectBody(EventResponse.class)
+                    .value(response -> {
+                        assertThat(response).isNotNull();
+                        assertThat(response.capacity()).isEqualTo(1);
+                    });
+
+            assertThat(eventJpaRepository.findByPublicId(event.getPublicId()))
+                    .hasValueSatisfying(event -> assertThat(event.getCapacity()).isEqualTo(1));
+        }
+
+        private static EventUpdateRequest createEventUpdateRequestCapacityOnly() {
+            return new EventUpdateRequest(
+                    null, JsonNullable.undefined(), JsonNullable.undefined(),
+                    JsonNullable.undefined(), JsonNullable.undefined(), JsonNullable.of(1),
+                    JsonNullable.undefined(), JsonNullable.undefined()
+            );
+        }
+    }
+
     @Test
-    void shouldReturnNotFoundWhenEventDoesNotExist() {
+    void shouldReturnNotFoundWhenUserIsJoinedParticipant() {
+        event = eventJpaRepository.save(EventTestFactory.createDefault(1L, organizer));
+        AuthenticatedUser participant = createAuthenticatedUser(2L, "Jane", "Doe");
+        participantJpaRepository.save(ParticipantTestFactory.createJoined(event, participant.user()));
         EventUpdateRequest request = createEventUpdateRequestTitleOnly();
 
-        var response = restTestClient.patch()
-                .uri(eventPath(999999L))
-                .headers(httpHeaders -> {
-                    httpHeaders.setBearerAuth(accessToken);
-                    httpHeaders.setContentType(MediaType.APPLICATION_JSON);
-                })
-                .body(request)
-                .exchange();
+        EventTestAssertions.expectEventNotFound(update(request, participant.accessToken()));
+    }
 
-        EventTestAssertions.expectEventNotFound(response);
+    @Test
+    void shouldReturnNotFoundWhenEventDoesNotExist() {
+        var request = createEventUpdateRequestTitleOnly();
+
+        EventTestAssertions.expectEventNotFound(update(request, accessToken, 999999L));
     }
 
     private static EventUpdateRequest createEventUpdateRequestTitleOnly() {
@@ -330,14 +375,22 @@ public class EventUpdateControllerTest extends BaseEventControllerTest {
         );
     }
 
-    private RestTestClient.ResponseSpec update(EventUpdateRequest request, String accessToken) {
+    private RestTestClient.ResponseSpec update(Object body) {
+        return update(body, accessToken);
+    }
+
+    private RestTestClient.ResponseSpec update(Object body, String accessToken) {
+        return update(body, accessToken, event.getPublicId());
+    }
+
+    private RestTestClient.ResponseSpec update(Object body, String accessToken, Long publicId) {
         return restTestClient.patch()
-                .uri(eventPath(event.getPublicId()))
+                .uri(eventPath(publicId))
                 .headers(httpHeaders -> {
                     httpHeaders.setBearerAuth(accessToken);
                     httpHeaders.setContentType(MediaType.APPLICATION_JSON);
                 })
-                .body(request)
+                .body(body)
                 .exchange();
     }
 }

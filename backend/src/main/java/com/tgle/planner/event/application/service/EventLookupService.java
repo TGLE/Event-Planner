@@ -34,27 +34,33 @@ public class EventLookupService {
                 .orElseThrow(() -> new ResourceNotFoundException("Event"));
     }
 
+    @Transactional
+    public Event findLockedByPublicId(Long publicId) {
+        return eventRepository.findLockedByPublicId(publicId)
+                .orElseThrow(() -> new ResourceNotFoundException("Event"));
+    }
+
     @Transactional(readOnly = true)
-    public Page<EventSummary> findOrganizerEvents(Long organizerId, EventSearchCriteria criteria, Pageable pageable) {
+    public Page<EventSummary> getOrganizerEvents(Long organizerId, EventSearchCriteria criteria, Pageable pageable) {
         Sort sort = getOrganizerSort(criteria.sortOption());
 
-        return eventRepository.findOrganizerEvents(organizerId, criteria, getSortedPageable(pageable, sort));
+        return eventRepository.getOrganizerEvents(organizerId, criteria, getSortedPageable(pageable, sort));
     }
 
     @Transactional(readOnly = true)
-    public Page<PublicEventSummary> findPublicEvents(PublicEventSearchCriteria criteria, Pageable pageable) {
+    public Page<PublicEventSummary> getPublicEvents(PublicEventSearchCriteria criteria, Pageable pageable) {
         Sort sort = getPublicSort(criteria.sortOption());
 
-        return eventRepository.findPublicEvents(criteria, getSortedPageable(pageable, sort));
+        return eventRepository.getPublicEvents(criteria, getSortedPageable(pageable, sort));
     }
 
     @Transactional(readOnly = true)
-    public Page<PublicEventSummary> findPublicEvents(
+    public Page<PublicEventSummary> getPublicEvents(
             Long organizerId, PublicEventSearchCriteria criteria, Pageable pageable
     ) {
         Sort sort = getPublicSort(criteria.sortOption());
 
-        return eventRepository.findPublicEvents(organizerId, criteria, getSortedPageable(pageable, sort));
+        return eventRepository.getPublicEvents(organizerId, criteria, getSortedPageable(pageable, sort));
     }
 
     private Pageable getSortedPageable(Pageable pageable, Sort sort) {

@@ -37,7 +37,7 @@ public class EventCreateControllerTest extends BaseEventControllerTest {
                 EventEntryType.FREE
         );
 
-        EventResponse response = create(request, accessToken)
+        EventResponse response = create(request)
                 .expectStatus().isOk()
                 .expectBody(EventResponse.class)
                 .returnResult()
@@ -80,7 +80,7 @@ public class EventCreateControllerTest extends BaseEventControllerTest {
         void shouldReturnOkWhenOnlyTitleIsProvided() {
             EventCreateRequest request = createEventCreateRequestTitleOnly("Test Event");
 
-            EventResponse response = create(request, accessToken)
+            EventResponse response = create(request)
                     .expectStatus().isOk()
                     .expectBody(EventResponse.class)
                     .returnResult()
@@ -116,7 +116,7 @@ public class EventCreateControllerTest extends BaseEventControllerTest {
         void shouldReturnBadRequestWhenTitleIsNull() {
             EventCreateRequest request = createEventCreateRequestTitleOnly(null);
 
-            create(request, accessToken)
+            create(request)
                     .expectStatus().isBadRequest()
                     .expectBody(ErrorResponse.class)
                     .value(response -> {
@@ -130,7 +130,7 @@ public class EventCreateControllerTest extends BaseEventControllerTest {
         void shouldReturnBadRequestWhenTitleIsBlank() {
             EventCreateRequest request = createEventCreateRequestTitleOnly("");
 
-            create(request, accessToken)
+            create(request)
                     .expectStatus().isBadRequest()
                     .expectBody(ErrorResponse.class)
                     .value(response -> {
@@ -158,7 +158,7 @@ public class EventCreateControllerTest extends BaseEventControllerTest {
                     null
             );
 
-            create(request, accessToken)
+            create(request)
                     .expectStatus().isBadRequest()
                     .expectBody(ErrorResponse.class)
                     .value(response -> {
@@ -181,7 +181,7 @@ public class EventCreateControllerTest extends BaseEventControllerTest {
                     null
             );
 
-            create(request, accessToken)
+            create(request)
                     .expectStatus().isBadRequest()
                     .expectBody(ErrorResponse.class)
                     .value(response -> {
@@ -210,14 +210,18 @@ public class EventCreateControllerTest extends BaseEventControllerTest {
                 });
     }
 
-    private RestTestClient.ResponseSpec create(EventCreateRequest request, String accessToken) {
+    private RestTestClient.ResponseSpec create(Object body) {
+        return create(body, accessToken);
+    }
+
+    private RestTestClient.ResponseSpec create(Object body, String accessToken) {
         return restTestClient.post()
                 .uri(EVENT_PATH)
                 .headers(httpHeaders -> {
                     httpHeaders.setBearerAuth(accessToken);
                     httpHeaders.setContentType(MediaType.APPLICATION_JSON);
                 })
-                .body(request)
+                .body(body)
                 .exchange();
     }
 

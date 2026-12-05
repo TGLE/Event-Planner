@@ -1,6 +1,7 @@
 package com.tgle.planner.event.application.service;
 
 import com.tgle.planner.core.errorhandling.exception.ImageProcessingException;
+import com.tgle.planner.event.application.port.ParticipantCounter;
 import com.tgle.planner.event.domain.EventValidator;
 import com.tgle.planner.event.domain.SnowflakeIdGenerator;
 import com.tgle.planner.event.domain.data.EventCreateData;
@@ -9,6 +10,7 @@ import com.tgle.planner.event.domain.model.Event;
 import com.tgle.planner.event.domain.repository.EventRepository;
 import com.tgle.planner.image.application.ImageService;
 import com.tgle.planner.image.application.ImageValidator;
+import com.tgle.planner.participant.application.service.ParticipantService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.core.io.Resource;
 import org.springframework.stereotype.Service;
@@ -26,10 +28,10 @@ public class EventManagementService {
 
     private final Clock clock;
     private final SnowflakeIdGenerator snowflakeIdGenerator;
+    private final ParticipantCounter participantCounter;
     private final ImageService imageService;
     private final ImageValidator imageValidator;
     private final EventRepository eventRepository;
-    private final EventParticipantService eventParticipantService;
 
     @Transactional
     public Event createEvent(EventCreateData data, Long organizerId) {
@@ -94,7 +96,7 @@ public class EventManagementService {
     private void validatePublishedEventCapacity(Event event, EventUpdateData data) {
         if (event.isPublished()) {
             data.capacity().ifPresent(capacity -> {
-                long participantCount = eventParticipantService.countByEventId(event.getId());
+                long participantCount = participantCounter.countJoined(event.getId());
                 EventValidator.validateCapacityChange(capacity, participantCount);
             });
         }

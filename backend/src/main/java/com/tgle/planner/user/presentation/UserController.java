@@ -32,7 +32,8 @@ public class UserController {
             @PathVariable Long publicId,
             @AuthenticationPrincipal UserPrincipal userPrincipal
     ) {
-        User user = userService.getPublicProfile(publicId, userPrincipal);
+        Long viewerId = userPrincipal != null ? userPrincipal.getId() : null;
+        User user = userService.getPublicProfile(publicId, viewerId);
         return ResponseEntity.ok(mapper.toResponse(user));
     }
 

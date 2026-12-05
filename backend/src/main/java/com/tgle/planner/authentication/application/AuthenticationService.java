@@ -54,10 +54,11 @@ public class AuthenticationService {
         );
 
         UserPrincipal userPrincipal = (UserPrincipal) authentication.getPrincipal();
+        Long userId = userPrincipal != null ? userPrincipal.getId() : null;
         boolean rememberMe = command.rememberMe();
 
         var accessToken = jwtService.createAccessToken(authentication);
-        var refreshToken = tokenService.issueRefreshToken(userPrincipal.getId(), command.deviceId(), rememberMe);
+        var refreshToken = tokenService.issueRefreshToken(userId, command.deviceId(), rememberMe);
 
         return new AuthenticationResult(accessToken, refreshToken, rememberMe);
     }

@@ -1,20 +1,13 @@
 package com.tgle.planner.event.domain.model;
 
-import com.tgle.planner.core.errorhandling.exception.EventNotViewableException;
-import com.tgle.planner.core.errorhandling.exception.IllegalEventStateException;
-import com.tgle.planner.core.errorhandling.exception.InvalidEventException;
-import com.tgle.planner.event.domain.EventAccess;
+import com.tgle.planner.core.errorhandling.exception.*;
 import com.tgle.planner.event.domain.EventValidator;
 import com.tgle.planner.event.domain.data.EventCreateData;
 import com.tgle.planner.event.domain.data.EventUpdateData;
-import com.tgle.planner.event.domain.enums.EventEntryType;
-import com.tgle.planner.event.domain.enums.EventState;
-import com.tgle.planner.event.domain.enums.EventStatus;
-import com.tgle.planner.event.domain.enums.EventVisibility;
+import com.tgle.planner.event.domain.enums.*;
 import lombok.Builder;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
-import org.springframework.security.access.AccessDeniedException;
 
 import java.time.Instant;
 import java.util.ArrayList;
@@ -189,23 +182,27 @@ public class Event {
                 .build();
     }
 
-    public EventAccess resolveAccessFor(Long userId) {
-        boolean owner = isOwner(userId);
-
-        if (!owner && !isPubliclyVisible()) {
-            throw new EventNotViewableException("Event could not be found");
+    public void ensureViewableBy(EventRole role) {
+        if (role != EventRole.OWNER && !isViewableBy(role)) {
+            throw new EventNotViewableException("Event is not viewable");
         }
-        return new EventAccess(owner);
     }
 
-    public void ensureModifiableBy(Long userId) {
-        if (isOwner(userId)) {
+    public void ensureCanViewParticipants(EventRole role) {
+        ensureViewableBy(role);
+        if (role == EventRole.VISITOR) {
+            throw new EventAccessDeniedException("Only the organizer and participants can view participants");
+        }
+    }
+
+    public void ensureModifiableBy(EventRole role) {
+        if (role == EventRole.OWNER) {
             return;
         }
-        if (!isPubliclyVisible()) {
-            throw new EventNotViewableException("Event could not be found");
+        if (!isViewableBy(role)) {
+            throw new EventNotViewableException("Event is not viewable");
         }
-        throw new AccessDeniedException("Invalid organizer cannot access this resource");
+        throw new EventAccessDeniedException("Invalid organizer cannot access this resource");
     }
 
     public void ensureCanUpdateImage() {
@@ -217,6 +214,34 @@ public class Event {
                     "Cannot update the image of an event that is " + status.name().toLowerCase()
             );
         }
+    }
+
+    public void ensureCanBeJoinedBy(Long userId, long joinedCount) {
+        if (isOwner(userId)) {
+            throw new ConflictException("The organizer cannot join their own event");
+        }
+        ensureAcceptsParticipants();
+        ensureHasSpace(joinedCount);
+    }
+
+    private void ensureHasSpace(long joinedCount) {
+        if (!hasSpaceFor(joinedCount)) {
+            throw new ConflictException("The event is full");
+        }
+    }
+
+    private void ensureAcceptsParticipants() {
+        if (!isPublished() || !isActive()) {
+            throw new IllegalEventStateException("Only published events can be joined");
+        }
+    }
+
+    private boolean isViewableBy(EventRole role) {
+        return isPubliclyVisible() || (role == EventRole.PARTICIPANT && isActive() && !isDraft());
+    }
+
+    private boolean hasSpaceFor(long joinedCount) {
+        return capacity.isUnlimited() || joinedCount < capacity.value();
     }
 
     public boolean isOwner(Long userId) {

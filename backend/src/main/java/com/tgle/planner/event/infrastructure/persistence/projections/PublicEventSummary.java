@@ -6,7 +6,9 @@ import com.tgle.planner.event.infrastructure.persistence.entity.EventDatesEmbedd
 import java.time.Instant;
 
 public record PublicEventSummary(
+        Long id,
         Long publicId,
+        Long organizerId,
         String title,
         String location,
         String imagePath,

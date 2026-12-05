@@ -1,0 +1,63 @@
+package com.tgle.planner.participant.application.service;
+
+import com.tgle.planner.event.application.service.EventLookupService;
+import com.tgle.planner.event.domain.enums.EventRole;
+import com.tgle.planner.event.domain.model.Event;
+import com.tgle.planner.participant.application.EventRoleResolver;
+import com.tgle.planner.participant.application.dto.result.ParticipantResult;
+import com.tgle.planner.participant.domain.model.Participant;
+import com.tgle.planner.participant.infrastructure.persistence.projections.ParticipantSummary;
+import com.tgle.planner.participant.presentation.ParticipantMapper;
+import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+@Service
+@RequiredArgsConstructor
+public class ParticipantService {
+
+    private final ParticipantManagementService participantManagementService;
+    private final ParticipantLookupService participantLookupService;
+    private final EventLookupService eventLookupService;
+    private final EventRoleResolver eventRoleResolver;
+    private final ParticipantMapper mapper;
+
+    @Transactional
+    public ParticipantResult joinEvent(Long eventPublicId, Long userId) {
+        Event event = eventLookupService.findLockedByPublicId(eventPublicId);
+        Participant existing = participantLookupService.findByEventIdAndUserId(event.getId(), userId).orElse(null);
+        EventRole role = eventRoleResolver.resolve(event, userId, () -> Participant.isJoined(existing));
+        long joinedCount = participantLookupService.countJoined(event.getId());
+        Participant joinedParticipant = participantManagementService.joinEvent(
+                event, userId, role, existing, joinedCount);
+        return mapper.toResult(joinedParticipant, event.getPublicId());
+    }
+
+    @Transactional
+    public void leaveEvent(Long eventPublicId, Long userId) {
+        Event event = eventLookupService.findByPublicId(eventPublicId);
+        Participant existing = participantLookupService.findByEventIdAndUserId(event.getId(), userId).orElse(null);
+        EventRole role = eventRoleResolver.resolve(event, userId, () -> Participant.isJoined(existing));
+        participantManagementService.leaveEvent(event, role, existing);
+    }
+
+    @Transactional
+    public void removeParticipant(Long eventPublicId, Long userId, Long participantPublicId) {
+        Event event = eventLookupService.findByPublicId(eventPublicId);
+        EventRole role = eventRoleResolver.resolve(event, userId);
+        Participant participant = participantLookupService.findByEventIdAndUserPublicId(
+                event.getId(), participantPublicId).orElse(null);
+        participantManagementService.removeParticipant(event, role, participant);
+    }
+
+    @Transactional(readOnly = true)
+    public Page<ParticipantSummary> getParticipants(Long eventPublicId, Long userId, Pageable pageable) {
+        Event event = eventLookupService.findByPublicId(eventPublicId);
+        Participant existing = participantLookupService.findByEventIdAndUserId(event.getId(), userId).orElse(null);
+        EventRole role = eventRoleResolver.resolve(event, userId, () -> Participant.isJoined(existing));
+        event.ensureCanViewParticipants(role);
+        return participantLookupService.findJoinedSummaries(event.getId(), pageable);
+    }
+}

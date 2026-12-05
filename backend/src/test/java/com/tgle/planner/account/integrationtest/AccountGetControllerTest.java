@@ -14,7 +14,7 @@ public class AccountGetControllerTest extends BaseAccountControllerTest {
 
     @Test
     void shouldReturnOkWhenOwnAccount() {
-        getAccount(accessToken)
+        getAccount()
                 .expectStatus().isOk()
                 .expectBody(AccountResponse.class)
                 .value(response -> {
@@ -29,11 +29,15 @@ public class AccountGetControllerTest extends BaseAccountControllerTest {
 
     @Test
     void shouldReturnOkExcludingPasswordAndRolesFields() {
-        getAccount(accessToken)
+        getAccount()
                 .expectStatus().isOk()
                 .expectBody()
                 .jsonPath("$.password").doesNotExist()
                 .jsonPath("$.roles").doesNotExist();
+    }
+
+    private RestTestClient.ResponseSpec getAccount() {
+        return getAccount(accessToken);
     }
 
     private RestTestClient.ResponseSpec getAccount(String accessToken) {

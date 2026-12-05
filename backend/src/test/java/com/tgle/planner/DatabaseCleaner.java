@@ -12,6 +12,9 @@ public class DatabaseCleaner {
             "user_roles",
             "token_cooldowns",
             "events",
+            "event_bookmarks",
+            "event_invitations",
+            "event_participants",
             "tokens",
             "users"
     );

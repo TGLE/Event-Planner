@@ -3,18 +3,19 @@ package com.tgle.planner.event.integrationtest;
 import com.tgle.planner.config.TimeTestConfig;
 import com.tgle.planner.core.errorhandling.ErrorCode;
 import com.tgle.planner.core.errorhandling.ErrorResponse;
+import com.tgle.planner.event.application.port.ParticipantChecker;
 import com.tgle.planner.event.baseintegration.BaseEventControllerTest;
 import com.tgle.planner.event.domain.enums.EventStatus;
 import com.tgle.planner.event.factory.EventTestFactory;
-import com.tgle.planner.event.infrastructure.persistence.entity.EventEntity;
-import com.tgle.planner.event.infrastructure.persistence.repository.EventJpaRepository;
 import com.tgle.planner.event.presentation.dto.response.EventResponse;
+import com.tgle.planner.helpers.AuthenticatedUser;
+import com.tgle.planner.helpers.ErrorTestAssertions;
 import com.tgle.planner.helpers.EventTestAssertions;
-import com.tgle.planner.user.infrastructure.persistence.UserJpaRepository;
-import com.tgle.planner.util.JwtTestUtil;
+import com.tgle.planner.participant.factory.ParticipantTestFactory;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.test.web.servlet.client.RestTestClient;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -25,7 +26,7 @@ public class EventCancelControllerTest extends BaseEventControllerTest {
     void shouldReturnOkWhenEventIsActivePublished() {
         event = eventJpaRepository.save(EventTestFactory.createPublishedPrivate(1L, organizer));
 
-        cancel(accessToken)
+        cancel()
                 .expectStatus().isOk()
                 .expectBody(EventResponse.class)
                 .value(response -> {
@@ -48,42 +49,21 @@ public class EventCancelControllerTest extends BaseEventControllerTest {
         void shouldReturnConflictWhenEventIsAlreadyCancelled() {
             event = eventJpaRepository.save(EventTestFactory.createCancelled(1L, organizer));
 
-            cancel(accessToken)
-                    .expectStatus().isEqualTo(409)
-                    .expectBody(ErrorResponse.class)
-                    .value(response -> {
-                        assertThat(response).isNotNull();
-                        assertThat(response.errorCode()).isEqualTo(ErrorCode.DATA_CONFLICT.getCode());
-                        assertThat(response.details()).contains("The event is already cancelled");
-                    });
+            ErrorTestAssertions.expectConflict(cancel(), "The event is already cancelled");
         }
 
         @Test
         void shouldReturnConflictWhenEventIsDeleted() {
             event = eventJpaRepository.save(EventTestFactory.createDeleted(1L, organizer));
 
-            cancel(accessToken)
-                    .expectStatus().isEqualTo(409)
-                    .expectBody(ErrorResponse.class)
-                    .value(response -> {
-                        assertThat(response).isNotNull();
-                        assertThat(response.errorCode()).isEqualTo(ErrorCode.DATA_CONFLICT.getCode());
-                        assertThat(response.details()).contains("Cannot cancel an event that is deleted");
-                    });
+            ErrorTestAssertions.expectConflict(cancel(), "Cannot cancel an event that is deleted");
         }
 
         @Test
         void shouldReturnConflictWhenEventIsNotPublished() {
             event = eventJpaRepository.save(EventTestFactory.createDefault(1L, organizer));
 
-            cancel(accessToken)
-                    .expectStatus().isEqualTo(409)
-                    .expectBody(ErrorResponse.class)
-                    .value(response -> {
-                        assertThat(response).isNotNull();
-                        assertThat(response.errorCode()).isEqualTo(ErrorCode.DATA_CONFLICT.getCode());
-                        assertThat(response.details()).contains("Only published events can be cancelled");
-                    });
+            ErrorTestAssertions.expectConflict(cancel(), "Only published events can be cancelled");
         }
     }
 
@@ -93,7 +73,7 @@ public class EventCancelControllerTest extends BaseEventControllerTest {
 
         @BeforeEach
         void setUpOtherUser() {
-            otherAccessToken = createOtherUserAccessToken(2L);
+            otherAccessToken = accessTokenFor(2L);
         }
 
         @Test
@@ -126,18 +106,30 @@ public class EventCancelControllerTest extends BaseEventControllerTest {
     }
 
     @Test
-    void shouldReturnNotFoundWhenEventDoesNotExist() {
-        var response = restTestClient.post()
-                .uri(cancelEventPath(999999L))
-                .headers(httpHeaders -> httpHeaders.setBearerAuth(accessToken))
-                .exchange();
+    void shouldReturnForbiddenWhenUserIsJoinedParticipant() {
+        event = eventJpaRepository.save(EventTestFactory.createPublishedPrivate(1L, organizer));
+        AuthenticatedUser participant = createAuthenticatedUser(2L, "Jane", "Doe");
+        participantJpaRepository.save(ParticipantTestFactory.createJoined(event, participant.user()));
 
-        EventTestAssertions.expectEventNotFound(response);
+        EventTestAssertions.expectEventForbidden(cancel(participant.accessToken()));
+    }
+
+    @Test
+    void shouldReturnNotFoundWhenEventDoesNotExist() {
+        EventTestAssertions.expectEventNotFound(cancel(accessToken, 999999L));
+    }
+
+    private RestTestClient.ResponseSpec cancel() {
+        return cancel(accessToken);
     }
 
     private RestTestClient.ResponseSpec cancel(String accessToken) {
+        return cancel(accessToken, event.getPublicId());
+    }
+
+    private RestTestClient.ResponseSpec cancel(String accessToken, Long publicId) {
         return restTestClient.post()
-                .uri(cancelEventPath(event.getPublicId()))
+                .uri(cancelEventPath(publicId))
                 .headers(httpHeaders -> httpHeaders.setBearerAuth(accessToken))
                 .exchange();
     }

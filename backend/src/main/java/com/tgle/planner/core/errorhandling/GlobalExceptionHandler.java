@@ -48,7 +48,18 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(EventNotViewableException.class)
     public ResponseEntity<ErrorResponse> handleEventNotViewableException(EventNotViewableException ex) {
-        return buildErrorResponse(ErrorCode.RESOURCE_NOT_FOUND, ex);
+        log.debug("Event is not viewable: {}", ex.getMessage());
+        return buildErrorResponse(ErrorCode.RESOURCE_NOT_FOUND, new ResourceNotFoundException("Event"));
+    }
+
+    @ExceptionHandler(EventAccessDeniedException.class)
+    public ResponseEntity<ErrorResponse> handleEventAccessDeniedException(EventAccessDeniedException ex) {
+        return buildErrorResponse(ErrorCode.ACCESS_DENIED, ex);
+    }
+
+    @ExceptionHandler(ConflictException.class)
+    public ResponseEntity<ErrorResponse> handleParticipantConflictException(ConflictException ex) {
+        return buildErrorResponse(ErrorCode.DATA_CONFLICT, ex);
     }
 
     @ExceptionHandler(IllegalEventStateException.class)

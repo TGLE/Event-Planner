@@ -5,13 +5,11 @@ import com.tgle.planner.event.domain.enums.EventState;
 import com.tgle.planner.event.domain.enums.EventStatus;
 import com.tgle.planner.event.domain.enums.EventVisibility;
 import com.tgle.planner.event.factory.EventTestFactory;
-import com.tgle.planner.event.infrastructure.persistence.entity.EventEntity;
-import com.tgle.planner.event.infrastructure.persistence.repository.EventJpaRepository;
 import com.tgle.planner.event.presentation.dto.response.EventResponse;
 import com.tgle.planner.event.presentation.dto.response.PublicEventResponse;
+import com.tgle.planner.helpers.AuthenticatedUser;
 import com.tgle.planner.helpers.EventTestAssertions;
-import com.tgle.planner.user.infrastructure.persistence.UserJpaRepository;
-import com.tgle.planner.util.JwtTestUtil;
+import com.tgle.planner.participant.factory.ParticipantTestFactory;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
@@ -184,7 +182,7 @@ public class EventGetControllerTest extends BaseEventControllerTest {
 
         @BeforeEach
         void setUpOtherUser() {
-            otherAccessToken = createOtherUserAccessToken(2L);
+            otherAccessToken = accessTokenFor(2L);
         }
 
         @Test
@@ -192,8 +190,7 @@ public class EventGetControllerTest extends BaseEventControllerTest {
             event = eventJpaRepository.save(EventTestFactory.createPublishedPublic(1L, organizer));
 
             getEvent(otherAccessToken)
-                    .expectStatus().isOk()
-                    .expectBody(PublicEventResponse.class);
+                    .expectStatus().isOk();
         }
 
         @Test
@@ -201,8 +198,7 @@ public class EventGetControllerTest extends BaseEventControllerTest {
             event = eventJpaRepository.save(EventTestFactory.createCancelledPublic(1L, organizer));
 
             getEvent(otherAccessToken)
-                    .expectStatus().isOk()
-                    .expectBody(PublicEventResponse.class);
+                    .expectStatus().isOk();
         }
 
         @Test
@@ -210,8 +206,7 @@ public class EventGetControllerTest extends BaseEventControllerTest {
             event = eventJpaRepository.save(EventTestFactory.createFinishedPublic(1L, organizer));
 
             getEvent(otherAccessToken)
-                    .expectStatus().isOk()
-                    .expectBody(PublicEventResponse.class);
+                    .expectStatus().isOk();
         }
 
         @Test
@@ -257,26 +252,79 @@ public class EventGetControllerTest extends BaseEventControllerTest {
         }
     }
 
+    @Nested
+    class WhenUserIsParticipant {
+        private AuthenticatedUser participant;
+
+        @BeforeEach
+        void setUpParticipant() {
+            participant = createAuthenticatedUser(2L, "Jane", "Doe");
+        }
+
+        @Test
+        void shouldReturnOkForPublishedPrivateWhenJoined() {
+            event = eventJpaRepository.save(EventTestFactory.createPublishedPrivate(1L, organizer));
+            participantJpaRepository.save(ParticipantTestFactory.createJoined(event, participant.user()));
+
+            getEvent(participant.accessToken())
+                    .expectStatus().isOk();
+        }
+
+        @Test
+        void shouldReturnOkForCancelledPrivateWhenJoined() {
+            event = eventJpaRepository.save(EventTestFactory.createCancelled(1L, organizer));
+            participantJpaRepository.save(ParticipantTestFactory.createJoined(event, participant.user()));
+
+            getEvent(participant.accessToken())
+                    .expectStatus().isOk();
+        }
+
+        @Test
+        void shouldReturnNotFoundForDraftPrivateWhenJoined() {
+            event = eventJpaRepository.save(EventTestFactory.createDefault(1L, organizer));
+            participantJpaRepository.save(ParticipantTestFactory.createJoined(event, participant.user()));
+
+            EventTestAssertions.expectEventNotFound(getEvent(participant.accessToken()));
+        }
+
+        @Test
+        void shouldReturnNotFoundForDeletedPrivateWhenJoined() {
+            event = eventJpaRepository.save(EventTestFactory.createDeleted(1L, organizer));
+            participantJpaRepository.save(ParticipantTestFactory.createJoined(event, participant.user()));
+
+            EventTestAssertions.expectEventNotFound(getEvent(participant.accessToken()));
+        }
+
+        @Test
+        void shouldReturnNotFoundForPublishedPrivateWhenRemoved() {
+            event = eventJpaRepository.save(EventTestFactory.createPublishedPrivate(1L, organizer));
+            participantJpaRepository.save(ParticipantTestFactory.createRemoved(event, participant.user()));
+
+            EventTestAssertions.expectEventNotFound(getEvent(participant.accessToken()));
+        }
+    }
+
     @Test
     void shouldReturnNotFoundWhenEventDoesNotExist() {
-        var response = restTestClient.get()
-                .uri(eventPath(999999L))
-                .headers(httpHeaders -> httpHeaders.setBearerAuth(accessToken))
-                .exchange();
-
-        EventTestAssertions.expectEventNotFound(response);
+        EventTestAssertions.expectEventNotFound(getEvent(accessToken, 999999L));
     }
 
     private RestTestClient.ResponseSpec getEvent() {
-        return restTestClient.get()
-                .uri(eventPath(event.getPublicId()))
-                .exchange();
+        return getEvent(null);
     }
 
     private RestTestClient.ResponseSpec getEvent(String accessToken) {
+        return getEvent(accessToken, event.getPublicId());
+    }
+
+    private RestTestClient.ResponseSpec getEvent(String accessToken, Long publicId) {
         return restTestClient.get()
-                .uri(eventPath(event.getPublicId()))
-                .headers(httpHeaders -> httpHeaders.setBearerAuth(accessToken))
+                .uri(eventPath(publicId))
+                .headers(httpHeaders -> {
+                    if (accessToken != null) {
+                        httpHeaders.setBearerAuth(accessToken);
+                    }
+                })
                 .exchange();
     }
 }

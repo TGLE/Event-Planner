@@ -14,9 +14,10 @@ import java.util.Optional;
 public interface EventRepository {
     Optional<Event> findById(Long id);
     Optional<Event> findByPublicId(Long publicId);
-    Page<EventSummary> findOrganizerEvents(Long organizerId, EventSearchCriteria criteria, Pageable pageable);
-    Page<PublicEventSummary> findPublicEvents(PublicEventSearchCriteria criteria, Pageable pageable);
-    Page<PublicEventSummary> findPublicEvents(Long organizerId, PublicEventSearchCriteria criteria, Pageable pageable);
+    Optional<Event> findLockedByPublicId(Long publicId);
+    Page<EventSummary> getOrganizerEvents(Long organizerId, EventSearchCriteria criteria, Pageable pageable);
+    Page<PublicEventSummary> getPublicEvents(PublicEventSearchCriteria criteria, Pageable pageable);
+    Page<PublicEventSummary> getPublicEvents(Long organizerId, PublicEventSearchCriteria criteria, Pageable pageable);
     Event save(Event event);
     List<Event> saveAll(List<Event> events);
 }

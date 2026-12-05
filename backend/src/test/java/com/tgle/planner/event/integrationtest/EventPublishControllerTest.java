@@ -6,12 +6,11 @@ import com.tgle.planner.core.errorhandling.ErrorResponse;
 import com.tgle.planner.event.baseintegration.BaseEventControllerTest;
 import com.tgle.planner.event.domain.enums.EventStatus;
 import com.tgle.planner.event.factory.EventTestFactory;
-import com.tgle.planner.event.infrastructure.persistence.entity.EventEntity;
-import com.tgle.planner.event.infrastructure.persistence.repository.EventJpaRepository;
 import com.tgle.planner.event.presentation.dto.response.EventResponse;
+import com.tgle.planner.helpers.AuthenticatedUser;
+import com.tgle.planner.helpers.ErrorTestAssertions;
 import com.tgle.planner.helpers.EventTestAssertions;
-import com.tgle.planner.user.infrastructure.persistence.UserJpaRepository;
-import com.tgle.planner.util.JwtTestUtil;
+import com.tgle.planner.participant.factory.ParticipantTestFactory;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
@@ -25,7 +24,7 @@ public class EventPublishControllerTest extends BaseEventControllerTest {
     void shouldReturnOkWhenDraftIsCompleted() {
         event = eventJpaRepository.save(EventTestFactory.createDefault(1L, organizer));
 
-        publish(accessToken)
+        publish()
                 .expectStatus().isOk()
                 .expectBody(EventResponse.class)
                 .value(response -> {
@@ -49,7 +48,7 @@ public class EventPublishControllerTest extends BaseEventControllerTest {
                 .endTime(null)
                 .build());
 
-        publish(accessToken)
+        publish()
                 .expectStatus().isBadRequest()
                 .expectBody(ErrorResponse.class)
                 .value(response -> {
@@ -69,42 +68,21 @@ public class EventPublishControllerTest extends BaseEventControllerTest {
         void shouldReturnConflictWhenEventIsAlreadyPublished() {
             event = eventJpaRepository.save(EventTestFactory.createPublishedPrivate(1L, organizer));
 
-            publish(accessToken)
-                    .expectStatus().isEqualTo(409)
-                    .expectBody(ErrorResponse.class)
-                    .value(response -> {
-                        assertThat(response).isNotNull();
-                        assertThat(response.errorCode()).isEqualTo(ErrorCode.DATA_CONFLICT.getCode());
-                        assertThat(response.details()).contains("The event is already published");
-                    });
+            ErrorTestAssertions.expectConflict(publish(), "The event is already published");
         }
 
         @Test
         void shouldReturnConflictWhenEventIsDeleted() {
             event = eventJpaRepository.save(EventTestFactory.createDeleted(1L, organizer));
 
-            publish(accessToken)
-                    .expectStatus().isEqualTo(409)
-                    .expectBody(ErrorResponse.class)
-                    .value(response -> {
-                        assertThat(response).isNotNull();
-                        assertThat(response.errorCode()).isEqualTo(ErrorCode.DATA_CONFLICT.getCode());
-                        assertThat(response.details()).contains("Cannot publish an event that is deleted");
-                    });
+            ErrorTestAssertions.expectConflict(publish(), "Cannot publish an event that is deleted");
         }
 
         @Test
         void shouldReturnConflictWhenEventIsNotDraft() {
             event = eventJpaRepository.save(EventTestFactory.createCancelled(1L, organizer));
 
-            publish(accessToken)
-                    .expectStatus().isEqualTo(409)
-                    .expectBody(ErrorResponse.class)
-                    .value(response -> {
-                        assertThat(response).isNotNull();
-                        assertThat(response.errorCode()).isEqualTo(ErrorCode.DATA_CONFLICT.getCode());
-                        assertThat(response.details()).contains("Only draft events can be published");
-                    });
+            ErrorTestAssertions.expectConflict(publish(), "Only draft events can be published");
         }
     }
 
@@ -114,7 +92,7 @@ public class EventPublishControllerTest extends BaseEventControllerTest {
 
         @BeforeEach
         void setUpOtherUser() {
-            otherAccessToken = createOtherUserAccessToken(2L);
+            otherAccessToken = accessTokenFor(2L);
         }
 
         @Test
@@ -147,18 +125,30 @@ public class EventPublishControllerTest extends BaseEventControllerTest {
     }
 
     @Test
-    void shouldReturnNotFoundWhenEventDoesNotExist() {
-        var response = restTestClient.post()
-                .uri(publishEventPath(999999L))
-                .headers(httpHeaders -> httpHeaders.setBearerAuth(accessToken))
-                .exchange();
+    void shouldReturnNotFoundWhenUserIsJoinedParticipant() {
+        event = eventJpaRepository.save(EventTestFactory.createDefault(1L, organizer));
+        AuthenticatedUser participant = createAuthenticatedUser(2L, "Jane", "Doe");
+        participantJpaRepository.save(ParticipantTestFactory.createJoined(event, participant.user()));
 
-        EventTestAssertions.expectEventNotFound(response);
+        EventTestAssertions.expectEventNotFound(publish(participant.accessToken()));
+    }
+
+    @Test
+    void shouldReturnNotFoundWhenEventDoesNotExist() {
+        EventTestAssertions.expectEventNotFound(publish(accessToken, 999999L));
+    }
+
+    private RestTestClient.ResponseSpec publish() {
+        return publish(accessToken);
     }
 
     private RestTestClient.ResponseSpec publish(String accessToken) {
+        return publish(accessToken, event.getPublicId());
+    }
+
+    private RestTestClient.ResponseSpec publish(String accessToken, Long publicId) {
         return restTestClient.post()
-                .uri(publishEventPath(event.getPublicId()))
+                .uri(publishEventPath(publicId))
                 .headers(httpHeaders -> httpHeaders.setBearerAuth(accessToken))
                 .exchange();
     }

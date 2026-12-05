@@ -26,22 +26,28 @@ import java.util.stream.Collectors;
 public class EventRepositoryImpl implements EventRepository {
 
     private final EventJpaRepository eventJpaRepository;
-    private final EventPersistenceMapper eventMapper;
+    private final EventPersistenceMapper mapper;
 
     @Override
     public Optional<Event> findById(Long id) {
         return eventJpaRepository.findById(id)
-                .map(eventMapper::toDomainEntity);
+                .map(mapper::toDomainEntity);
     }
 
     @Override
     public Optional<Event> findByPublicId(Long publicId) {
         return eventJpaRepository.findByPublicId(publicId)
-                .map(eventMapper::toDomainEntity);
+                .map(mapper::toDomainEntity);
     }
 
     @Override
-    public Page<EventSummary> findOrganizerEvents(Long organizerId, EventSearchCriteria criteria, Pageable pageable) {
+    public Optional<Event> findLockedByPublicId(Long publicId) {
+        return eventJpaRepository.findLockedByPublicId(publicId)
+                .map(mapper::toDomainEntity);
+    }
+
+    @Override
+    public Page<EventSummary> getOrganizerEvents(Long organizerId, EventSearchCriteria criteria, Pageable pageable) {
         Specification<EventEntity> specification = OrganizerEventSpecifications.filter(organizerId, criteria);
         return eventJpaRepository.findBy(specification, query -> query
                 .as(EventSummary.class)
@@ -49,7 +55,7 @@ public class EventRepositoryImpl implements EventRepository {
     }
 
     @Override
-    public Page<PublicEventSummary> findPublicEvents(PublicEventSearchCriteria criteria, Pageable pageable) {
+    public Page<PublicEventSummary> getPublicEvents(PublicEventSearchCriteria criteria, Pageable pageable) {
         Specification<EventEntity> specification = PublicEventSpecifications.filter(criteria);
         return eventJpaRepository.findBy(specification, query -> query
                 .as(PublicEventSummary.class)
@@ -57,7 +63,7 @@ public class EventRepositoryImpl implements EventRepository {
     }
 
     @Override
-    public Page<PublicEventSummary> findPublicEvents(
+    public Page<PublicEventSummary> getPublicEvents(
             Long organizerId, PublicEventSearchCriteria criteria, Pageable pageable
     ) {
         Specification<EventEntity> specification = PublicEventSpecifications.filter(organizerId, criteria);
@@ -69,13 +75,13 @@ public class EventRepositoryImpl implements EventRepository {
     @Override
     public Event save(Event event) {
         if (event.getId() == null) {
-            EventEntity entity = eventMapper.toJpaEntity(event);
-            return eventMapper.toDomainEntity(eventJpaRepository.save(entity));
+            EventEntity entity = mapper.toJpaEntity(event);
+            return mapper.toDomainEntity(eventJpaRepository.save(entity));
         }
         EventEntity existingEntity = eventJpaRepository.findById(event.getId())
                 .orElseThrow(() -> new ResourceNotFoundException("Event"));
-        eventMapper.updateJpaEntity(event, existingEntity);
-        return eventMapper.toDomainEntity(existingEntity);
+        mapper.updateJpaEntity(event, existingEntity);
+        return mapper.toDomainEntity(existingEntity);
     }
 
     @Override
@@ -93,8 +99,8 @@ public class EventRepositoryImpl implements EventRepository {
         }
 
         if (existingIds.isEmpty()) {
-            List<EventEntity> entities = eventMapper.toJpaEntityList(events);
-            return eventMapper.toDomainEntityList(eventJpaRepository.saveAll(entities));
+            List<EventEntity> entities = mapper.toJpaEntityList(events);
+            return mapper.toDomainEntityList(eventJpaRepository.saveAll(entities));
         }
 
         Map<Long, EventEntity> existingEntities = eventJpaRepository.findAllById(existingIds)
@@ -110,13 +116,13 @@ public class EventRepositoryImpl implements EventRepository {
         List<EventEntity> entities = new ArrayList<>(events.size());
         for (Event event : events) {
             if (event.getId() == null) {
-                entities.add(eventMapper.toJpaEntity(event));
+                entities.add(mapper.toJpaEntity(event));
                 continue;
             }
             EventEntity existing = existingEntities.get(event.getId());
-            eventMapper.updateJpaEntity(event, existing);
+            mapper.updateJpaEntity(event, existing);
             entities.add(existing);
         }
-        return eventMapper.toDomainEntityList(eventJpaRepository.saveAll(entities));
+        return mapper.toDomainEntityList(eventJpaRepository.saveAll(entities));
     }
 }

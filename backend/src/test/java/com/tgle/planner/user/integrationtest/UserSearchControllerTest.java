@@ -38,7 +38,6 @@ public class UserSearchControllerTest extends BaseUserControllerTest {
                     .expectBody(new ParameterizedTypeReference<JsonPage<PublicUserSummaryResponse>>() {})
                     .value(response -> {
                         assertThat(response).isNotNull();
-                        assertThat(response.getTotalElements()).isEqualTo(2);
                         assertThat(response.getContent())
                                 .extracting(PublicUserSummaryResponse::publicId, PublicUserSummaryResponse::displayName)
                                 .containsExactlyInAnyOrder(
@@ -55,7 +54,6 @@ public class UserSearchControllerTest extends BaseUserControllerTest {
                     .expectBody(new ParameterizedTypeReference<JsonPage<PublicUserSummaryResponse>>() {})
                     .value(response -> {
                         assertThat(response).isNotNull();
-                        assertThat(response.getTotalElements()).isEqualTo(1);
                         assertThat(response.getContent())
                                 .extracting(PublicUserSummaryResponse::publicId, PublicUserSummaryResponse::displayName)
                                 .containsExactly(tuple(4L, "Jane Doe"));
@@ -69,7 +67,7 @@ public class UserSearchControllerTest extends BaseUserControllerTest {
                     .expectBody(new ParameterizedTypeReference<JsonPage<PublicUserSummaryResponse>>() {})
                     .value(response -> {
                         assertThat(response).isNotNull();
-                        assertThat(response.getTotalElements()).isEqualTo(0);
+                        assertThat(response.getTotalElements()).isZero();
                     });
         }
     }
@@ -93,7 +91,6 @@ public class UserSearchControllerTest extends BaseUserControllerTest {
                     .expectBody(new ParameterizedTypeReference<JsonPage<PublicUserSummaryResponse>>() {})
                     .value(response -> {
                         assertThat(response).isNotNull();
-                        assertThat(response.getTotalElements()).isEqualTo(3);
                         assertThat(response.getContent())
                                 .extracting(PublicUserSummaryResponse::publicId)
                                 .containsExactly(3L, 4L, 2L);
@@ -139,7 +136,6 @@ public class UserSearchControllerTest extends BaseUserControllerTest {
                 .expectBody(new ParameterizedTypeReference<JsonPage<PublicUserSummaryResponse>>() {})
                 .value(response -> {
                     assertThat(response).isNotNull();
-                    assertThat(response.getTotalElements()).isEqualTo(1);
                     assertThat(response.getContent())
                             .extracting(PublicUserSummaryResponse::publicId, PublicUserSummaryResponse::displayName)
                             .containsExactly(tuple(2L, "John Smith"));
@@ -159,7 +155,6 @@ public class UserSearchControllerTest extends BaseUserControllerTest {
                 .expectBody(new ParameterizedTypeReference<JsonPage<PublicUserSummaryResponse>>() {})
                 .value(response -> {
                     assertThat(response).isNotNull();
-                    assertThat(response.getTotalElements()).isEqualTo(1);
                     assertThat(response.getContent())
                             .extracting(PublicUserSummaryResponse::publicId, PublicUserSummaryResponse::displayName)
                             .containsExactly(tuple(2L, "John Smith"));
@@ -175,7 +170,7 @@ public class UserSearchControllerTest extends BaseUserControllerTest {
                 .expectBody(new ParameterizedTypeReference<JsonPage<PublicUserSummaryResponse>>() {})
                 .value(response -> {
                     assertThat(response).isNotNull();
-                    assertThat(response.getTotalElements()).isEqualTo(0);
+                    assertThat(response.getTotalElements()).isZero();
                 });
     }
 

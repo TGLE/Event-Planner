@@ -9,6 +9,7 @@ import com.tgle.planner.user.infrastructure.security.UserPrincipal;
 import com.tgle.planner.user.presentation.UserMapper;
 import com.tgle.planner.user.presentation.search.UserSearchCriteria;
 import lombok.RequiredArgsConstructor;
+import org.jspecify.annotations.Nullable;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
@@ -38,10 +39,9 @@ public class UserService {
         return cooldownService.advanceTokenCooldown(user, type);
     }
 
-    public User getPublicProfile(Long publicId, UserPrincipal userPrincipal) {
+    public User getPublicProfile(Long publicId, @Nullable Long viewerId) {
         User user = userLookupService.findByPublicId(publicId);
-        Long userId = userPrincipal != null ? userPrincipal.getId() : null;
-        user.ensureProfileViewableBy(userId);
+        user.ensureProfileViewableBy(viewerId);
         return user;
     }
 

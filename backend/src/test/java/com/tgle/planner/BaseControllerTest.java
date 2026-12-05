@@ -1,5 +1,6 @@
 package com.tgle.planner;
 
+import com.tgle.planner.helpers.AuthenticatedUser;
 import com.tgle.planner.user.factory.UserTestFactory;
 import com.tgle.planner.user.infrastructure.persistence.UserEntity;
 import com.tgle.planner.user.infrastructure.persistence.UserJpaRepository;
@@ -17,13 +18,23 @@ public abstract class BaseControllerTest extends BaseIntegrationTest {
     protected String accessToken;
 
     protected UserEntity signIn(Long publicId, String firstName, String lastName) {
-        UserEntity user = userJpaRepository.save(UserTestFactory.createPrivateUser(publicId, firstName, lastName));
-        accessToken = jwtTestUtil.createAccessToken(user);
-        return user;
+        AuthenticatedUser authenticatedUser = createAuthenticatedUser(publicId, firstName, lastName);
+        accessToken = authenticatedUser.accessToken();
+        return authenticatedUser.user();
     }
 
-    protected String createOtherUserAccessToken(Long publicId) {
+    protected String accessTokenFor(Long publicId) {
         UserEntity otherUser = userJpaRepository.save(UserTestFactory.createPrivateUser(publicId, "Jane", "Doe"));
-        return jwtTestUtil.createAccessToken(otherUser);
+        return accessTokenFor(otherUser);
+    }
+
+    protected String accessTokenFor(UserEntity user) {
+        return jwtTestUtil.createAccessToken(user);
+    }
+
+    protected AuthenticatedUser createAuthenticatedUser(Long publicId, String firstName, String lastName) {
+        UserEntity user = userJpaRepository.save(UserTestFactory.createPrivateUser(publicId, firstName, lastName));
+        String token = accessTokenFor(user);
+        return new AuthenticatedUser(user, token);
     }
 }
