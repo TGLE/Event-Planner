@@ -8,7 +8,7 @@ import com.tgle.planner.participant.baseintegration.BaseParticipantControllerTes
 import com.tgle.planner.participant.factory.ParticipantTestFactory;
 import com.tgle.planner.participant.presentation.dto.response.ParticipantSummaryResponse;
 import com.tgle.planner.user.factory.UserTestFactory;
-import com.tgle.planner.user.infrastructure.persistence.UserEntity;
+import com.tgle.planner.user.infrastructure.persistence.entity.UserEntity;
 import com.tgle.planner.util.JsonPage;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Nested;
@@ -36,7 +36,7 @@ public class JoinedParticipantsGetControllerTest extends BaseParticipantControll
     }
 
     @Test
-    void shouldReturnResultWhenFindingOnlyJoinedParticipantsAsEventOwner() {
+    void shouldReturnResultWhenFindingOnlyJoinedParticipantsAsOrganizer() {
         event = eventJpaRepository.save(EventTestFactory.createPublishedPrivate(1L, organizer));
         UserEntity secondParticipant = userJpaRepository.save(UserTestFactory.createPrivateUser(
                 4L, "John", "Snow"));
@@ -83,7 +83,7 @@ public class JoinedParticipantsGetControllerTest extends BaseParticipantControll
     }
 
     @Test
-    void shouldReturnEmptyResultWhenFindingNoParticipantAsOwner() {
+    void shouldReturnEmptyResultWhenFindingNoParticipantAsOrganizer() {
         event = eventJpaRepository.save(EventTestFactory.createPublishedPrivate(1L, organizer));
 
         accessToken = accessTokenFor(organizer);

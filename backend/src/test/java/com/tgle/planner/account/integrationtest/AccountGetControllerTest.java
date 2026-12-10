@@ -3,8 +3,6 @@ package com.tgle.planner.account.integrationtest;
 import com.tgle.planner.account.baseintegration.BaseAccountControllerTest;
 import com.tgle.planner.account.presentation.dto.response.AccountResponse;
 import com.tgle.planner.user.enums.ProfileVisibility;
-import com.tgle.planner.user.infrastructure.persistence.UserJpaRepository;
-import com.tgle.planner.util.JwtTestUtil;
 import org.junit.jupiter.api.Test;
 import org.springframework.test.web.servlet.client.RestTestClient;
 

@@ -1,6 +1,6 @@
 package com.tgle.planner.user.presentation.dto.request;
 
-import com.tgle.planner.user.presentation.search.UserSortOption;
+import com.tgle.planner.user.domain.search.UserSortOption;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 

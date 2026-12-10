@@ -2,8 +2,8 @@ package com.tgle.planner;
 
 import com.tgle.planner.helpers.AuthenticatedUser;
 import com.tgle.planner.user.factory.UserTestFactory;
-import com.tgle.planner.user.infrastructure.persistence.UserEntity;
-import com.tgle.planner.user.infrastructure.persistence.UserJpaRepository;
+import com.tgle.planner.user.infrastructure.persistence.entity.UserEntity;
+import com.tgle.planner.user.infrastructure.persistence.repository.UserJpaRepository;
 import com.tgle.planner.util.JwtTestUtil;
 import org.springframework.beans.factory.annotation.Autowired;
 

@@ -10,13 +10,11 @@ import com.tgle.planner.event.factory.EventTestFactory;
 import com.tgle.planner.event.infrastructure.persistence.entity.EventDatesEmbeddable;
 import com.tgle.planner.event.infrastructure.persistence.entity.EventEntity;
 import com.tgle.planner.event.presentation.dto.response.PublicEventSummaryResponse;
-import com.tgle.planner.event.presentation.search.EventSortOption;
+import com.tgle.planner.event.domain.search.EventSortOption;
 import com.tgle.planner.participant.factory.ParticipantTestFactory;
 import com.tgle.planner.user.factory.UserTestFactory;
-import com.tgle.planner.user.infrastructure.persistence.UserEntity;
-import com.tgle.planner.user.presentation.dto.response.PublicUserSummaryResponse;
+import com.tgle.planner.user.infrastructure.persistence.entity.UserEntity;
 import com.tgle.planner.util.JsonPage;
-import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
@@ -25,7 +23,6 @@ import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.test.web.servlet.client.RestTestClient;
 
 import java.time.Duration;
-import java.util.Collections;
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -306,7 +303,7 @@ public class PublicEventsGetControllerTest extends BaseEventControllerTest {
                         assertThat(response.getContent())
                                 .hasSize(3)
                                 .extracting(PublicEventSummaryResponse::viewerRole)
-                                .containsOnly(EventRole.OWNER);
+                                .containsOnly(EventRole.ORGANIZER);
                     });
         }
 

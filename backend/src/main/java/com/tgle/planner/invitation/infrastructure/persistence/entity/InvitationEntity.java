@@ -2,7 +2,7 @@ package com.tgle.planner.invitation.infrastructure.persistence.entity;
 
 import com.tgle.planner.invitation.domain.enums.InvitationStatus;
 import com.tgle.planner.event.infrastructure.persistence.entity.EventEntity;
-import com.tgle.planner.user.infrastructure.persistence.UserEntity;
+import com.tgle.planner.user.infrastructure.persistence.entity.UserEntity;
 import jakarta.persistence.*;
 import lombok.*;
 import org.springframework.data.annotation.CreatedDate;
@@ -39,12 +39,15 @@ public class InvitationEntity {
     @JoinColumn(name = "invitee_id", nullable = false)
     private UserEntity invitee;
 
+    @Column(name = "message", columnDefinition = "TEXT")
+    private String message;
+
     @Enumerated(EnumType.STRING)
     @Column(name = "status", nullable = false)
     private InvitationStatus status;
 
-    @Column(name = "message", columnDefinition = "TEXT")
-    private String message;
+    @Column(name = "expires_at", nullable = false)
+    private Instant expiresAt;
 
     @Column(name = "responded_at")
     private Instant respondedAt;

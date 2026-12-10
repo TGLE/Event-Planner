@@ -1,7 +1,7 @@
 package com.tgle.planner.event.presentation.dto.request;
 
 import com.tgle.planner.event.domain.enums.EventEntryType;
-import com.tgle.planner.event.presentation.search.EventSortOption;
+import com.tgle.planner.event.domain.search.EventSortOption;
 import com.tgle.planner.event.presentation.validator.EventCapacityRange;
 import com.tgle.planner.event.presentation.validator.EventTimeSearchRange;
 import jakarta.validation.constraints.PositiveOrZero;

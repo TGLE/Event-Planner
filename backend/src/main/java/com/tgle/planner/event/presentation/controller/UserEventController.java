@@ -1,12 +1,11 @@
 package com.tgle.planner.event.presentation.controller;
 
-import com.tgle.planner.event.application.dto.PublicEventSummaryView;
+import com.tgle.planner.event.application.PublicEventSummaryWithRole;
 import com.tgle.planner.event.application.service.UserEventService;
-import com.tgle.planner.event.infrastructure.persistence.projections.PublicEventSummary;
 import com.tgle.planner.event.presentation.EventMapper;
 import com.tgle.planner.event.presentation.dto.request.PublicEventSearchRequest;
 import com.tgle.planner.event.presentation.dto.response.PublicEventSummaryResponse;
-import com.tgle.planner.event.presentation.search.PublicEventSearchCriteria;
+import com.tgle.planner.event.domain.search.PublicEventSearchCriteria;
 import com.tgle.planner.user.infrastructure.security.UserPrincipal;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -36,7 +35,7 @@ public class UserEventController {
     ) {
         Long viewerId = userPrincipal != null ? userPrincipal.getId() : null;
         PublicEventSearchCriteria criteria = mapper.toCriteria(request);
-        Page<PublicEventSummaryView> result = userEventService.getUserEvents(
+        Page<PublicEventSummaryWithRole> result = userEventService.getUserEvents(
                 userPublicId, criteria, pageable, viewerId);
         return ResponseEntity.ok(result.map(mapper::toResponse));
     }

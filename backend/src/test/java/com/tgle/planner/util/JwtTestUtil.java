@@ -1,8 +1,8 @@
 package com.tgle.planner.util;
 
 import com.tgle.planner.core.security.JwtService;
-import com.tgle.planner.user.infrastructure.persistence.UserEntity;
-import com.tgle.planner.user.infrastructure.persistence.UserPersistenceMapper;
+import com.tgle.planner.user.infrastructure.persistence.entity.UserEntity;
+import com.tgle.planner.user.infrastructure.persistence.mapper.UserPersistenceMapper;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 

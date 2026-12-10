@@ -7,7 +7,7 @@ import com.tgle.planner.participant.baseintegration.BaseParticipantControllerTes
 import com.tgle.planner.participant.domain.enums.ParticipantStatus;
 import com.tgle.planner.participant.factory.ParticipantTestFactory;
 import com.tgle.planner.user.factory.UserTestFactory;
-import com.tgle.planner.user.infrastructure.persistence.UserEntity;
+import com.tgle.planner.user.infrastructure.persistence.entity.UserEntity;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.springframework.test.web.servlet.client.RestTestClient;
@@ -87,7 +87,7 @@ public class ParticipantLeaveControllerTest extends BaseParticipantControllerTes
         }
 
         @Test
-        void shouldReturnNotFoundWhenLeavingPublishedPublicEventAsOwner() {
+        void shouldReturnNotFoundWhenLeavingPublishedPublicEventAsOrganizer() {
             event = eventJpaRepository.save(EventTestFactory.createPublishedPublic(1L, organizer));
             participantJpaRepository.save(ParticipantTestFactory.createJoined(event, organizer));
 

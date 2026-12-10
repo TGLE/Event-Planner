@@ -9,6 +9,7 @@ import lombok.Builder;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
 
+import java.time.Duration;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
@@ -183,7 +184,7 @@ public class Event {
     }
 
     public void ensureViewableBy(EventRole role) {
-        if (role != EventRole.OWNER && !isViewableBy(role)) {
+        if (role != EventRole.ORGANIZER && !isViewableBy(role)) {
             throw new EventNotViewableException("Event is not viewable");
         }
     }
@@ -196,7 +197,7 @@ public class Event {
     }
 
     public void ensureModifiableBy(EventRole role) {
-        if (role == EventRole.OWNER) {
+        if (role == EventRole.ORGANIZER) {
             return;
         }
         if (!isViewableBy(role)) {
@@ -216,23 +217,37 @@ public class Event {
         }
     }
 
-    public void ensureCanBeJoinedBy(Long userId, long joinedCount) {
-        if (isOwner(userId)) {
-            throw new ConflictException("The organizer cannot join their own event");
+    public void ensureCanBeJoinedBy(Long userId, long joinedCount, Instant now) {
+        if (isOrganizer(userId)) {
+            throw new ConflictException("The organizer cannot create their own event");
         }
-        ensureAcceptsParticipants();
+        ensureAcceptsParticipants(now);
         ensureHasSpace(joinedCount);
+    }
+
+    public Instant invitationExpiry(Instant now, Duration ttl) {
+        Instant byTtl = now.plus(ttl);
+        return startTime.isBefore(byTtl) ? startTime : byTtl;
+    }
+
+    public void ensureAcceptsParticipants(Instant now) {
+        if (!isPublished() || !isActive()) {
+            throw new IllegalEventStateException("Only published events can be joined");
+        }
+        if (!endTime.isAfter(now)) {
+            throw new IllegalEventStateException("The event has already ended");
+        }
+    }
+
+    public void ensureNotDeleted() {
+        if (isDeleted()) {
+            throw new IllegalEventStateException("The event is deleted");
+        }
     }
 
     private void ensureHasSpace(long joinedCount) {
         if (!hasSpaceFor(joinedCount)) {
             throw new ConflictException("The event is full");
-        }
-    }
-
-    private void ensureAcceptsParticipants() {
-        if (!isPublished() || !isActive()) {
-            throw new IllegalEventStateException("Only published events can be joined");
         }
     }
 
@@ -244,7 +259,7 @@ public class Event {
         return capacity.isUnlimited() || joinedCount < capacity.value();
     }
 
-    public boolean isOwner(Long userId) {
+    public boolean isOrganizer(Long userId) {
         return userId != null && userId.equals(organizerId);
     }
 

@@ -1,11 +1,11 @@
 package com.tgle.planner.user.presentation;
 
 import com.tgle.planner.user.domain.User;
-import com.tgle.planner.user.infrastructure.projections.PublicUserSummary;
+import com.tgle.planner.user.application.projections.PublicUserSummary;
 import com.tgle.planner.user.presentation.dto.request.UserSearchRequest;
 import com.tgle.planner.user.presentation.dto.response.PublicUserResponse;
 import com.tgle.planner.user.presentation.dto.response.PublicUserSummaryResponse;
-import com.tgle.planner.user.presentation.search.UserSearchCriteria;
+import com.tgle.planner.user.domain.search.UserSearchCriteria;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 import org.mapstruct.ReportingPolicy;

@@ -1,7 +1,7 @@
 package com.tgle.planner.notification.infrastructure.persistence;
 
 import com.tgle.planner.notification.domain.NotificationType;
-import com.tgle.planner.user.infrastructure.persistence.UserEntity;
+import com.tgle.planner.user.infrastructure.persistence.entity.UserEntity;
 import jakarta.persistence.*;
 import lombok.*;
 import org.springframework.data.annotation.CreatedDate;

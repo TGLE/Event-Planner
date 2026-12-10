@@ -73,6 +73,8 @@ application:
   backend:
     mail:
       sender: supportEP@gmail.com
+    invitation:
+      ttl: 7d
     storage:
       base-directory: /app/uploads/events
       event-image:

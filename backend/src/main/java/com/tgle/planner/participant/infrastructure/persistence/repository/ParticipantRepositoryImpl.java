@@ -6,7 +6,7 @@ import com.tgle.planner.participant.domain.model.Participant;
 import com.tgle.planner.participant.domain.repository.ParticipantRepository;
 import com.tgle.planner.participant.infrastructure.persistence.entity.ParticipantEntity;
 import com.tgle.planner.participant.infrastructure.persistence.mapper.ParticipantPersistenceMapper;
-import com.tgle.planner.participant.infrastructure.persistence.projections.ParticipantSummary;
+import com.tgle.planner.participant.application.projections.ParticipantSummary;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -44,6 +44,11 @@ public class ParticipantRepositoryImpl implements ParticipantRepository {
     @Override
     public Set<Long> findEventIdsByUserIdAndStatus(Long userId, ParticipantStatus status, Collection<Long> eventIds) {
         return participantJpaRepository.findEventIdsByUserIdAndStatus(userId, status, eventIds);
+    }
+
+    @Override
+    public Set<Long> findUserIdsByEventIdAndStatus(Long eventId, ParticipantStatus status, Collection<Long> userIds) {
+        return participantJpaRepository.findUserIdsByEventIdAndStatus(eventId, status, userIds);
     }
 
     @Override

@@ -7,7 +7,7 @@ import com.tgle.planner.event.infrastructure.persistence.repository.EventJpaRepo
 import com.tgle.planner.participant.domain.enums.ParticipantStatus;
 import com.tgle.planner.participant.infrastructure.persistence.repository.ParticipantJpaRepository;
 import com.tgle.planner.user.factory.UserTestFactory;
-import com.tgle.planner.user.infrastructure.persistence.UserEntity;
+import com.tgle.planner.user.infrastructure.persistence.entity.UserEntity;
 import org.junit.jupiter.api.BeforeEach;
 import org.springframework.beans.factory.annotation.Autowired;
 

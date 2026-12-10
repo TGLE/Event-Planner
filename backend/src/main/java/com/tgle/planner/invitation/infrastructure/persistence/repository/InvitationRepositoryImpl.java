@@ -1,13 +1,24 @@
 package com.tgle.planner.invitation.infrastructure.persistence.repository;
 
 import com.tgle.planner.core.errorhandling.exception.ResourceNotFoundException;
+import com.tgle.planner.invitation.application.projections.ReceivedInvitationSummary;
+import com.tgle.planner.invitation.application.projections.SentInvitationSummary;
 import com.tgle.planner.invitation.domain.model.Invitation;
 import com.tgle.planner.invitation.domain.repository.InvitationRepository;
+import com.tgle.planner.invitation.domain.search.InvitationFilter;
 import com.tgle.planner.invitation.infrastructure.persistence.entity.InvitationEntity;
 import com.tgle.planner.invitation.infrastructure.persistence.mapper.InvitationPersistenceMapper;
+import com.tgle.planner.invitation.infrastructure.persistence.projections.ReceivedInvitationSummaryView;
+import com.tgle.planner.invitation.infrastructure.persistence.projections.SentInvitationSummaryView;
+import com.tgle.planner.invitation.infrastructure.persistence.specifications.ReceivedInvitationSpecifications;
+import com.tgle.planner.invitation.infrastructure.persistence.specifications.SentInvitationSpecifications;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Repository;
 
+import java.time.Instant;
 import java.util.*;
 import java.util.function.Function;
 import java.util.stream.Collectors;
@@ -18,6 +29,50 @@ public class InvitationRepositoryImpl implements InvitationRepository {
 
     private final InvitationJpaRepository invitationJpaRepository;
     private final InvitationPersistenceMapper mapper;
+
+    @Override
+    public Optional<Invitation> findByEventIdAndInviteeId(Long eventId, Long inviteeId) {
+        return invitationJpaRepository.findByEventIdAndInviteeId(eventId, inviteeId)
+                .map(mapper::toDomainEntity);
+    }
+
+    @Override
+    public Optional<Invitation> findByEventIdAndInviteePublicId(Long eventId, Long inviteePublicId) {
+        return invitationJpaRepository.findByEventIdAndInviteePublicId(eventId, inviteePublicId)
+                .map(mapper::toDomainEntity);
+    }
+
+    @Override
+    public List<Invitation> findByEventIdAndInviteeIds(Long eventId, Collection<Long> inviteeIds) {
+        return mapper.toDomainEntityList(invitationJpaRepository.findByEventIdAndInviteeIdIn(eventId, inviteeIds));
+    }
+
+    @Override
+    public Page<ReceivedInvitationSummary> findReceivedInvitations(
+            Long inviteeId, InvitationFilter filter, Instant now, Pageable pageable
+    ) {
+        Specification<InvitationEntity> specification = ReceivedInvitationSpecifications.filter(inviteeId, filter, now);
+        return invitationJpaRepository.findBy(specification, query -> query
+                .as(ReceivedInvitationSummaryView.class)
+                .page(pageable))
+                .map(mapper::toSummary);
+    }
+
+    @Override
+    public Page<SentInvitationSummary> findSentInvitations(
+            Long eventId, InvitationFilter filter, Instant now, Pageable pageable
+    ) {
+        Specification<InvitationEntity> specification = SentInvitationSpecifications.filter(eventId, filter, now);
+        return invitationJpaRepository.findBy(specification, query -> query
+                .as(SentInvitationSummaryView.class)
+                .page(pageable))
+                .map(mapper::toSummary);
+    }
+
+    @Override
+    public void delete(Invitation invitation) {
+        invitationJpaRepository.deleteById(invitation.getId());
+    }
 
     @Override
     public Invitation save(Invitation invitation) {

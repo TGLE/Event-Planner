@@ -15,7 +15,7 @@ import com.tgle.planner.mailpit.MailpitMessageResponse;
 import com.tgle.planner.mailpit.MailpitSummaryResponse;
 import com.tgle.planner.user.enums.ProfileVisibility;
 import com.tgle.planner.user.enums.Role;
-import com.tgle.planner.user.infrastructure.persistence.UserJpaRepository;
+import com.tgle.planner.user.infrastructure.persistence.repository.UserJpaRepository;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.MediaType;

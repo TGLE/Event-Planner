@@ -6,7 +6,7 @@ import com.tgle.planner.event.factory.EventTestFactory;
 import com.tgle.planner.event.presentation.dto.response.PublicEventSummaryResponse;
 import com.tgle.planner.helpers.UserTestAssertions;
 import com.tgle.planner.user.factory.UserTestFactory;
-import com.tgle.planner.user.infrastructure.persistence.UserEntity;
+import com.tgle.planner.user.infrastructure.persistence.entity.UserEntity;
 import com.tgle.planner.util.JsonPage;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Nested;

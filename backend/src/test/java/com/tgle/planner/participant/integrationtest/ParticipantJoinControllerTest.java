@@ -9,7 +9,7 @@ import com.tgle.planner.participant.domain.enums.ParticipantStatus;
 import com.tgle.planner.participant.factory.ParticipantTestFactory;
 import com.tgle.planner.participant.presentation.dto.response.ParticipantResponse;
 import com.tgle.planner.user.factory.UserTestFactory;
-import com.tgle.planner.user.infrastructure.persistence.UserEntity;
+import com.tgle.planner.user.infrastructure.persistence.entity.UserEntity;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
@@ -70,7 +70,7 @@ public class ParticipantJoinControllerTest extends BaseParticipantControllerTest
             accessToken = accessTokenFor(organizer);
 
             ErrorTestAssertions.expectConflict(joinEvent(),
-                    "The organizer cannot join their own event"
+                    "The organizer cannot create their own event"
             );
 
             assertNoParticipantCreated();

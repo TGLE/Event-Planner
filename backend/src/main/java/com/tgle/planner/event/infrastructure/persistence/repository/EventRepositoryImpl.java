@@ -5,12 +5,14 @@ import com.tgle.planner.event.domain.model.Event;
 import com.tgle.planner.event.domain.repository.EventRepository;
 import com.tgle.planner.event.infrastructure.persistence.entity.EventEntity;
 import com.tgle.planner.event.infrastructure.persistence.mapper.EventPersistenceMapper;
-import com.tgle.planner.event.infrastructure.persistence.projections.EventSummary;
-import com.tgle.planner.event.infrastructure.persistence.projections.PublicEventSummary;
+import com.tgle.planner.event.application.projections.EventSummary;
+import com.tgle.planner.event.application.projections.PublicEventSummary;
+import com.tgle.planner.event.infrastructure.persistence.projections.EventSummaryView;
+import com.tgle.planner.event.infrastructure.persistence.projections.PublicEventSummaryView;
 import com.tgle.planner.event.infrastructure.persistence.specifications.PublicEventSpecifications;
 import com.tgle.planner.event.infrastructure.persistence.specifications.OrganizerEventSpecifications;
-import com.tgle.planner.event.presentation.search.EventSearchCriteria;
-import com.tgle.planner.event.presentation.search.PublicEventSearchCriteria;
+import com.tgle.planner.event.domain.search.EventSearchCriteria;
+import com.tgle.planner.event.domain.search.PublicEventSearchCriteria;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -47,29 +49,32 @@ public class EventRepositoryImpl implements EventRepository {
     }
 
     @Override
-    public Page<EventSummary> getOrganizerEvents(Long organizerId, EventSearchCriteria criteria, Pageable pageable) {
+    public Page<EventSummary> findOrganizerEvents(Long organizerId, EventSearchCriteria criteria, Pageable pageable) {
         Specification<EventEntity> specification = OrganizerEventSpecifications.filter(organizerId, criteria);
         return eventJpaRepository.findBy(specification, query -> query
-                .as(EventSummary.class)
-                .page(pageable));
+                .as(EventSummaryView.class)
+                .page(pageable))
+                .map(mapper::toSummary);
     }
 
     @Override
-    public Page<PublicEventSummary> getPublicEvents(PublicEventSearchCriteria criteria, Pageable pageable) {
+    public Page<PublicEventSummary> findPublicEvents(PublicEventSearchCriteria criteria, Pageable pageable) {
         Specification<EventEntity> specification = PublicEventSpecifications.filter(criteria);
         return eventJpaRepository.findBy(specification, query -> query
-                .as(PublicEventSummary.class)
-                .page(pageable));
+                .as(PublicEventSummaryView.class)
+                .page(pageable))
+                .map(mapper::toSummary);
     }
 
     @Override
-    public Page<PublicEventSummary> getPublicEvents(
+    public Page<PublicEventSummary> findPublicEvents(
             Long organizerId, PublicEventSearchCriteria criteria, Pageable pageable
     ) {
         Specification<EventEntity> specification = PublicEventSpecifications.filter(organizerId, criteria);
         return eventJpaRepository.findBy(specification, query -> query
-                .as(PublicEventSummary.class)
-                .page(pageable));
+                .as(PublicEventSummaryView.class)
+                .page(pageable))
+                .map(mapper::toSummary);
     }
 
     @Override

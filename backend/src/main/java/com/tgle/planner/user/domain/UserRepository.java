@@ -1,10 +1,12 @@
 package com.tgle.planner.user.domain;
 
-import com.tgle.planner.user.infrastructure.projections.PublicUserSummary;
-import com.tgle.planner.user.presentation.search.UserSearchCriteria;
+import com.tgle.planner.user.application.projections.UserIdentity;
+import com.tgle.planner.user.application.projections.PublicUserSummary;
+import com.tgle.planner.user.domain.search.UserSearchCriteria;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 
@@ -14,6 +16,8 @@ public interface UserRepository {
     Optional<User> findByEmail(String email);
 
     Optional<User> findByPublicId(Long publicId);
+
+    List<UserIdentity> findIdentitiesByPublicIds(Collection<Long> publicIds);
 
     Page<PublicUserSummary> searchUsers(UserSearchCriteria criteria, Pageable pageable);
 

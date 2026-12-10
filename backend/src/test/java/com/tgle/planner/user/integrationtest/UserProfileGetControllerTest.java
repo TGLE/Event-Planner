@@ -4,7 +4,7 @@ import com.tgle.planner.core.errorhandling.ErrorResponse;
 import com.tgle.planner.helpers.UserTestAssertions;
 import com.tgle.planner.user.baseintegration.BaseUserControllerTest;
 import com.tgle.planner.user.factory.UserTestFactory;
-import com.tgle.planner.user.infrastructure.persistence.UserEntity;
+import com.tgle.planner.user.infrastructure.persistence.entity.UserEntity;
 import com.tgle.planner.user.presentation.dto.response.PublicUserResponse;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Nested;

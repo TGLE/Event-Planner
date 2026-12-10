@@ -1,7 +1,7 @@
 package com.tgle.planner.event.presentation.controller;
 
 import com.tgle.planner.event.EventView;
-import com.tgle.planner.event.application.dto.PublicEventSummaryView;
+import com.tgle.planner.event.application.PublicEventSummaryWithRole;
 import com.tgle.planner.event.application.service.EventService;
 import com.tgle.planner.event.application.dto.command.EventCreateCommand;
 import com.tgle.planner.event.application.dto.command.EventImageUploadCommand;
@@ -9,15 +9,14 @@ import com.tgle.planner.event.application.dto.command.EventUpdateCommand;
 import com.tgle.planner.event.application.dto.result.EventResult;
 import com.tgle.planner.event.domain.enums.EventRole;
 import com.tgle.planner.event.domain.model.Event;
-import com.tgle.planner.event.infrastructure.persistence.projections.EventSummary;
-import com.tgle.planner.event.infrastructure.persistence.projections.PublicEventSummary;
+import com.tgle.planner.event.application.projections.EventSummary;
 import com.tgle.planner.event.presentation.EventMapper;
 import com.tgle.planner.event.presentation.dto.request.*;
 import com.tgle.planner.event.presentation.dto.response.EventResponse;
 import com.tgle.planner.event.presentation.dto.response.EventSummaryResponse;
 import com.tgle.planner.event.presentation.dto.response.PublicEventSummaryResponse;
-import com.tgle.planner.event.presentation.search.EventSearchCriteria;
-import com.tgle.planner.event.presentation.search.PublicEventSearchCriteria;
+import com.tgle.planner.event.domain.search.EventSearchCriteria;
+import com.tgle.planner.event.domain.search.PublicEventSearchCriteria;
 import com.tgle.planner.user.infrastructure.security.UserPrincipal;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -113,7 +112,7 @@ public class EventController {
     ) {
         Long userId = userPrincipal != null ? userPrincipal.getId() : null;
         PublicEventSearchCriteria criteria = mapper.toCriteria(request);
-        Page<PublicEventSummaryView> result = eventService.getPublicEvents(criteria, pageable, userId);
+        Page<PublicEventSummaryWithRole> result = eventService.getPublicEvents(criteria, pageable, userId);
         return ResponseEntity.ok(result.map(mapper::toResponse));
     }
 
@@ -125,9 +124,10 @@ public class EventController {
         Long userId = userPrincipal != null ? userPrincipal.getId() : null;
         EventView eventView = eventService.getEvent(publicId, userId);
         Event event = eventView.event();
-        return ResponseEntity.ok(eventView.role() == EventRole.OWNER
-                ? mapper.toResponse(event)
-                : mapper.toPublicResponse(event));
+        EventRole role = eventView.role();
+        return ResponseEntity.ok(role == EventRole.ORGANIZER
+                ? mapper.toResponse(event, role)
+                : mapper.toPublicResponse(event, role));
     }
 
     @PatchMapping("/{publicId}/image")

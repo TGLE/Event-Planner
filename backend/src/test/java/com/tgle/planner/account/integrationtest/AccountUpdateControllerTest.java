@@ -7,8 +7,6 @@ import com.tgle.planner.core.errorhandling.ErrorCode;
 import com.tgle.planner.core.errorhandling.ErrorResponse;
 import com.tgle.planner.user.enums.ProfileVisibility;
 import com.tgle.planner.user.enums.Role;
-import com.tgle.planner.user.infrastructure.persistence.UserJpaRepository;
-import com.tgle.planner.util.JwtTestUtil;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.client.RestTestClient;

@@ -7,7 +7,7 @@ import com.tgle.planner.participant.baseintegration.BaseParticipantControllerTes
 import com.tgle.planner.participant.domain.enums.ParticipantStatus;
 import com.tgle.planner.participant.factory.ParticipantTestFactory;
 import com.tgle.planner.user.factory.UserTestFactory;
-import com.tgle.planner.user.infrastructure.persistence.UserEntity;
+import com.tgle.planner.user.infrastructure.persistence.entity.UserEntity;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
@@ -31,7 +31,7 @@ public class ParticipantRemoveControllerTest extends BaseParticipantControllerTe
         }
 
         @Test
-        void shouldReturnNoContentWhenRemovingParticipantAsOwner() {
+        void shouldReturnNoContentWhenRemovingParticipantAsOrganizer() {
             event = eventJpaRepository.save(EventTestFactory.createPublishedPublic(1L, organizer));
             participantJpaRepository.save(ParticipantTestFactory.createJoined(event, participant));
             accessToken = accessTokenFor(organizer);
@@ -43,7 +43,7 @@ public class ParticipantRemoveControllerTest extends BaseParticipantControllerTe
         }
 
         @Test
-        void shouldReturnForbiddenWhenRemovingParticipantAsNonOwner() {
+        void shouldReturnForbiddenWhenRemovingParticipantAsNonOrganizer() {
             event = eventJpaRepository.save(EventTestFactory.createPublishedPublic(1L, organizer));
             participantJpaRepository.save(ParticipantTestFactory.createJoined(event, participant));
 
@@ -146,7 +146,7 @@ public class ParticipantRemoveControllerTest extends BaseParticipantControllerTe
     }
 
     @Test
-    void shouldReturnForbiddenWhenRemovingUnknownParticipantAsNonOwner() {
+    void shouldReturnForbiddenWhenRemovingUnknownParticipantAsNonOrganizer() {
         event = eventJpaRepository.save(EventTestFactory.createPublishedPublic(1L, organizer));
         EventTestAssertions.expectEventForbidden(removeParticipant(999999L));
     }

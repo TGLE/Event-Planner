@@ -1,11 +1,9 @@
 package com.tgle.planner.event.application.service;
 
-import com.tgle.planner.event.application.dto.PublicEventSummaryView;
-import com.tgle.planner.event.infrastructure.persistence.projections.PublicEventSummary;
-import com.tgle.planner.event.presentation.search.PublicEventSearchCriteria;
+import com.tgle.planner.event.application.PublicEventSummaryWithRole;
+import com.tgle.planner.event.domain.search.PublicEventSearchCriteria;
 import com.tgle.planner.user.application.service.UserService;
 import com.tgle.planner.user.domain.User;
-import com.tgle.planner.user.infrastructure.security.UserPrincipal;
 import lombok.RequiredArgsConstructor;
 import org.jspecify.annotations.Nullable;
 import org.springframework.data.domain.Page;
@@ -21,7 +19,7 @@ public class UserEventService {
     private final EventService eventService;
 
     @Transactional(readOnly = true)
-    public Page<PublicEventSummaryView> getUserEvents(
+    public Page<PublicEventSummaryWithRole> getUserEvents(
             Long userPublicId,
             PublicEventSearchCriteria criteria,
             Pageable pageable,

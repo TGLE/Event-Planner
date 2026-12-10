@@ -6,13 +6,16 @@ import com.tgle.planner.event.domain.model.Event;
 import com.tgle.planner.participant.application.EventRoleResolver;
 import com.tgle.planner.participant.application.dto.result.ParticipantResult;
 import com.tgle.planner.participant.domain.model.Participant;
-import com.tgle.planner.participant.infrastructure.persistence.projections.ParticipantSummary;
+import com.tgle.planner.participant.application.projections.ParticipantSummary;
 import com.tgle.planner.participant.presentation.ParticipantMapper;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+
+import java.time.Clock;
+import java.time.Instant;
 
 @Service
 @RequiredArgsConstructor
@@ -23,6 +26,7 @@ public class ParticipantService {
     private final EventLookupService eventLookupService;
     private final EventRoleResolver eventRoleResolver;
     private final ParticipantMapper mapper;
+    private final Clock clock;
 
     @Transactional
     public ParticipantResult joinEvent(Long eventPublicId, Long userId) {
@@ -31,7 +35,7 @@ public class ParticipantService {
         EventRole role = eventRoleResolver.resolve(event, userId, () -> Participant.isJoined(existing));
         long joinedCount = participantLookupService.countJoined(event.getId());
         Participant joinedParticipant = participantManagementService.joinEvent(
-                event, userId, role, existing, joinedCount);
+                event, userId, role, existing, joinedCount, Instant.now(clock));
         return mapper.toResult(joinedParticipant, event.getPublicId());
     }
 
@@ -59,5 +63,12 @@ public class ParticipantService {
         EventRole role = eventRoleResolver.resolve(event, userId, () -> Participant.isJoined(existing));
         event.ensureCanViewParticipants(role);
         return participantLookupService.findJoinedSummaries(event.getId(), pageable);
+    }
+
+    @Transactional
+    public void admit(Event event, Long userId) {
+        Participant existing = participantLookupService.findByEventIdAndUserId(event.getId(), userId).orElse(null);
+        long joinedCount = participantLookupService.countJoined(event.getId());
+        participantManagementService.admit(event, userId, existing, joinedCount, Instant.now(clock));
     }
 }

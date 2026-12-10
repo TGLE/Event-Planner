@@ -36,13 +36,22 @@ public class Participant {
         this.checkedInAt = checkedInAt;
     }
 
-    public static Participant join(
+    public static Participant create(
             Long eventId,
             Long userId
     ) {
         return Participant.builder()
                 .eventId(eventId)
                 .userId(userId)
+                .status(ParticipantStatus.JOINED)
+                .build();
+    }
+
+    public Participant rejoin() {
+        if (!isRemoved()) {
+            throw new ConflictException("Only removed participants can be readmitted");
+        }
+        return toBuilder()
                 .status(ParticipantStatus.JOINED)
                 .build();
     }
@@ -61,11 +70,15 @@ public class Participant {
     }
 
     public void ensureEligibleToJoin() {
-        if (isJoined()) {
-            throw new ConflictException("You have already joined this event");
-        }
+        ensureNotJoined();
         if (isRemoved()) {
             throw new EventAccessDeniedException("You can no longer join this event");
+        }
+    }
+
+    public void ensureNotJoined() {
+        if (isJoined()) {
+            throw new ConflictException("You have already joined this event");
         }
     }
 

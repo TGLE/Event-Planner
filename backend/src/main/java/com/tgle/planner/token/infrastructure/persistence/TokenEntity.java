@@ -2,7 +2,7 @@ package com.tgle.planner.token.infrastructure.persistence;
 
 import com.tgle.planner.token.domain.TokenStatus;
 import com.tgle.planner.token.domain.TokenType;
-import com.tgle.planner.user.infrastructure.persistence.UserEntity;
+import com.tgle.planner.user.infrastructure.persistence.entity.UserEntity;
 import jakarta.persistence.*;
 import lombok.*;
 import org.hibernate.annotations.JdbcTypeCode;

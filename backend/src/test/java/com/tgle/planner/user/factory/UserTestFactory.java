@@ -2,10 +2,10 @@ package com.tgle.planner.user.factory;
 
 import com.tgle.planner.user.enums.ProfileVisibility;
 import com.tgle.planner.user.enums.Role;
-import com.tgle.planner.user.infrastructure.persistence.UserEntity;
+import com.tgle.planner.user.infrastructure.persistence.entity.UserEntity;
 
-import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 public final class UserTestFactory {
 
@@ -43,7 +43,7 @@ public final class UserTestFactory {
                 .lastName(lastName)
                 .email(email)
                 .password("password")
-                .roles(List.of(Role.USER))
+                .roles(Set.of(Role.USER))
                 .enabled(true)
                 .visibility(visibility)
                 .cooldowns(Map.of());

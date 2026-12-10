@@ -232,9 +232,14 @@ public class GlobalExceptionHandler {
                         error -> error instanceof FieldError fieldError
                                 ? fieldError.getField()
                                 : error.getObjectName(),
-                        error -> error.getDefaultMessage() != null
-                                ? error.getDefaultMessage()
-                                : "Invalid value",
+                        error -> {
+                            if (error instanceof FieldError fieldError && fieldError.isBindingFailure()) {
+                                return "Invalid value '" + fieldError.getRejectedValue() + "'";
+                            }
+                            return error.getDefaultMessage() != null
+                                    ? error.getDefaultMessage()
+                                    : "Invalid value";
+                        },
                         (existing, replacement) -> existing + ", " + replacement,
                         LinkedHashMap::new
                 ));
@@ -248,8 +253,14 @@ public class GlobalExceptionHandler {
                 .getConstraintViolations()
                 .stream()
                 .collect(Collectors.toMap(
-                        violation -> violation.getPropertyPath().toString(),
-                        ConstraintViolation::getMessage
+                        violation -> {
+                            String path = violation.getPropertyPath().toString();
+                            int lastDotIndex = path.lastIndexOf('.');
+                            return lastDotIndex != -1 ? path.substring(lastDotIndex + 1) : path;
+                        },
+                        ConstraintViolation::getMessage,
+                        (existing, replacement) -> existing + ", " + replacement,
+                        LinkedHashMap::new
                 ));
 
         return buildErrorResponse(ErrorCode.VALIDATION_FAILED, errors, null);

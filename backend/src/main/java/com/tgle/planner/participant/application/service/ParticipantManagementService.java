@@ -10,6 +10,8 @@ import org.jspecify.annotations.Nullable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.Instant;
+
 @Service
 @RequiredArgsConstructor
 public class ParticipantManagementService {
@@ -18,31 +20,44 @@ public class ParticipantManagementService {
 
     @Transactional
     public Participant joinEvent(
-            Event event, Long userId, EventRole role, @Nullable Participant existing, long joinedCount
+            Event event, Long userId, EventRole role, @Nullable Participant participant, long joinedCount, Instant now
     ) {
         event.ensureViewableBy(role);
-        if (existing != null) {
-            existing.ensureEligibleToJoin();
+        if (participant != null) {
+            participant.ensureEligibleToJoin();
         }
-        event.ensureCanBeJoinedBy(userId, joinedCount);
-        return participantRepository.save(Participant.join(event.getId(), userId));
+        event.ensureCanBeJoinedBy(userId, joinedCount, now);
+        return participantRepository.save(Participant.create(event.getId(), userId));
     }
 
     @Transactional
-    public void leaveEvent(Event event, EventRole role, @Nullable Participant existing) {
+    public void leaveEvent(Event event, EventRole role, @Nullable Participant participant) {
         event.ensureViewableBy(role);
-        if (existing == null || !existing.isJoined()) {
+        if (participant == null || !participant.isJoined()) {
             throw new ResourceNotFoundException("Participant");
         }
-        participantRepository.delete(existing);
+        participantRepository.delete(participant);
     }
 
     @Transactional
     public void removeParticipant(Event event, EventRole role, @Nullable Participant participant) {
         event.ensureModifiableBy(role);
+        event.ensureNotDeleted();
         if (participant == null || !participant.isJoined()) {
             throw new ResourceNotFoundException("Participant");
         }
         participantRepository.save(participant.remove());
+    }
+
+    @Transactional
+    public void admit(Event event, Long userId, @Nullable Participant participant, long joinedCount, Instant now) {
+        if (participant != null) {
+            participant.ensureNotJoined();
+        }
+        event.ensureCanBeJoinedBy(userId, joinedCount, now);
+        Participant newParticipant = participant == null
+                ? Participant.create(event.getId(), userId)
+                : participant.rejoin();
+        participantRepository.save(newParticipant);
     }
 }

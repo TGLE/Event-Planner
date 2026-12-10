@@ -1,9 +1,6 @@
 package com.tgle.planner.event.presentation.dto.response;
 
-import com.tgle.planner.event.domain.enums.EventEntryType;
-import com.tgle.planner.event.domain.enums.EventState;
-import com.tgle.planner.event.domain.enums.EventStatus;
-import com.tgle.planner.event.domain.enums.EventVisibility;
+import com.tgle.planner.event.domain.enums.*;
 
 import java.time.Instant;
 
@@ -20,7 +17,8 @@ public record EventResponse(
         EventEntryType entryType,
         EventStatus status,
         EventState state,
-        EventDatesResponse dates
+        EventDatesResponse dates,
+        EventRole viewerRole
 ) {
     public record EventDatesResponse(
             Instant publishedAt,

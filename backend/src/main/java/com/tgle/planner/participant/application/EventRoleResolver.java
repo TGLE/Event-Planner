@@ -3,7 +3,6 @@ package com.tgle.planner.participant.application;
 import com.tgle.planner.event.application.port.ParticipantChecker;
 import com.tgle.planner.event.domain.enums.EventRole;
 import com.tgle.planner.event.domain.model.Event;
-import jakarta.validation.constraints.Null;
 import lombok.RequiredArgsConstructor;
 import org.jspecify.annotations.Nullable;
 import org.springframework.stereotype.Component;
@@ -42,7 +41,7 @@ public class EventRoleResolver {
             return EventRole.VISITOR;
         }
         if (userId.equals(organizerId)) {
-            return EventRole.OWNER;
+            return EventRole.ORGANIZER;
         }
         return isJoined.getAsBoolean() ? EventRole.PARTICIPANT : EventRole.VISITOR;
     }

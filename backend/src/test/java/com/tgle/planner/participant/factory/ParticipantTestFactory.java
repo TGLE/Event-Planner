@@ -3,7 +3,7 @@ package com.tgle.planner.participant.factory;
 import com.tgle.planner.event.infrastructure.persistence.entity.EventEntity;
 import com.tgle.planner.participant.domain.enums.ParticipantStatus;
 import com.tgle.planner.participant.infrastructure.persistence.entity.ParticipantEntity;
-import com.tgle.planner.user.infrastructure.persistence.UserEntity;
+import com.tgle.planner.user.infrastructure.persistence.entity.UserEntity;
 
 public final class ParticipantTestFactory {
 

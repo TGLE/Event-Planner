@@ -2,11 +2,12 @@ package com.tgle.planner.user.application.service;
 
 import com.tgle.planner.core.errorhandling.exception.ResourceAlreadyExistsException;
 import com.tgle.planner.core.errorhandling.exception.ResourceNotFoundException;
+import com.tgle.planner.user.application.projections.UserIdentity;
 import com.tgle.planner.user.domain.User;
 import com.tgle.planner.user.domain.UserRepository;
-import com.tgle.planner.user.infrastructure.projections.PublicUserSummary;
-import com.tgle.planner.user.presentation.search.UserSearchCriteria;
-import com.tgle.planner.user.presentation.search.UserSortOption;
+import com.tgle.planner.user.application.projections.PublicUserSummary;
+import com.tgle.planner.user.domain.search.UserSearchCriteria;
+import com.tgle.planner.user.domain.search.UserSortOption;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -14,6 +15,9 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+
+import java.util.Collection;
+import java.util.List;
 
 @Service
 @RequiredArgsConstructor
@@ -44,6 +48,14 @@ public class UserLookupService {
     public User findByPublicId(Long publicId) {
         return userRepository.findByPublicId(publicId)
                 .orElseThrow(() -> new ResourceNotFoundException("User"));
+    }
+
+    @Transactional(readOnly = true)
+    public List<UserIdentity> findIdentitiesByPublicIds(Collection<Long> publicIds) {
+        if (publicIds.isEmpty()) {
+            return List.of();
+        }
+        return userRepository.findIdentitiesByPublicIds(publicIds);
     }
 
     @Transactional(readOnly = true)

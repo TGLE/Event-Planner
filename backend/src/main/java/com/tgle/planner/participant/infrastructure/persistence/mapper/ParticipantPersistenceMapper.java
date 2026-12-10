@@ -2,7 +2,8 @@ package com.tgle.planner.participant.infrastructure.persistence.mapper;
 
 import com.tgle.planner.participant.domain.model.Participant;
 import com.tgle.planner.participant.infrastructure.persistence.entity.ParticipantEntity;
-import com.tgle.planner.participant.infrastructure.persistence.projections.ParticipantSummary;
+import com.tgle.planner.participant.application.projections.ParticipantSummary;
+import com.tgle.planner.participant.infrastructure.persistence.projections.ParticipantSummaryView;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 import org.mapstruct.MappingTarget;
@@ -30,11 +31,10 @@ public interface ParticipantPersistenceMapper {
     void updateJpaEntity(Participant participant,
                          @MappingTarget ParticipantEntity participantEntity);
 
-    @Mapping(target = "userPublicId", source = "user.publicId")
-    @Mapping(target = "firstName", source = "user.firstName")
-    @Mapping(target = "lastName", source = "user.lastName")
+    @Mapping(target = "firstName", source = "userFirstName")
+    @Mapping(target = "lastName", source = "userLastName")
     @Mapping(target = "joinedAt", source = "createdAt")
-    ParticipantSummary toSummary(ParticipantEntity entity);
+    ParticipantSummary toSummary(ParticipantSummaryView participantSummaryView);
 
     List<ParticipantEntity> toJpaEntityList(List<Participant> participants);
 

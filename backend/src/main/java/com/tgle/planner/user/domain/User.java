@@ -13,10 +13,7 @@ import lombok.Singular;
 
 import java.time.Duration;
 import java.time.Instant;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Map;
-import java.util.Objects;
+import java.util.*;
 
 @Getter
 @EqualsAndHashCode(onlyExplicitlyIncluded = true)
@@ -28,7 +25,7 @@ public class User {
     private final String lastName;
     private final String email;
     private final String password;
-    private final List<Role> roles;
+    private final Set<Role> roles;
     private final ProfileVisibility visibility;
     private final boolean locked;
     private final boolean enabled;
@@ -36,7 +33,7 @@ public class User {
 
     @Builder(toBuilder = true)
     private User(Long id, Long publicId, String firstName, String lastName, String email, String password,
-                 @Singular List<Role> roles, ProfileVisibility visibility, boolean locked, boolean enabled,
+                 @Singular Set<Role> roles, ProfileVisibility visibility, boolean locked, boolean enabled,
                  @Singular Map<TokenType, TokenCooldown> cooldowns
     ) {
         this.id = id;
@@ -46,11 +43,11 @@ public class User {
         this.email = Objects.requireNonNull(email, "Email must not be null");
         this.password = Objects.requireNonNull(password, "Password must not be null");
 
-        List<Role> assignedRoles = new ArrayList<>(roles == null ? List.of() : roles);
+        Set<Role> assignedRoles = new HashSet<>(roles == null ? Set.of() : roles);
         if (!assignedRoles.contains(Role.USER)) {
             assignedRoles.add(Role.USER);
         }
-        this.roles = List.copyOf(assignedRoles);
+        this.roles = Set.copyOf(assignedRoles);
 
         this.visibility = visibility == null ? ProfileVisibility.PRIVATE : visibility;
         this.locked = locked;
@@ -58,7 +55,7 @@ public class User {
         this.cooldowns = cooldowns == null ? Map.of() : Map.copyOf(cooldowns);
     }
 
-    public static User create(UserCreateData data, Long publicId, String password, List<Role> roles, boolean enabled) {
+    public static User create(UserCreateData data, Long publicId, String password, Set<Role> roles, boolean enabled) {
         return User.builder()
                 .publicId(publicId)
                 .firstName(data.firstName())

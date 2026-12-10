@@ -4,10 +4,9 @@ import com.tgle.planner.token.domain.TokenType;
 import com.tgle.planner.user.domain.User;
 import com.tgle.planner.user.domain.data.UserCreateData;
 import com.tgle.planner.user.domain.data.UserUpdateData;
-import com.tgle.planner.user.infrastructure.projections.PublicUserSummary;
-import com.tgle.planner.user.infrastructure.security.UserPrincipal;
+import com.tgle.planner.user.application.projections.PublicUserSummary;
 import com.tgle.planner.user.presentation.UserMapper;
-import com.tgle.planner.user.presentation.search.UserSearchCriteria;
+import com.tgle.planner.user.domain.search.UserSearchCriteria;
 import lombok.RequiredArgsConstructor;
 import org.jspecify.annotations.Nullable;
 import org.springframework.data.domain.Page;
@@ -18,7 +17,6 @@ import org.springframework.stereotype.Service;
 @RequiredArgsConstructor
 public class UserService {
 
-    private final UserMapper mapper;
     private final CooldownService cooldownService;
     private final UserCreationService userCreationService;
     private final UserLookupService userLookupService;

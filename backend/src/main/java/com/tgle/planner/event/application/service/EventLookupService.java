@@ -3,11 +3,11 @@ package com.tgle.planner.event.application.service;
 import com.tgle.planner.core.errorhandling.exception.ResourceNotFoundException;
 import com.tgle.planner.event.domain.model.Event;
 import com.tgle.planner.event.domain.repository.EventRepository;
-import com.tgle.planner.event.infrastructure.persistence.projections.EventSummary;
-import com.tgle.planner.event.infrastructure.persistence.projections.PublicEventSummary;
-import com.tgle.planner.event.presentation.search.EventSearchCriteria;
-import com.tgle.planner.event.presentation.search.EventSortOption;
-import com.tgle.planner.event.presentation.search.PublicEventSearchCriteria;
+import com.tgle.planner.event.application.projections.EventSummary;
+import com.tgle.planner.event.application.projections.PublicEventSummary;
+import com.tgle.planner.event.domain.search.EventSearchCriteria;
+import com.tgle.planner.event.domain.search.EventSortOption;
+import com.tgle.planner.event.domain.search.PublicEventSearchCriteria;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -40,18 +40,27 @@ public class EventLookupService {
                 .orElseThrow(() -> new ResourceNotFoundException("Event"));
     }
 
+    @Transactional
+    public Event findActiveLockedByPublicId(Long publicId) {
+        Event event = findLockedByPublicId(publicId);
+        if (event.isDeleted()) {
+            throw new ResourceNotFoundException("Event");
+        }
+        return event;
+    }
+
     @Transactional(readOnly = true)
     public Page<EventSummary> getOrganizerEvents(Long organizerId, EventSearchCriteria criteria, Pageable pageable) {
         Sort sort = getOrganizerSort(criteria.sortOption());
 
-        return eventRepository.getOrganizerEvents(organizerId, criteria, getSortedPageable(pageable, sort));
+        return eventRepository.findOrganizerEvents(organizerId, criteria, getSortedPageable(pageable, sort));
     }
 
     @Transactional(readOnly = true)
     public Page<PublicEventSummary> getPublicEvents(PublicEventSearchCriteria criteria, Pageable pageable) {
         Sort sort = getPublicSort(criteria.sortOption());
 
-        return eventRepository.getPublicEvents(criteria, getSortedPageable(pageable, sort));
+        return eventRepository.findPublicEvents(criteria, getSortedPageable(pageable, sort));
     }
 
     @Transactional(readOnly = true)
@@ -60,7 +69,7 @@ public class EventLookupService {
     ) {
         Sort sort = getPublicSort(criteria.sortOption());
 
-        return eventRepository.getPublicEvents(organizerId, criteria, getSortedPageable(pageable, sort));
+        return eventRepository.findPublicEvents(organizerId, criteria, getSortedPageable(pageable, sort));
     }
 
     private Pageable getSortedPageable(Pageable pageable, Sort sort) {

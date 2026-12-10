@@ -2,6 +2,7 @@ package com.tgle.planner.participant.infrastructure.persistence.repository;
 
 import com.tgle.planner.participant.domain.enums.ParticipantStatus;
 import com.tgle.planner.participant.infrastructure.persistence.entity.ParticipantEntity;
+import com.tgle.planner.participant.infrastructure.persistence.projections.ParticipantSummaryView;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.EntityGraph;
@@ -19,8 +20,7 @@ public interface ParticipantJpaRepository extends JpaRepository<ParticipantEntit
     @EntityGraph(attributePaths = "user")
     Optional<ParticipantEntity> findByEventIdAndUserPublicId(Long eventId, Long userPublicId);
 
-    @EntityGraph(attributePaths = "user")
-    Page<ParticipantEntity> findByEventIdAndStatus(Long eventId, ParticipantStatus status, Pageable pageable);
+    Page<ParticipantSummaryView> findByEventIdAndStatus(Long eventId, ParticipantStatus status, Pageable pageable);
 
     @Query("""
         SELECT p.event.id FROM ParticipantEntity p
@@ -30,6 +30,16 @@ public interface ParticipantJpaRepository extends JpaRepository<ParticipantEntit
             @Param("userId") Long userId,
             @Param("status") ParticipantStatus status,
             @Param("eventIds") Collection<Long> eventIds
+    );
+
+    @Query("""
+        SELECT p.user.id FROM ParticipantEntity p
+        WHERE p.event.id = :eventId and p.status = :status AND p.user.id IN :userIds
+        """)
+    Set<Long> findUserIdsByEventIdAndStatus(
+            @Param("eventId") Long eventId,
+            @Param("status") ParticipantStatus status,
+            @Param("userIds") Collection<Long> userIds
     );
 
     long countByEventIdAndStatus(Long eventId, ParticipantStatus status);

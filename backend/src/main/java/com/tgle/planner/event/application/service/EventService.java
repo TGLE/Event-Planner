@@ -1,7 +1,7 @@
 package com.tgle.planner.event.application.service;
 
 import com.tgle.planner.event.EventView;
-import com.tgle.planner.event.application.dto.PublicEventSummaryView;
+import com.tgle.planner.event.application.PublicEventSummaryWithRole;
 import com.tgle.planner.event.application.dto.command.EventCreateCommand;
 import com.tgle.planner.event.application.dto.command.EventImageUploadCommand;
 import com.tgle.planner.event.application.dto.command.EventUpdateCommand;
@@ -10,11 +10,11 @@ import com.tgle.planner.event.domain.data.EventCreateData;
 import com.tgle.planner.event.domain.data.EventUpdateData;
 import com.tgle.planner.event.domain.enums.EventRole;
 import com.tgle.planner.event.domain.model.Event;
-import com.tgle.planner.event.infrastructure.persistence.projections.EventSummary;
-import com.tgle.planner.event.infrastructure.persistence.projections.PublicEventSummary;
+import com.tgle.planner.event.application.projections.EventSummary;
+import com.tgle.planner.event.application.projections.PublicEventSummary;
 import com.tgle.planner.event.presentation.EventMapper;
-import com.tgle.planner.event.presentation.search.EventSearchCriteria;
-import com.tgle.planner.event.presentation.search.PublicEventSearchCriteria;
+import com.tgle.planner.event.domain.search.EventSearchCriteria;
+import com.tgle.planner.event.domain.search.PublicEventSearchCriteria;
 import com.tgle.planner.participant.application.EventRoleResolver;
 import lombok.RequiredArgsConstructor;
 import org.jspecify.annotations.Nullable;
@@ -89,24 +89,24 @@ public class EventService {
     }
 
     @Transactional(readOnly = true)
-    public Page<PublicEventSummaryView> getPublicEvents(
+    public Page<PublicEventSummaryWithRole> getPublicEvents(
             PublicEventSearchCriteria criteria, Pageable pageable, @Nullable Long userId
     ) {
         Page<PublicEventSummary> page = eventLookupService.getPublicEvents(criteria, pageable);
         Set<Long> joined = eventRoleResolver.joinedEventIds(
                 userId, page.getContent().stream().map(PublicEventSummary::id).toList());
-        return page.map(summary -> new PublicEventSummaryView(
+        return page.map(summary -> new PublicEventSummaryWithRole(
                 summary, eventRoleResolver.resolve(summary.organizerId(), summary.id(), userId, joined)));
     }
 
     @Transactional(readOnly = true)
-    public Page<PublicEventSummaryView> getPublicEvents(
+    public Page<PublicEventSummaryWithRole> getPublicEvents(
             Long organizerId, PublicEventSearchCriteria criteria, Pageable pageable, @Nullable Long userId
     ) {
         Page<PublicEventSummary> page = eventLookupService.getPublicEvents(organizerId, criteria, pageable);
         Set<Long> joined = eventRoleResolver.joinedEventIds(
                 userId, page.getContent().stream().map(PublicEventSummary::id).toList());
-        return page.map(summary -> new PublicEventSummaryView(
+        return page.map(summary -> new PublicEventSummaryWithRole(
                 summary, eventRoleResolver.resolve(summary.organizerId(), summary.id(), userId, joined)));
     }
 
@@ -131,5 +131,19 @@ public class EventService {
         Event event = eventLookupService.findByPublicId(publicId);
         event.ensureViewableBy(eventRoleResolver.resolve(event, userId));
         return eventManagementService.getEventImage(event);
+    }
+
+    @Transactional
+    public Event findLockedModifiableEvent(Long publicId, Long userId) {
+        Event event = eventLookupService.findLockedByPublicId(publicId);
+        event.ensureModifiableBy(eventRoleResolver.resolve(event, userId));
+        return event;
+    }
+
+    @Transactional(readOnly = true)
+    public Event findModifiableEvent(Long publicId, Long userId) {
+        Event event = eventLookupService.findByPublicId(publicId);
+        event.ensureModifiableBy(eventRoleResolver.resolve(event, userId));
+        return event;
     }
 }
