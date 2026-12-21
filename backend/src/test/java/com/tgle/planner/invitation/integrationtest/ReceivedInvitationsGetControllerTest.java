@@ -1,7 +1,7 @@
 package com.tgle.planner.invitation.integrationtest;
 
 import com.tgle.planner.ApiPaths;
-import com.tgle.planner.config.TimeTestConfig;
+import com.tgle.planner.clock.TestClock;
 import com.tgle.planner.core.errorhandling.ErrorCode;
 import com.tgle.planner.core.errorhandling.ErrorResponse;
 import com.tgle.planner.event.domain.enums.EventStatus;
@@ -16,7 +16,6 @@ import com.tgle.planner.user.infrastructure.persistence.entity.UserEntity;
 import com.tgle.planner.util.JsonPage;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.test.web.servlet.client.RestTestClient;
 
@@ -26,9 +25,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.from;
 
 public class ReceivedInvitationsGetControllerTest extends BaseUserInvitationControllerTest {
-
-    @Autowired
-    private TimeTestConfig.TestClock testClock;
 
     @BeforeEach
     void setUpPublishedPrivateEvent() {
@@ -90,7 +86,7 @@ public class ReceivedInvitationsGetControllerTest extends BaseUserInvitationCont
                     assertThat(response.getContent())
                             .hasSize(1)
                             .extracting(ReceivedInvitationSummaryResponse::expiresAt)
-                            .allSatisfy(expiresAt -> assertThat(expiresAt).isBefore(TimeTestConfig.TEST_NOW));
+                            .allSatisfy(expiresAt -> assertThat(expiresAt).isBefore(TestClock.DEFAULT_NOW));
                 });
     }
 

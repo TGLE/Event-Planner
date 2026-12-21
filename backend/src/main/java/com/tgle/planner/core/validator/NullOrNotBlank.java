@@ -1,6 +1,5 @@
 package com.tgle.planner.core.validator;
 
-import com.tgle.planner.event.presentation.validator.JsonNullableOrNotBlank;
 import jakarta.validation.Constraint;
 import jakarta.validation.Payload;
 
@@ -11,7 +10,7 @@ import java.lang.annotation.Target;
 
 @Target({ElementType.FIELD, ElementType.PARAMETER})
 @Retention(RetentionPolicy.RUNTIME)
-@Constraint(validatedBy = {NullOrNotBlankValidator.class, JsonNullableOrNotBlank.class})
+@Constraint(validatedBy = NullOrNotBlankValidator.class)
 public @interface NullOrNotBlank {
     String message() default "Field must not be blank";
     Class<?>[] groups() default {};

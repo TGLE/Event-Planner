@@ -1,6 +1,5 @@
 package com.tgle.planner.participant.integrationtest;
 
-import com.tgle.planner.config.TimeTestConfig;
 import com.tgle.planner.event.factory.EventTestFactory;
 import com.tgle.planner.helpers.ErrorTestAssertions;
 import com.tgle.planner.helpers.EventTestAssertions;
@@ -13,7 +12,6 @@ import com.tgle.planner.util.JsonPage;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.test.web.servlet.client.RestTestClient;
 
@@ -23,9 +21,6 @@ import java.util.List;
 import static org.assertj.core.api.Assertions.assertThat;
 
 public class JoinedParticipantsGetControllerTest extends BaseParticipantControllerTest {
-
-    @Autowired
-    private TimeTestConfig.TestClock testClock;
 
     private UserEntity participant;
 

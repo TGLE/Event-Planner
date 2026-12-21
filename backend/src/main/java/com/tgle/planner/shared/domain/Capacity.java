@@ -1,4 +1,4 @@
-package com.tgle.planner.event.domain.model;
+package com.tgle.planner.shared.domain;
 
 import com.tgle.planner.core.errorhandling.exception.InvalidEventException;
 

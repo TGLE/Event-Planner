@@ -1,15 +1,16 @@
 package com.tgle.planner.user.infrastructure.persistence.repository;
 
 import com.tgle.planner.core.errorhandling.exception.ResourceNotFoundException;
+import com.tgle.planner.user.application.projections.PublicUserSummary;
 import com.tgle.planner.user.application.projections.UserIdentity;
+import com.tgle.planner.user.application.projections.UserName;
 import com.tgle.planner.user.domain.User;
 import com.tgle.planner.user.domain.UserRepository;
-import com.tgle.planner.user.infrastructure.persistence.mapper.UserPersistenceMapper;
+import com.tgle.planner.user.domain.search.UserSearchCriteria;
 import com.tgle.planner.user.infrastructure.persistence.entity.UserEntity;
-import com.tgle.planner.user.application.projections.PublicUserSummary;
+import com.tgle.planner.user.infrastructure.persistence.mapper.UserPersistenceMapper;
 import com.tgle.planner.user.infrastructure.persistence.projections.PublicUserSummaryView;
 import com.tgle.planner.user.infrastructure.persistence.specifications.UserSpecifications;
-import com.tgle.planner.user.domain.search.UserSearchCriteria;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -43,6 +44,12 @@ public class UserRepositoryImpl implements UserRepository {
     public Optional<User> findByPublicId(Long publicId) {
         return userJpaRepository.findByPublicId(publicId)
                 .map(mapper::toDomainEntity);
+    }
+
+    @Override
+    public Optional<UserName> findNameById(Long id) {
+        return userJpaRepository.findNameById(id)
+                .map(mapper::toName);
     }
 
     @Override

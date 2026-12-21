@@ -1,7 +1,6 @@
 package com.tgle.planner.participant.infrastructure.persistence.entity;
 
 import com.tgle.planner.event.infrastructure.persistence.entity.EventEntity;
-import com.tgle.planner.ticket.infrastructure.persistence.entity.TicketTypeEntity;
 import com.tgle.planner.participant.domain.enums.ParticipantStatus;
 import com.tgle.planner.user.infrastructure.persistence.entity.UserEntity;
 import jakarta.persistence.*;
@@ -40,19 +39,9 @@ public class ParticipantEntity {
     @JoinColumn(name = "user_id", nullable = false)
     private UserEntity user;
 
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "ticket_type_id")
-    private TicketTypeEntity ticketType;
-
     @Enumerated(EnumType.STRING)
     @Column(name = "status", nullable = false)
     private ParticipantStatus status;
-
-    @Column(name = "check_in_token", unique = true)
-    private String checkInToken;
-
-    @Column(name = "checked_in_at")
-    private Instant checkedInAt;
 
     @CreatedDate
     @Column(name = "created_at", nullable = false, updatable = false)

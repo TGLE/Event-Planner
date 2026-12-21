@@ -18,6 +18,7 @@ public enum ErrorCode {
 
     VALIDATION_FAILED(HttpStatus.BAD_REQUEST, "VALIDATION_001", "Request validation failed"),
     INVALID_ARGUMENT(HttpStatus.BAD_REQUEST, "VALIDATION_002", "Request arguments are invalid"),
+    INVALID_REQUEST(HttpStatus.BAD_REQUEST, "VALIDATION_003", "Request is invalid"),
 
     DATA_CONFLICT(HttpStatus.CONFLICT, "DATA_001", "Request conflicts with existing data"),
     RESOURCE_NOT_FOUND(HttpStatus.NOT_FOUND, "DATA_002", "Resource not found"),
@@ -34,7 +35,9 @@ public enum ErrorCode {
 
     INVALID_JWT(HttpStatus.UNAUTHORIZED, "TOKEN_001", "JWT token is invalid or malformed"),
     INVALID_TOKEN(HttpStatus.UNAUTHORIZED, "TOKEN_002", "Token is invalid or malformed"),
-    TOKEN_COOLDOWN(HttpStatus.TOO_MANY_REQUESTS, "TOKEN_003", "Please wait before requesting a new token");
+    TOKEN_COOLDOWN(HttpStatus.TOO_MANY_REQUESTS, "TOKEN_003", "Please wait before requesting a new token"),
+
+    PAYMENT_DECLINED(HttpStatus.PAYMENT_REQUIRED,"PAYMENT_001", "Payment was declined");
 
     private final HttpStatus status;
     private final String code;

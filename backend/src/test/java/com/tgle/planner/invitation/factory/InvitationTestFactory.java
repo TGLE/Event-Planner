@@ -1,6 +1,6 @@
 package com.tgle.planner.invitation.factory;
 
-import com.tgle.planner.config.TimeTestConfig;
+import com.tgle.planner.clock.TestClock;
 import com.tgle.planner.event.infrastructure.persistence.entity.EventEntity;
 import com.tgle.planner.invitation.domain.enums.InvitationStatus;
 import com.tgle.planner.invitation.infrastructure.persistence.entity.InvitationEntity;
@@ -14,7 +14,7 @@ public final class InvitationTestFactory {
 
     public static InvitationEntity createExpired(EventEntity event, UserEntity invitee) {
         return pendingBuilder(event, invitee)
-                .expiresAt(TimeTestConfig.TEST_NOW.minus(Duration.ofDays(1)))
+                .expiresAt(TestClock.DEFAULT_NOW.minus(Duration.ofDays(1)))
                 .build();
     }
 

@@ -15,6 +15,8 @@ public class DatabaseCleaner {
             "event_bookmarks",
             "event_invitations",
             "event_participants",
+            "event_tickets",
+            "event_ticket_types",
             "tokens",
             "users"
     );

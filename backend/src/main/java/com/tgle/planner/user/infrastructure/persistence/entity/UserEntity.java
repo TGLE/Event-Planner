@@ -1,15 +1,14 @@
 package com.tgle.planner.user.infrastructure.persistence.entity;
 
+import com.tgle.planner.token.domain.TokenType;
 import com.tgle.planner.user.enums.ProfileVisibility;
 import com.tgle.planner.user.enums.Role;
-import com.tgle.planner.token.domain.TokenType;
 import jakarta.persistence.*;
 import lombok.*;
 import org.springframework.data.annotation.CreatedDate;
 import org.springframework.data.annotation.LastModifiedDate;
 
 import java.time.Instant;
-import java.util.List;
 import java.util.Map;
 import java.util.Set;
 

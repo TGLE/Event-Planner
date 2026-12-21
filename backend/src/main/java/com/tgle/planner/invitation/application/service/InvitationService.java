@@ -12,9 +12,10 @@ import com.tgle.planner.invitation.application.projections.SentInvitationSummary
 import com.tgle.planner.invitation.domain.InviteContext;
 import com.tgle.planner.invitation.domain.model.Invitation;
 import com.tgle.planner.invitation.domain.search.InvitationFilterCriteria;
-import com.tgle.planner.invitation.presentation.InvitationMapper;
 import com.tgle.planner.participant.application.service.ParticipantLookupService;
 import com.tgle.planner.participant.application.service.ParticipantService;
+import com.tgle.planner.ticket.application.service.TicketService;
+import com.tgle.planner.ticket.domain.TicketPurchase;
 import com.tgle.planner.user.application.projections.UserIdentity;
 import com.tgle.planner.user.application.service.UserLookupService;
 import lombok.RequiredArgsConstructor;
@@ -45,7 +46,7 @@ public class InvitationService {
     private final ParticipantLookupService participantLookupService;
     private final ParticipantService participantService;
     private final UserLookupService userLookupService;
-    private final InvitationMapper mapper;
+    private final TicketService ticketService;
     private final Clock clock;
 
     @Transactional
@@ -68,11 +69,12 @@ public class InvitationService {
     }
 
     @Transactional
-    public InvitationResult acceptInvitation(Long eventPublicId, Long inviteeId) {
+    public InvitationResult acceptInvitation(Long eventPublicId, Long inviteeId, TicketPurchase purchase) {
         Event event = eventLookupService.findActiveLockedByPublicId(eventPublicId);
         Invitation invitation = invitationLookupService.findByEventIdAndInviteeId(event.getId(), inviteeId);
-        participantService.admit(event, inviteeId);
         Invitation accepted = invitationManagementService.accept(invitation, Instant.now(clock));
+        participantService.admit(event, inviteeId);
+        ticketService.issueTicket(event, inviteeId, purchase);
         return new InvitationResult(event.getPublicId(), accepted.getStatus());
     }
 

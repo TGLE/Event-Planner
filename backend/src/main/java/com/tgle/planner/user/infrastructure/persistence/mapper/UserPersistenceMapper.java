@@ -2,12 +2,14 @@ package com.tgle.planner.user.infrastructure.persistence.mapper;
 
 import com.tgle.planner.user.application.projections.PublicUserSummary;
 import com.tgle.planner.user.application.projections.UserIdentity;
+import com.tgle.planner.user.application.projections.UserName;
 import com.tgle.planner.user.domain.TokenCooldown;
 import com.tgle.planner.user.domain.User;
 import com.tgle.planner.user.infrastructure.persistence.entity.TokenCooldownsEmbeddable;
 import com.tgle.planner.user.infrastructure.persistence.entity.UserEntity;
 import com.tgle.planner.user.infrastructure.persistence.projections.PublicUserSummaryView;
 import com.tgle.planner.user.infrastructure.persistence.projections.UserIdentityView;
+import com.tgle.planner.user.infrastructure.persistence.projections.UserNameView;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 import org.mapstruct.MappingTarget;
@@ -26,6 +28,8 @@ public interface UserPersistenceMapper {
     void updateJpaEntity(User user, @MappingTarget UserEntity userEntity);
 
     UserIdentity toIdentity(UserIdentityView view);
+
+    UserName toName(UserNameView view);
 
     PublicUserSummary toSummary(PublicUserSummaryView view);
 

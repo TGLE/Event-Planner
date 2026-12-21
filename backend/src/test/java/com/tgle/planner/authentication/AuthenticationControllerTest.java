@@ -1,8 +1,5 @@
 package com.tgle.planner.authentication;
 
-import static org.awaitility.Awaitility.await;
-import static org.assertj.core.api.Assertions.assertThat;
-
 import com.tgle.planner.ApiPaths;
 import com.tgle.planner.BaseIntegrationTest;
 import com.tgle.planner.authentication.presentation.dto.AuthenticationResponse;
@@ -26,6 +23,9 @@ import java.util.UUID;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.awaitility.Awaitility.await;
 
 public class AuthenticationControllerTest extends BaseIntegrationTest implements MailpitInterface {
 

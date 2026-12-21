@@ -5,36 +5,46 @@ import com.tgle.planner.event.domain.enums.EventState;
 import com.tgle.planner.event.domain.enums.EventStatus;
 import com.tgle.planner.event.domain.enums.EventVisibility;
 import com.tgle.planner.event.infrastructure.persistence.entity.EventEntity;
+import com.tgle.planner.shared.infrastructure.persistence.SearchPatterns;
+import jakarta.persistence.criteria.CriteriaBuilder;
+import jakarta.persistence.criteria.Predicate;
+import jakarta.persistence.criteria.Root;
 import org.springframework.data.jpa.domain.Specification;
 
 import java.time.Instant;
+import java.util.ArrayList;
+import java.util.List;
 
 public final class EventSpecifications {
+
+    private static final String EXCLUSION_PREFIX = "-";
+
     private EventSpecifications() {}
 
     public static Specification<EventEntity> matchesSearch(String search) {
         return (root, query, cb) -> {
-            if (search == null || search.isBlank()) {
-                return null;
+            List<Predicate> predicates = new ArrayList<>();
+            for (String term : SearchPatterns.terms(search)) {
+                if (term.equals(EXCLUSION_PREFIX)) {
+                    continue;
+                }
+                if (isExclusion(term)) {
+                    predicates.add(cb.not(matchesTerm(root, cb, term.substring(EXCLUSION_PREFIX.length()))));
+                } else {
+                    predicates.add(matchesTerm(root, cb, term));
+                }
             }
-            String pattern = "%" + search.trim().toLowerCase() + "%";
-
-            return cb.or(
-                    cb.like(cb.lower(root.get("title")), pattern),
-                    cb.like(cb.lower(root.get("description")), pattern)
-            );
+            return predicates.isEmpty() ? null : cb.and(predicates.toArray(Predicate[]::new));
         };
     }
 
     public static Specification<EventEntity> matchesLocation(String location) {
         return (root, query, cb) -> {
-            if (location == null || location.isBlank()) {
+            String normalized = SearchPatterns.normalize(location);
+            if (normalized.isEmpty()) {
                 return null;
             }
-
-            String pattern = "%" + location.trim().toLowerCase() + "%";
-
-            return cb.like(cb.lower(root.get("location")), pattern);
+            return cb.like(cb.lower(root.get("location")), SearchPatterns.contains(normalized), '\\');
         };
     }
 
@@ -86,5 +96,17 @@ public final class EventSpecifications {
     public static Specification<EventEntity> hasOrganizer(Long organizerId) {
         return (root, query, cb) ->
                 cb.equal(root.get("organizer").get("id"), organizerId);
+    }
+
+    private static boolean isExclusion(String term) {
+        return term.startsWith(EXCLUSION_PREFIX);
+    }
+
+    private static Predicate matchesTerm(Root<EventEntity> root, CriteriaBuilder cb, String term) {
+        String pattern = SearchPatterns.contains(term);
+        return cb.or(
+                cb.like(cb.lower(root.get("title")), pattern, '\\'),
+                cb.like(cb.lower(cb.coalesce(root.get("description"), "")), pattern, '\\')
+        );
     }
 }

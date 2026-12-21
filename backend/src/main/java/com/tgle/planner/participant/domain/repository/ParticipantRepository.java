@@ -1,8 +1,8 @@
 package com.tgle.planner.participant.domain.repository;
 
+import com.tgle.planner.participant.application.projections.ParticipantSummary;
 import com.tgle.planner.participant.domain.enums.ParticipantStatus;
 import com.tgle.planner.participant.domain.model.Participant;
-import com.tgle.planner.participant.application.projections.ParticipantSummary;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 

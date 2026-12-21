@@ -1,16 +1,16 @@
 package com.tgle.planner.event.integrationtest;
 
-import com.tgle.planner.config.TimeTestConfig;
+import com.tgle.planner.clock.TestClock;
 import com.tgle.planner.core.errorhandling.ErrorCode;
 import com.tgle.planner.core.errorhandling.ErrorResponse;
 import com.tgle.planner.event.baseintegration.BaseEventControllerTest;
 import com.tgle.planner.event.domain.enums.EventEntryType;
 import com.tgle.planner.event.domain.enums.EventRole;
+import com.tgle.planner.event.domain.search.EventSortOption;
 import com.tgle.planner.event.factory.EventTestFactory;
 import com.tgle.planner.event.infrastructure.persistence.entity.EventDatesEmbeddable;
 import com.tgle.planner.event.infrastructure.persistence.entity.EventEntity;
 import com.tgle.planner.event.presentation.dto.response.PublicEventSummaryResponse;
-import com.tgle.planner.event.domain.search.EventSortOption;
 import com.tgle.planner.participant.factory.ParticipantTestFactory;
 import com.tgle.planner.user.factory.UserTestFactory;
 import com.tgle.planner.user.infrastructure.persistence.entity.UserEntity;
@@ -18,7 +18,6 @@ import com.tgle.planner.util.JsonPage;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.test.web.servlet.client.RestTestClient;
 
@@ -29,9 +28,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.tuple;
 
 public class PublicEventsGetControllerTest extends BaseEventControllerTest {
-
-    @Autowired
-    private TimeTestConfig.TestClock testClock;
 
     @Test
     void shouldReturnResultWhenFindingOnlyPublishedPublicEvent() {
@@ -45,9 +41,7 @@ public class PublicEventsGetControllerTest extends BaseEventControllerTest {
                 EventTestFactory.createDeletedPublishedPublic(7L, organizer)
         ));
 
-        restTestClient.get()
-                .uri(EVENT_PATH)
-                .exchange()
+        getPublicEvents()
                 .expectStatus().isOk()
                 .expectBody(new ParameterizedTypeReference<JsonPage<PublicEventSummaryResponse>>() {})
                 .value(response -> {
@@ -61,26 +55,88 @@ public class PublicEventsGetControllerTest extends BaseEventControllerTest {
     @Nested
     class WhenFilteringPublishedPublicEvents {
 
-        @Test
-        void shouldReturnResultWhenFilteringBySearchTerm() {
-            eventJpaRepository.saveAll(List.of(
-                    EventTestFactory.publishedPublicBuilder(1L, organizer)
-                            .title("The FESTIVAL of LEGENDS").build(),
-                    EventTestFactory.publishedPublicBuilder(2L, organizer)
-                            .title("The Party").build(),
-                    EventTestFactory.publishedPublicBuilder(3L, organizer)
-                            .description("The festival closes soon!").build()
-            ));
+        @Nested
+        class SearchFilterTests {
 
-            getPublicEvents("search", "festival")
-                    .expectStatus().isOk()
-                    .expectBody(new ParameterizedTypeReference<JsonPage<PublicEventSummaryResponse>>() {})
-                    .value(response -> {
-                        assertThat(response).isNotNull();
-                        assertThat(response.getContent())
-                                .extracting(PublicEventSummaryResponse::publicId)
-                                .containsExactlyInAnyOrder(1L, 3L);
-                    });
+            @BeforeEach
+            void setUpPublishedPublicEvents() {
+                eventJpaRepository.saveAll(List.of(
+                        EventTestFactory.publishedPublicBuilder(1L, organizer)
+                                .title("The FESTIVAL OF LEGENDS")
+                                .description("Live outdoor party").build(),
+                        EventTestFactory.publishedPublicBuilder(2L, organizer)
+                                .title("The Outdoor Party")
+                                .description("Legends gather tonight").build(),
+                        EventTestFactory.publishedPublicBuilder(3L, organizer)
+                                .title("Amazing Night")
+                                .description("The festival closes soon!").build()
+                ));
+            }
+
+            @Test
+            void shouldReturnResultByTermsMatchingInTitleAndDescription() {
+                getPublicEvents("search", "festival")
+                        .expectStatus().isOk()
+                        .expectBody(new ParameterizedTypeReference<JsonPage<PublicEventSummaryResponse>>() {})
+                        .value(response -> {
+                            assertThat(response).isNotNull();
+                            assertThat(response.getContent())
+                                    .extracting(PublicEventSummaryResponse::publicId)
+                                    .containsExactlyInAnyOrder(1L, 3L);
+                        });
+            }
+
+            @Test
+            void shouldReturnResultByMultipleTermsMatchingInTitlesAndDescriptions() {
+                getPublicEvents("search", "outdoor legends")
+                        .expectStatus().isOk()
+                        .expectBody(new ParameterizedTypeReference<JsonPage<PublicEventSummaryResponse>>() {})
+                        .value(response -> {
+                            assertThat(response).isNotNull();
+                            assertThat(response.getContent())
+                                    .extracting(PublicEventSummaryResponse::publicId)
+                                    .containsExactlyInAnyOrder(1L, 2L);
+                        });
+            }
+
+            @Test
+            void shouldReturnResultWhenExcludingByTitle() {
+                getPublicEvents("search", "-amazing")
+                        .expectStatus().isOk()
+                        .expectBody(new ParameterizedTypeReference<JsonPage<PublicEventSummaryResponse>>() {})
+                        .value(response -> {
+                            assertThat(response).isNotNull();
+                            assertThat(response.getContent())
+                                    .extracting(PublicEventSummaryResponse::publicId)
+                                    .containsExactlyInAnyOrder(1L, 2L);
+                        });
+            }
+
+            @Test
+            void shouldReturnResultWhenExcludingByDescription() {
+                getPublicEvents("search", "-closes")
+                        .expectStatus().isOk()
+                        .expectBody(new ParameterizedTypeReference<JsonPage<PublicEventSummaryResponse>>() {})
+                        .value(response -> {
+                            assertThat(response).isNotNull();
+                            assertThat(response.getContent())
+                                    .extracting(PublicEventSummaryResponse::publicId)
+                                    .containsExactlyInAnyOrder(1L, 2L);
+                        });
+            }
+
+            @Test
+            void shouldReturnResultWhenExcludingByTitleAndDescription() {
+                getPublicEvents("search", "the -OUTDOOR")
+                        .expectStatus().isOk()
+                        .expectBody(new ParameterizedTypeReference<JsonPage<PublicEventSummaryResponse>>() {})
+                        .value(response -> {
+                            assertThat(response).isNotNull();
+                            assertThat(response.getContent())
+                                    .extracting(PublicEventSummaryResponse::publicId)
+                                    .containsExactlyInAnyOrder(3L);
+                        });
+            }
         }
 
         @Test
@@ -109,12 +165,12 @@ public class PublicEventsGetControllerTest extends BaseEventControllerTest {
         void shouldReturnResultWhenFilteringByStartTime() {
             eventJpaRepository.saveAll(List.of(
                     EventTestFactory.publishedPublicBuilder(1L, organizer)
-                            .startTime(TimeTestConfig.TEST_NOW.minus(Duration.ofDays(1))).build(),
+                            .startTime(TestClock.DEFAULT_NOW.minus(Duration.ofDays(1))).build(),
                     EventTestFactory.publishedPublicBuilder(2L, organizer)
-                            .startTime(TimeTestConfig.TEST_NOW.plus(Duration.ofDays(1))).build()
+                            .startTime(TestClock.DEFAULT_NOW.plus(Duration.ofDays(1))).build()
             ));
 
-            getPublicEvents("startsAfter", TimeTestConfig.TEST_NOW)
+            getPublicEvents("startsAfter", TestClock.DEFAULT_NOW)
                     .expectStatus().isOk()
                     .expectBody(new ParameterizedTypeReference<JsonPage<PublicEventSummaryResponse>>() {})
                     .value(response -> {
@@ -220,8 +276,8 @@ public class PublicEventsGetControllerTest extends BaseEventControllerTest {
     @Test
     void shouldReturnBadRequestWhenStartsAfterComesAfterStartsBefore() {
         getPublicEvents(
-                "startsAfter", TimeTestConfig.TEST_NOW.plus(Duration.ofDays(2)),
-                "startsBefore", TimeTestConfig.TEST_NOW.plus(Duration.ofDays(1))
+                "startsAfter", TestClock.DEFAULT_NOW.plus(Duration.ofDays(2)),
+                "startsBefore", TestClock.DEFAULT_NOW.plus(Duration.ofDays(1))
         )
                 .expectStatus().isBadRequest()
                 .expectBody(ErrorResponse.class)

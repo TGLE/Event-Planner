@@ -1,8 +1,8 @@
 package com.tgle.planner.token.application;
 
-import com.tgle.planner.token.infrastructure.component.TokenHasher;
 import com.tgle.planner.token.domain.Token;
 import com.tgle.planner.token.domain.TokenType;
+import com.tgle.planner.token.infrastructure.component.TokenHasher;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 

@@ -1,9 +1,6 @@
 package com.tgle.planner.event.integrationtest;
 
-import com.tgle.planner.config.TimeTestConfig;
-import com.tgle.planner.core.errorhandling.ErrorCode;
-import com.tgle.planner.core.errorhandling.ErrorResponse;
-import com.tgle.planner.event.application.port.ParticipantChecker;
+import com.tgle.planner.clock.TestClock;
 import com.tgle.planner.event.baseintegration.BaseEventControllerTest;
 import com.tgle.planner.event.domain.enums.EventStatus;
 import com.tgle.planner.event.factory.EventTestFactory;
@@ -15,7 +12,6 @@ import com.tgle.planner.participant.factory.ParticipantTestFactory;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.test.web.servlet.client.RestTestClient;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -32,13 +28,13 @@ public class EventCancelControllerTest extends BaseEventControllerTest {
                 .value(response -> {
                     assertThat(response).isNotNull();
                     assertThat(response.status()).isEqualTo(EventStatus.CANCELLED);
-                    assertThat(response.dates().cancelledAt()).isEqualTo(TimeTestConfig.TEST_NOW);
+                    assertThat(response.dates().cancelledAt()).isEqualTo(TestClock.DEFAULT_NOW);
                 });
 
         assertThat(eventJpaRepository.findByPublicId(event.getPublicId()))
                 .hasValueSatisfying(event -> {
                     assertThat(event.getStatus()).isEqualTo(EventStatus.CANCELLED);
-                    assertThat(event.getDates().getCancelledAt()).isEqualTo(TimeTestConfig.TEST_NOW);
+                    assertThat(event.getDates().getCancelledAt()).isEqualTo(TestClock.DEFAULT_NOW);
                 });
     }
 

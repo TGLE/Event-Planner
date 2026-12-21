@@ -2,6 +2,7 @@ package com.tgle.planner.user.infrastructure.persistence.repository;
 
 import com.tgle.planner.user.infrastructure.persistence.entity.UserEntity;
 import com.tgle.planner.user.infrastructure.persistence.projections.UserIdentityView;
+import com.tgle.planner.user.infrastructure.persistence.projections.UserNameView;
 import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
@@ -20,6 +21,8 @@ public interface UserJpaRepository extends JpaRepository<UserEntity, Long>, JpaS
 
     @EntityGraph(attributePaths = {"roles", "cooldowns"})
     Optional<UserEntity> findByPublicId(Long publicId);
+
+    Optional<UserNameView> findNameById(Long id);
 
     List<UserIdentityView> findIdentitiesByPublicIdIn(Collection<Long> publicIds);
 

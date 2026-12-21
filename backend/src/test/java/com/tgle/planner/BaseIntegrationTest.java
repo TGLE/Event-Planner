@@ -1,5 +1,6 @@
 package com.tgle.planner;
 
+import com.tgle.planner.clock.TestClock;
 import com.tgle.planner.config.DatabaseCleanerConfig;
 import com.tgle.planner.config.TestcontainersConfig;
 import com.tgle.planner.config.TimeTestConfig;
@@ -33,6 +34,9 @@ public abstract class BaseIntegrationTest {
     protected RestTestClient restTestClient;
 
     @Autowired
+    protected TestClock testClock;
+
+    @Autowired
     private DatabaseCleaner databaseCleaner;
 
     @Autowired
@@ -48,7 +52,8 @@ public abstract class BaseIntegrationTest {
     }
 
     @BeforeEach
-    void cleanDatabase() {
+    void resetTestState() {
+        testClock.reset();
         databaseCleaner.clean();
     }
 

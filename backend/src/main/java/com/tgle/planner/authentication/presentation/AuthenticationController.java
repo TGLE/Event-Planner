@@ -1,13 +1,8 @@
 package com.tgle.planner.authentication.presentation;
 
-import com.tgle.planner.authentication.presentation.dto.AuthenticationResponse;
-import com.tgle.planner.authentication.application.dto.AuthenticationResult;
-import com.tgle.planner.authentication.presentation.dto.LoginRequest;
-import com.tgle.planner.authentication.presentation.dto.RegisterRequest;
-import com.tgle.planner.authentication.presentation.dto.OtpRequest;
-import com.tgle.planner.authentication.presentation.dto.VerifyOtpRequest;
-import com.tgle.planner.authentication.presentation.dto.PasswordResetRequest;
 import com.tgle.planner.authentication.application.AuthenticationService;
+import com.tgle.planner.authentication.application.dto.AuthenticationResult;
+import com.tgle.planner.authentication.presentation.dto.*;
 import com.tgle.planner.core.dto.ApiResponse;
 import com.tgle.planner.core.security.CookieService;
 import com.tgle.planner.token.domain.TokenType;

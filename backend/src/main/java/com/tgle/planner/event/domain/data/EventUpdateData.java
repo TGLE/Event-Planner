@@ -2,7 +2,7 @@ package com.tgle.planner.event.domain.data;
 
 import com.tgle.planner.event.domain.enums.EventEntryType;
 import com.tgle.planner.event.domain.enums.EventVisibility;
-import com.tgle.planner.event.domain.model.Capacity;
+import com.tgle.planner.shared.domain.Capacity;
 import org.openapitools.jackson.nullable.JsonNullable;
 
 import java.time.Instant;

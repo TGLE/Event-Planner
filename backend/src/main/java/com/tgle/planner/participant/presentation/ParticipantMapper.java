@@ -1,8 +1,8 @@
 package com.tgle.planner.participant.presentation;
 
 import com.tgle.planner.participant.application.dto.result.ParticipantResult;
-import com.tgle.planner.participant.domain.model.Participant;
 import com.tgle.planner.participant.application.projections.ParticipantSummary;
+import com.tgle.planner.participant.domain.model.Participant;
 import com.tgle.planner.participant.presentation.dto.response.ParticipantResponse;
 import com.tgle.planner.participant.presentation.dto.response.ParticipantSummaryResponse;
 import org.mapstruct.Mapper;

@@ -13,6 +13,8 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseCookie;
 import org.springframework.http.ResponseEntity;
+import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.orm.ObjectOptimisticLockingFailureException;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.authentication.DisabledException;
@@ -40,81 +42,101 @@ public class GlobalExceptionHandler {
     private final Clock clock;
     private final CookieService cookieService;
 
+    @ExceptionHandler(PaymentDeclinedException.class)
+    public ResponseEntity<ErrorResponse> handlePaymentDeclined(PaymentDeclinedException ex) {
+        return buildErrorResponse(ErrorCode.PAYMENT_DECLINED, ex);
+    }
+
+    @ExceptionHandler(InvalidPaymentDetailsException.class)
+    public ResponseEntity<ErrorResponse> handleInvalidPaymentDetails(InvalidPaymentDetailsException ex) {
+        return buildErrorResponse(ErrorCode.VALIDATION_FAILED, ex);
+    }
+
+    @ExceptionHandler(InvalidTicketException.class)
+    public ResponseEntity<ErrorResponse> handleInvalidTicket(InvalidTicketException ex) {
+        return buildErrorResponse(ErrorCode.VALIDATION_FAILED, ex);
+    }
+
+    @ExceptionHandler(InvalidTicketTypeException.class)
+    public ResponseEntity<ErrorResponse> handleInvalidTicketType(InvalidTicketTypeException ex) {
+        return buildErrorResponse(ErrorCode.VALIDATION_FAILED, ex);
+    }
+
     @ExceptionHandler(UserNotViewableException.class)
-    public ResponseEntity<ErrorResponse> handleUserNotViewableException(UserNotViewableException ex) {
+    public ResponseEntity<ErrorResponse> handleUserNotViewable(UserNotViewableException ex) {
         log.debug("User profile is not viewable: {}", ex.getMessage());
         return buildErrorResponse(ErrorCode.RESOURCE_NOT_FOUND, new ResourceNotFoundException("User"));
     }
 
     @ExceptionHandler(EventNotViewableException.class)
-    public ResponseEntity<ErrorResponse> handleEventNotViewableException(EventNotViewableException ex) {
+    public ResponseEntity<ErrorResponse> handleEventNotViewable(EventNotViewableException ex) {
         log.debug("Event is not viewable: {}", ex.getMessage());
         return buildErrorResponse(ErrorCode.RESOURCE_NOT_FOUND, new ResourceNotFoundException("Event"));
     }
 
     @ExceptionHandler(EventAccessDeniedException.class)
-    public ResponseEntity<ErrorResponse> handleEventAccessDeniedException(EventAccessDeniedException ex) {
+    public ResponseEntity<ErrorResponse> handleEventAccessDenied(EventAccessDeniedException ex) {
         return buildErrorResponse(ErrorCode.ACCESS_DENIED, ex);
     }
 
     @ExceptionHandler(ConflictException.class)
-    public ResponseEntity<ErrorResponse> handleParticipantConflictException(ConflictException ex) {
+    public ResponseEntity<ErrorResponse> handleParticipantConflict(ConflictException ex) {
         return buildErrorResponse(ErrorCode.DATA_CONFLICT, ex);
     }
 
     @ExceptionHandler(IllegalEventStateException.class)
-    public ResponseEntity<ErrorResponse> handleIllegalEventStateException(IllegalEventStateException ex) {
+    public ResponseEntity<ErrorResponse> handleIllegalEventState(IllegalEventStateException ex) {
         return buildErrorResponse(ErrorCode.DATA_CONFLICT, ex);
     }
 
     @ExceptionHandler(InvalidEventException.class)
-    public ResponseEntity<ErrorResponse> handleInvalidEventException(InvalidEventException ex) {
+    public ResponseEntity<ErrorResponse> handleInvalidEvent(InvalidEventException ex) {
         return buildErrorResponse(ErrorCode.VALIDATION_FAILED, ex);
     }
 
     @ExceptionHandler(InvalidBearerTokenException.class)
-    public ResponseEntity<ErrorResponse> handleInvalidBearerTokenException(InvalidBearerTokenException ex) {
+    public ResponseEntity<ErrorResponse> handleInvalidBearerToken(InvalidBearerTokenException ex) {
         return buildErrorResponse(ErrorCode.INVALID_JWT, ex);
     }
 
     @ExceptionHandler(AuthenticationException.class)
-    public ResponseEntity<ErrorResponse> handleAuthenticationException(AuthenticationException ex) {
+    public ResponseEntity<ErrorResponse> handleAuthentication(AuthenticationException ex) {
         return buildErrorResponse(ErrorCode.AUTHENTICATION_FAILED, ex);
     }
 
     @ExceptionHandler(InternalAuthenticationServiceException.class)
-    public ResponseEntity<ErrorResponse> handleInternalAuthenticationServiceException(
+    public ResponseEntity<ErrorResponse> handleInternalAuthenticationService(
             InternalAuthenticationServiceException ex) {
         return buildErrorResponse(ErrorCode.INVALID_CREDENTIALS, ex);
     }
 
     @ExceptionHandler(BadCredentialsException.class)
-    public ResponseEntity<ErrorResponse> handleBadCredentialsException(BadCredentialsException ex) {
+    public ResponseEntity<ErrorResponse> handleBadCredentials(BadCredentialsException ex) {
         return buildErrorResponse(ErrorCode.INVALID_CREDENTIALS, ex);
     }
 
     @ExceptionHandler(AccessDeniedException.class)
-    public ResponseEntity<ErrorResponse> handleAccessDeniedException(AccessDeniedException ex) {
+    public ResponseEntity<ErrorResponse> handleAccessDenied(AccessDeniedException ex) {
         return buildErrorResponse(ErrorCode.ACCESS_DENIED, ex);
     }
 
     @ExceptionHandler(LockedException.class)
-    public ResponseEntity<ErrorResponse> handleLockedException(LockedException ex) {
+    public ResponseEntity<ErrorResponse> handleLocked(LockedException ex) {
         return buildErrorResponse(ErrorCode.ACCOUNT_LOCKED, ex);
     }
 
     @ExceptionHandler(DisabledException.class)
-    public ResponseEntity<ErrorResponse> handleDisabledException(DisabledException ex) {
+    public ResponseEntity<ErrorResponse> handleDisabled(DisabledException ex) {
         return buildErrorResponse(ErrorCode.ACCOUNT_DISABLED, ex);
     }
 
     @ExceptionHandler(TokenCooldownException.class)
-    public ResponseEntity<ErrorResponse> handleTokenCooldownException(TokenCooldownException ex) {
+    public ResponseEntity<ErrorResponse> handleTokenCooldown(TokenCooldownException ex) {
         return buildErrorResponse(ErrorCode.TOKEN_COOLDOWN, ex);
     }
 
     @ExceptionHandler(TokenReuseException.class)
-    public ResponseEntity<ErrorResponse> handleTokenReuseException(
+    public ResponseEntity<ErrorResponse> handleTokenReuse(
             TokenReuseException ex, HttpServletRequest request
     ) {
         TokenType tokenType = ex.getTokenType();
@@ -131,7 +153,7 @@ public class GlobalExceptionHandler {
     }
 
     @ExceptionHandler(InvalidTokenException.class)
-    public ResponseEntity<ErrorResponse> handleInvalidTokenException(
+    public ResponseEntity<ErrorResponse> handleInvalidToken(
             InvalidTokenException ex, HttpServletRequest request
     ) {
         TokenType tokenType = ex.getTokenType();
@@ -153,77 +175,87 @@ public class GlobalExceptionHandler {
     }
 
     @ExceptionHandler(UserNotVerifiedException.class)
-    public ResponseEntity<ErrorResponse> handleUserNotVerifiedException(UserNotVerifiedException ex) {
+    public ResponseEntity<ErrorResponse> handleUserNotVerified(UserNotVerifiedException ex) {
         return buildErrorResponse(ErrorCode.ACCOUNT_NOT_VERIFIED, ex);
     }
 
     @ExceptionHandler(UserAlreadyVerifiedException.class)
-    public ResponseEntity<ErrorResponse> handleUserAlreadyVerifiedException(UserAlreadyVerifiedException ex) {
+    public ResponseEntity<ErrorResponse> handleUserAlreadyVerified(UserAlreadyVerifiedException ex) {
         return buildErrorResponse(ErrorCode.ACCOUNT_VERIFIED, ex);
     }
 
     @ExceptionHandler(ResourceAlreadyExistsException.class)
-    public ResponseEntity<ErrorResponse> handleResourceAlreadyExistsException(ResourceAlreadyExistsException ex) {
+    public ResponseEntity<ErrorResponse> handleResourceAlreadyExists(ResourceAlreadyExistsException ex) {
         return buildErrorResponse(ErrorCode.RESOURCE_ALREADY_EXISTS, ex);
     }
 
     @ExceptionHandler(ResourceNotFoundException.class)
-    public ResponseEntity<ErrorResponse> handleResourceNotFoundException(ResourceNotFoundException ex) {
+    public ResponseEntity<ErrorResponse> handleResourceNotFound(ResourceNotFoundException ex) {
         return buildErrorResponse(ErrorCode.RESOURCE_NOT_FOUND, ex);
     }
 
     @ExceptionHandler(DataIntegrityViolationException.class)
-    public ResponseEntity<ErrorResponse> handleDataIntegrityViolationException(DataIntegrityViolationException ex) {
+    public ResponseEntity<ErrorResponse> handleDataIntegrityViolation(DataIntegrityViolationException ex) {
         return buildErrorResponse(ErrorCode.DATA_CONFLICT, ex);
     }
 
     @ExceptionHandler(IllegalStateException.class)
-    public ResponseEntity<ErrorResponse> handleIllegalStateException(IllegalStateException ex) {
+    public ResponseEntity<ErrorResponse> handleIllegalState(IllegalStateException ex) {
         return buildErrorResponse(ErrorCode.INTERNAL_SERVER_ERROR, ex);
     }
 
     @ExceptionHandler(IllegalArgumentException.class)
-    public ResponseEntity<ErrorResponse> handleIllegalArgumentException(IllegalArgumentException ex) {
+    public ResponseEntity<ErrorResponse> handleIllegalArgument(IllegalArgumentException ex) {
         return buildErrorResponse(ErrorCode.INVALID_ARGUMENT, ex);
     }
 
     @ExceptionHandler(EmailSendException.class)
-    public ResponseEntity<ErrorResponse> handleEmailSendException(EmailSendException ex) {
+    public ResponseEntity<ErrorResponse> handleEmailSend(EmailSendException ex) {
         return buildErrorResponse(ErrorCode.EMAIL_SEND_FAILED, ex);
     }
 
     @ExceptionHandler(InvalidPasswordException.class)
-    public ResponseEntity<ErrorResponse> handleInvalidPasswordException(InvalidPasswordException ex) {
+    public ResponseEntity<ErrorResponse> handleInvalidPassword(InvalidPasswordException ex) {
         return buildErrorResponse(ErrorCode.INVALID_ARGUMENT, ex);
     }
 
     @ExceptionHandler(InvalidEmailException.class)
-    public ResponseEntity<ErrorResponse> handleInvalidEmailException(InvalidEmailException ex) {
+    public ResponseEntity<ErrorResponse> handleInvalidEmail(InvalidEmailException ex) {
         return buildErrorResponse(ErrorCode.INVALID_ARGUMENT, ex);
     }
 
     @ExceptionHandler(InvalidImageException.class)
-    public ResponseEntity<ErrorResponse> handleInvalidImageException(InvalidImageException ex) {
+    public ResponseEntity<ErrorResponse> handleInvalidImage(InvalidImageException ex) {
         return buildErrorResponse(ErrorCode.VALIDATION_FAILED, ex);
     }
 
     @ExceptionHandler(ImageProcessingException.class)
-    public ResponseEntity<ErrorResponse> handleImageProcessingException(ImageProcessingException ex) {
+    public ResponseEntity<ErrorResponse> handleImageProcessing(ImageProcessingException ex) {
         return buildErrorResponse(ErrorCode.IMAGE_PROCESSING_FAILED, ex);
     }
 
     @ExceptionHandler(ImageStorageException.class)
-    public ResponseEntity<ErrorResponse> handleImageException(ImageStorageException ex) {
+    public ResponseEntity<ErrorResponse> handleImage(ImageStorageException ex) {
         return buildErrorResponse(ErrorCode.IMAGE_STORAGE_FAILED, ex);
     }
 
     @ExceptionHandler(MaxUploadSizeExceededException.class)
-    public ResponseEntity<ErrorResponse> handleMaxUploadSizeExceededException(MaxUploadSizeExceededException ex) {
+    public ResponseEntity<ErrorResponse> handleMaxUploadSizeExceeded(MaxUploadSizeExceededException ex) {
         return buildErrorResponse(ErrorCode.CONTENT_TOO_LARGE, ex);
     }
 
+    @ExceptionHandler(HttpMessageNotReadableException.class)
+    public ResponseEntity<ErrorResponse> handleHttpMessageNotReadable(HttpMessageNotReadableException ex) {
+        return buildErrorResponse(ErrorCode.INVALID_REQUEST, null);
+    }
+
+    @ExceptionHandler(ObjectOptimisticLockingFailureException.class)
+    public ResponseEntity<ErrorResponse> handleOptimisticLockingFailure(ObjectOptimisticLockingFailureException ex) {
+        return buildErrorResponse(ErrorCode.DATA_CONFLICT, ex);
+    }
+
     @ExceptionHandler(MethodArgumentNotValidException.class)
-    public ResponseEntity<ErrorResponse> handleMethodArgumentNotValidException(MethodArgumentNotValidException ex) {
+    public ResponseEntity<ErrorResponse> handleMethodArgumentNotValid(MethodArgumentNotValidException ex) {
         Map<String, String> errors = ex
                 .getBindingResult()
                 .getAllErrors()
@@ -248,7 +280,7 @@ public class GlobalExceptionHandler {
     }
 
     @ExceptionHandler(ConstraintViolationException.class)
-    public ResponseEntity<ErrorResponse> handleConstraintViolationException(ConstraintViolationException ex) {
+    public ResponseEntity<ErrorResponse> handleConstraintViolation(ConstraintViolationException ex) {
         Map<String, String> errors = ex
                 .getConstraintViolations()
                 .stream()

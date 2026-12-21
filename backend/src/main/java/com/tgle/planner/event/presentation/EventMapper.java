@@ -6,15 +6,18 @@ import com.tgle.planner.event.application.dto.command.EventCreateCommand;
 import com.tgle.planner.event.application.dto.command.EventImageUploadCommand;
 import com.tgle.planner.event.application.dto.command.EventUpdateCommand;
 import com.tgle.planner.event.application.dto.result.EventResult;
+import com.tgle.planner.event.application.projections.EventSummary;
 import com.tgle.planner.event.domain.data.EventCreateData;
 import com.tgle.planner.event.domain.data.EventUpdateData;
 import com.tgle.planner.event.domain.enums.EventRole;
 import com.tgle.planner.event.domain.model.Event;
-import com.tgle.planner.event.application.projections.EventSummary;
-import com.tgle.planner.event.presentation.dto.request.*;
-import com.tgle.planner.event.presentation.dto.response.*;
 import com.tgle.planner.event.domain.search.EventSearchCriteria;
 import com.tgle.planner.event.domain.search.PublicEventSearchCriteria;
+import com.tgle.planner.event.presentation.dto.request.*;
+import com.tgle.planner.event.presentation.dto.response.EventResponse;
+import com.tgle.planner.event.presentation.dto.response.EventSummaryResponse;
+import com.tgle.planner.event.presentation.dto.response.PublicEventResponse;
+import com.tgle.planner.event.presentation.dto.response.PublicEventSummaryResponse;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 import org.mapstruct.ReportingPolicy;
@@ -31,25 +34,25 @@ public interface EventMapper {
 
     EventSearchCriteria toCriteria(EventSearchRequest request);
 
-    @Mapping(source = "imagePath", target = "imageUrl")
+    @Mapping(target = "imageUrl", source = "imagePath")
     EventSummaryResponse toResponse(EventSummary summary);
 
     PublicEventSearchCriteria toCriteria(PublicEventSearchRequest request);
 
-    @Mapping(source = "summary", target = ".")
-    @Mapping(source = "summary.imagePath", target = "imageUrl")
-    @Mapping(source = "role", target = "viewerRole")
+    @Mapping(target = ".", source = "summary")
+    @Mapping(target = "imageUrl", source = "summary.imagePath")
+    @Mapping(target = "viewerRole", source = "role")
     PublicEventSummaryResponse toResponse(PublicEventSummaryWithRole summaryWithRole);
 
-    @Mapping(source = "role", target = "viewerRole")
-    @Mapping(source = "event.imagePath", target = "imageUrl")
+    @Mapping(target = "viewerRole", source = "role")
+    @Mapping(target = "imageUrl", source = "event.imagePath")
     EventResponse toResponse(Event event, EventRole role);
 
-    @Mapping(source = "role", target = "viewerRole")
-    @Mapping(source = "event.imagePath", target = "imageUrl")
+    @Mapping(target = "viewerRole", source = "role")
+    @Mapping(target = "imageUrl", source = "event.imagePath")
     PublicEventResponse toPublicResponse(Event event, EventRole role);
 
-    @Mapping(source = "imagePath", target = "imageUrl")
+    @Mapping(target = "imageUrl", source = "imagePath")
     EventResponse toResponse(EventResult result);
     EventResult toResult(Event event);
 }

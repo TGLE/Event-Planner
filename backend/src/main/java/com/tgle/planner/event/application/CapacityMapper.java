@@ -1,6 +1,6 @@
 package com.tgle.planner.event.application;
 
-import com.tgle.planner.event.domain.model.Capacity;
+import com.tgle.planner.shared.domain.Capacity;
 import org.mapstruct.Mapper;
 import org.mapstruct.ReportingPolicy;
 import org.openapitools.jackson.nullable.JsonNullable;

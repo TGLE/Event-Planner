@@ -1,5 +1,6 @@
 package com.tgle.planner.ticket.infrastructure.persistence.mapper;
 
+import com.tgle.planner.event.application.CapacityMapper;
 import com.tgle.planner.ticket.domain.model.TicketType;
 import com.tgle.planner.ticket.infrastructure.persistence.entity.TicketTypeEntity;
 import org.mapstruct.Mapper;
@@ -9,7 +10,7 @@ import org.mapstruct.ReportingPolicy;
 
 import java.util.List;
 
-@Mapper(componentModel = "spring", unmappedTargetPolicy = ReportingPolicy.IGNORE)
+@Mapper(componentModel = "spring", unmappedTargetPolicy = ReportingPolicy.IGNORE, uses = CapacityMapper.class)
 public interface TicketTypePersistenceMapper {
 
     @Mapping(target = "event.id", source = "eventId")

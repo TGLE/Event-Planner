@@ -1,6 +1,5 @@
 package com.tgle.planner.invitation.integrationtest;
 
-import com.tgle.planner.config.TimeTestConfig;
 import com.tgle.planner.event.factory.EventTestFactory;
 import com.tgle.planner.helpers.ErrorTestAssertions;
 import com.tgle.planner.helpers.EventTestAssertions;
@@ -13,8 +12,6 @@ import com.tgle.planner.participant.domain.enums.ParticipantStatus;
 import com.tgle.planner.participant.factory.ParticipantTestFactory;
 import org.junit.jupiter.api.Test;
 import org.springframework.test.web.servlet.client.RestTestClient;
-
-import java.time.Duration;
 
 import static org.assertj.core.api.Assertions.assertThat;
 

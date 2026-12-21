@@ -1,18 +1,18 @@
 package com.tgle.planner.event.infrastructure.persistence.repository;
 
 import com.tgle.planner.core.errorhandling.exception.ResourceNotFoundException;
-import com.tgle.planner.event.domain.model.Event;
-import com.tgle.planner.event.domain.repository.EventRepository;
-import com.tgle.planner.event.infrastructure.persistence.entity.EventEntity;
-import com.tgle.planner.event.infrastructure.persistence.mapper.EventPersistenceMapper;
 import com.tgle.planner.event.application.projections.EventSummary;
 import com.tgle.planner.event.application.projections.PublicEventSummary;
-import com.tgle.planner.event.infrastructure.persistence.projections.EventSummaryView;
-import com.tgle.planner.event.infrastructure.persistence.projections.PublicEventSummaryView;
-import com.tgle.planner.event.infrastructure.persistence.specifications.PublicEventSpecifications;
-import com.tgle.planner.event.infrastructure.persistence.specifications.OrganizerEventSpecifications;
+import com.tgle.planner.event.domain.model.Event;
+import com.tgle.planner.event.domain.repository.EventRepository;
 import com.tgle.planner.event.domain.search.EventSearchCriteria;
 import com.tgle.planner.event.domain.search.PublicEventSearchCriteria;
+import com.tgle.planner.event.infrastructure.persistence.entity.EventEntity;
+import com.tgle.planner.event.infrastructure.persistence.mapper.EventPersistenceMapper;
+import com.tgle.planner.event.infrastructure.persistence.projections.EventSummaryView;
+import com.tgle.planner.event.infrastructure.persistence.projections.PublicEventSummaryView;
+import com.tgle.planner.event.infrastructure.persistence.specifications.OrganizerEventSpecifications;
+import com.tgle.planner.event.infrastructure.persistence.specifications.PublicEventSpecifications;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;

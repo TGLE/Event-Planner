@@ -1,10 +1,10 @@
 package com.tgle.planner.event.application.service;
 
 import com.tgle.planner.core.errorhandling.exception.ResourceNotFoundException;
-import com.tgle.planner.event.domain.model.Event;
-import com.tgle.planner.event.domain.repository.EventRepository;
 import com.tgle.planner.event.application.projections.EventSummary;
 import com.tgle.planner.event.application.projections.PublicEventSummary;
+import com.tgle.planner.event.domain.model.Event;
+import com.tgle.planner.event.domain.repository.EventRepository;
 import com.tgle.planner.event.domain.search.EventSearchCriteria;
 import com.tgle.planner.event.domain.search.EventSortOption;
 import com.tgle.planner.event.domain.search.PublicEventSearchCriteria;

@@ -33,15 +33,6 @@ spring:
       max-file-size: 15MB
       max-request-size: 15MB
 
-logging:
-  level:
-    org:
-      hibernate:
-        SQL: DEBUG
-        orm:
-          jdbc:
-            bind: TRACE
-
 security:
   jwt:
     public-key: ${JWT_PUBLIC_KEY:classpath:keys/local/public.pem}
@@ -75,6 +66,8 @@ application:
       sender: supportEP@gmail.com
     invitation:
       ttl: 7d
+    check-in:
+      lead: 2h
     storage:
       base-directory: /app/uploads/events
       event-image:

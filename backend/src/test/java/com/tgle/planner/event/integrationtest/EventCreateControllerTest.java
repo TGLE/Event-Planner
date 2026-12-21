@@ -1,6 +1,6 @@
 package com.tgle.planner.event.integrationtest;
 
-import com.tgle.planner.config.TimeTestConfig;
+import com.tgle.planner.clock.TestClock;
 import com.tgle.planner.core.errorhandling.ErrorCode;
 import com.tgle.planner.core.errorhandling.ErrorResponse;
 import com.tgle.planner.event.baseintegration.BaseEventControllerTest;
@@ -27,8 +27,8 @@ public class EventCreateControllerTest extends BaseEventControllerTest {
                 "Test Event",
                 "Test location",
                 "This is a test event",
-                TimeTestConfig.TEST_NOW.plus(Duration.ofHours(1)),
-                TimeTestConfig.TEST_NOW.plus(Duration.ofHours(2)),
+                TestClock.DEFAULT_NOW.plus(Duration.ofHours(1)),
+                TestClock.DEFAULT_NOW.plus(Duration.ofHours(2)),
                 null,
                 EventVisibility.PRIVATE,
                 EventEntryType.FREE
@@ -148,8 +148,8 @@ public class EventCreateControllerTest extends BaseEventControllerTest {
                     "Test Event",
                     null,
                     null,
-                    TimeTestConfig.TEST_NOW.plus(Duration.ofHours(2)),
-                    TimeTestConfig.TEST_NOW.plus(Duration.ofHours(1)),
+                    TestClock.DEFAULT_NOW.plus(Duration.ofHours(2)),
+                    TestClock.DEFAULT_NOW.plus(Duration.ofHours(1)),
                     null,
                     null,
                     null
@@ -171,8 +171,8 @@ public class EventCreateControllerTest extends BaseEventControllerTest {
                     "Test Event",
                     null,
                     null,
-                    TimeTestConfig.TEST_NOW.minus(Duration.ofHours(1)),
-                    TimeTestConfig.TEST_NOW.plus(Duration.ofHours(1)),
+                    TestClock.DEFAULT_NOW.minus(Duration.ofHours(1)),
+                    TestClock.DEFAULT_NOW.plus(Duration.ofHours(1)),
                     null,
                     null,
                     null

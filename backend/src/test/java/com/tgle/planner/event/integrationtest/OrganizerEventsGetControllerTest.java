@@ -1,22 +1,22 @@
 package com.tgle.planner.event.integrationtest;
 
-import com.tgle.planner.config.TimeTestConfig;
+import com.tgle.planner.clock.TestClock;
 import com.tgle.planner.core.errorhandling.ErrorCode;
 import com.tgle.planner.core.errorhandling.ErrorResponse;
 import com.tgle.planner.event.baseintegration.BaseEventControllerTest;
 import com.tgle.planner.event.domain.enums.EventState;
 import com.tgle.planner.event.domain.enums.EventStatus;
 import com.tgle.planner.event.domain.enums.EventVisibility;
+import com.tgle.planner.event.domain.search.EventSortOption;
 import com.tgle.planner.event.factory.EventTestFactory;
 import com.tgle.planner.event.presentation.dto.response.EventSummaryResponse;
 import com.tgle.planner.event.presentation.dto.response.PublicEventSummaryResponse;
-import com.tgle.planner.event.domain.search.EventSortOption;
 import com.tgle.planner.user.factory.UserTestFactory;
 import com.tgle.planner.user.infrastructure.persistence.entity.UserEntity;
 import com.tgle.planner.util.JsonPage;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.test.web.servlet.client.RestTestClient;
 
@@ -28,9 +28,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 public class OrganizerEventsGetControllerTest extends BaseEventControllerTest {
 
     private static final String MY_EVENT_PATH = EVENT_PATH + "/me";
-
-    @Autowired
-    private TimeTestConfig.TestClock testClock;
 
     @Test
     void shouldReturnResultWhenFindingEventsRegardlessOfStatus() {
@@ -93,21 +90,25 @@ public class OrganizerEventsGetControllerTest extends BaseEventControllerTest {
     }
 
     @Nested
-    class WhenFilteringOrganizerEvents {
+    class SearchFilterTests {
 
-        @Test
-        void shouldReturnResultWhenFilteringBySearchTerm() {
+        @BeforeEach
+        void setUpDraftEvents() {
             eventJpaRepository.saveAll(List.of(
                     EventTestFactory.defaultBuilder(1L, organizer)
-                            .title("Spring Parade").build(),
+                            .title("Spring Outdoor Party")
+                            .description("Summer dawn tales").build(),
                     EventTestFactory.defaultBuilder(2L, organizer)
-                            .title("Summer Parade").build(),
+                            .title("Summer Outdoor Concert")
+                            .description("Amazing night").build(),
                     EventTestFactory.defaultBuilder(3L, organizer)
-                            .description("SPRING activities and fun!").build(),
-                    EventTestFactory.defaultBuilder(4L, organizer)
-                            .description("sPrInG vacation!").build()
-            ));
+                            .title("Winter Parade")
+                            .description("sPrInG VACATION!").build()
+                    ));
+        }
 
+        @Test
+        void shouldReturnResultByTermsMatchingInTitleAndDescription() {
             getOrganizerEvents("search", "spring")
                     .expectStatus().isOk()
                     .expectBody(new ParameterizedTypeReference<JsonPage<EventSummaryResponse>>() {})
@@ -115,9 +116,39 @@ public class OrganizerEventsGetControllerTest extends BaseEventControllerTest {
                         assertThat(response).isNotNull();
                         assertThat(response.getContent())
                                 .extracting(EventSummaryResponse::publicId)
-                                .containsExactlyInAnyOrder(1L, 3L, 4L);
+                                .containsExactlyInAnyOrder(1L, 3L);
                     });
         }
+
+        @Test
+        void shouldReturnResultWhenExcludingByTitleAndDescription() {
+            getOrganizerEvents("search", "outdoor party")
+                    .expectStatus().isOk()
+                    .expectBody(new ParameterizedTypeReference<JsonPage<EventSummaryResponse>>() {})
+                    .value(response -> {
+                        assertThat(response).isNotNull();
+                        assertThat(response.getContent())
+                                .extracting(EventSummaryResponse::publicId)
+                                .containsExactly(1L);
+                    });
+        }
+
+        @Test
+        void shouldReturnResultByMultipleTermsMatchingInTitlesAndDescriptions() {
+            getOrganizerEvents("search", "summer -concert")
+                    .expectStatus().isOk()
+                    .expectBody(new ParameterizedTypeReference<JsonPage<EventSummaryResponse>>() {})
+                    .value(response -> {
+                        assertThat(response).isNotNull();
+                        assertThat(response.getContent())
+                                .extracting(EventSummaryResponse::publicId)
+                                .containsExactly(1L);
+                    });
+        }
+    }
+
+    @Nested
+    class WhenFilteringOrganizerEvents {
 
         @Test
         void shouldReturnResultWhenFilteringByLocation() {
@@ -251,8 +282,8 @@ public class OrganizerEventsGetControllerTest extends BaseEventControllerTest {
     @Test
     void shouldReturnBadRequestWhenStartsAfterComesAfterStartsBefore() {
         getOrganizerEvents(
-                "startsAfter", TimeTestConfig.TEST_NOW.plus(Duration.ofDays(2)),
-                "startsBefore", TimeTestConfig.TEST_NOW.plus(Duration.ofDays(1))
+                "startsAfter", TestClock.DEFAULT_NOW.plus(Duration.ofDays(2)),
+                "startsBefore", TestClock.DEFAULT_NOW.plus(Duration.ofDays(1))
         )
                 .expectStatus().isBadRequest()
                 .expectBody(ErrorResponse.class)

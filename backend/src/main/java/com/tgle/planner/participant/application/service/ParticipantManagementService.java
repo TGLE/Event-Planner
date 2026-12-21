@@ -40,13 +40,13 @@ public class ParticipantManagementService {
     }
 
     @Transactional
-    public void removeParticipant(Event event, EventRole role, @Nullable Participant participant) {
+    public Participant removeParticipant(Event event, EventRole role, @Nullable Participant participant) {
         event.ensureModifiableBy(role);
         event.ensureNotDeleted();
         if (participant == null || !participant.isJoined()) {
             throw new ResourceNotFoundException("Participant");
         }
-        participantRepository.save(participant.remove());
+        return participantRepository.save(participant.remove());
     }
 
     @Transactional

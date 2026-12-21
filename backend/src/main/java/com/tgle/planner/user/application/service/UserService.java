@@ -1,11 +1,10 @@
 package com.tgle.planner.user.application.service;
 
 import com.tgle.planner.token.domain.TokenType;
+import com.tgle.planner.user.application.projections.PublicUserSummary;
 import com.tgle.planner.user.domain.User;
 import com.tgle.planner.user.domain.data.UserCreateData;
 import com.tgle.planner.user.domain.data.UserUpdateData;
-import com.tgle.planner.user.application.projections.PublicUserSummary;
-import com.tgle.planner.user.presentation.UserMapper;
 import com.tgle.planner.user.domain.search.UserSearchCriteria;
 import lombok.RequiredArgsConstructor;
 import org.jspecify.annotations.Nullable;

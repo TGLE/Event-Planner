@@ -1,8 +1,9 @@
 package com.tgle.planner.user.infrastructure.persistence.specifications;
 
+import com.tgle.planner.shared.infrastructure.persistence.SearchPatterns;
+import com.tgle.planner.user.domain.search.UserSearchCriteria;
 import com.tgle.planner.user.enums.ProfileVisibility;
 import com.tgle.planner.user.infrastructure.persistence.entity.UserEntity;
-import com.tgle.planner.user.domain.search.UserSearchCriteria;
 import jakarta.persistence.criteria.CriteriaBuilder;
 import jakarta.persistence.criteria.Predicate;
 import jakarta.persistence.criteria.Root;
@@ -15,13 +16,9 @@ public final class UserSpecifications {
     private UserSpecifications() {}
 
     public static Specification<UserEntity> search(UserSearchCriteria criteria) {
-        if (criteria == null) {
-            return Specification.where(isDiscoverable());
-        }
-
         return Specification
                 .where(isDiscoverable())
-                .and(matchesName(criteria.query()));
+                .and(matchesName(criteria == null ? null : criteria.query()));
     }
 
     private static Specification<UserEntity> isDiscoverable() {
@@ -33,29 +30,23 @@ public final class UserSpecifications {
 
     private static Specification<UserEntity> matchesName(String search) {
         return (root, query, cb) -> {
-            if (search == null || search.isBlank()) {
+            List<String> terms = SearchPatterns.terms(search);
+            if (terms.isEmpty()) {
                 return cb.disjunction();
             }
-            List<Predicate> terms = new ArrayList<>();
-            for (String term: search.trim().toLowerCase().split("\\s+")) {
-                terms.add(matchesTerm(root, cb, term));
+            List<Predicate> predicates = new ArrayList<>();
+            for (String term : terms) {
+                predicates.add(matchesTerm(root, cb, term));
             }
-            return cb.and(terms.toArray(Predicate[]::new));
+            return cb.and(predicates.toArray(Predicate[]::new));
         };
     }
 
     private static Predicate matchesTerm(Root<UserEntity> root, CriteriaBuilder cb, String term) {
-        String pattern = "%" + escapeLike(term) + "%";
+        String pattern = SearchPatterns.contains(term);
         return cb.or(
                 cb.like(cb.lower(root.get("firstName")), pattern, '\\'),
                 cb.like(cb.lower(root.get("lastName")), pattern, '\\')
         );
-    }
-
-    private static String escapeLike(String value) {
-        return value
-                .replace("\\", "\\\\")
-                .replace("%", "\\%")
-                .replace("_", "\\_");
     }
 }

@@ -8,7 +8,11 @@ import com.tgle.planner.invitation.presentation.InvitationMapper;
 import com.tgle.planner.invitation.presentation.dto.request.InvitationGetRequest;
 import com.tgle.planner.invitation.presentation.dto.response.InvitationResponse;
 import com.tgle.planner.invitation.presentation.dto.response.ReceivedInvitationSummaryResponse;
+import com.tgle.planner.ticket.domain.TicketPurchase;
+import com.tgle.planner.ticket.presentation.dto.request.TicketPurchaseRequest;
+import com.tgle.planner.ticket.presentation.mapper.TicketMapper;
 import com.tgle.planner.user.infrastructure.security.UserPrincipal;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -22,15 +26,18 @@ import org.springframework.web.bind.annotation.*;
 public class UserInvitationController {
 
     private final InvitationService invitationService;
-    private final InvitationMapper mapper;
+    private final InvitationMapper invitationMapper;
+    private final TicketMapper ticketMapper;
 
     @PostMapping("{eventPublicId}/accept")
     public ResponseEntity<InvitationResponse> accept(
             @PathVariable Long eventPublicId,
+            @Valid @RequestBody(required = false) TicketPurchaseRequest request,
             @AuthenticationPrincipal UserPrincipal userPrincipal
     ) {
-        InvitationResult result = invitationService.acceptInvitation(eventPublicId, userPrincipal.getId());
-        return ResponseEntity.ok(mapper.toResponse(result));
+        TicketPurchase purchase = ticketMapper.toTicketPurchase(request);
+        InvitationResult result = invitationService.acceptInvitation(eventPublicId, userPrincipal.getId(), purchase);
+        return ResponseEntity.ok(invitationMapper.toResponse(result));
     }
 
     @PostMapping("{eventPublicId}/decline")
@@ -39,7 +46,7 @@ public class UserInvitationController {
             @AuthenticationPrincipal UserPrincipal userPrincipal
     ) {
         InvitationResult result = invitationService.declineInvitation(eventPublicId, userPrincipal.getId());
-        return ResponseEntity.ok(mapper.toResponse(result));
+        return ResponseEntity.ok(invitationMapper.toResponse(result));
     }
 
     @GetMapping
@@ -48,9 +55,9 @@ public class UserInvitationController {
             @AuthenticationPrincipal UserPrincipal userPrincipal,
             Pageable pageable
     ) {
-        InvitationFilterCriteria criteria = mapper.toCriteria(request);
+        InvitationFilterCriteria criteria = invitationMapper.toCriteria(request);
         Page<ReceivedInvitationSummary> result = invitationService.getReceivedInvitations(
                 userPrincipal.getId(), criteria, pageable);
-        return ResponseEntity.ok(result.map(mapper::toResponse));
+        return ResponseEntity.ok(result.map(invitationMapper::toResponse));
     }
 }

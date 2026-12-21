@@ -1,6 +1,6 @@
 package com.tgle.planner.invitation.integrationtest;
 
-import com.tgle.planner.config.TimeTestConfig;
+import com.tgle.planner.clock.TestClock;
 import com.tgle.planner.event.factory.EventTestFactory;
 import com.tgle.planner.helpers.ErrorTestAssertions;
 import com.tgle.planner.helpers.EventTestAssertions;
@@ -137,7 +137,7 @@ public class InvitationInviteControllerTest extends BaseOrganizerInvitationContr
                     .singleElement()
                     .satisfies(invitation -> {
                         assertThat(invitation.getStatus()).isEqualTo(InvitationStatus.PENDING);
-                        assertThat(invitation.getExpiresAt()).isAfter(TimeTestConfig.TEST_NOW);
+                        assertThat(invitation.getExpiresAt()).isAfter(TestClock.DEFAULT_NOW);
                         assertThat(invitation.getRespondedAt()).isNull();
                     });
         }

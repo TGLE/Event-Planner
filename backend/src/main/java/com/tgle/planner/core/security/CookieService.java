@@ -1,7 +1,7 @@
 package com.tgle.planner.core.security;
 
-import com.tgle.planner.token.infrastructure.component.TokenPropertiesResolver;
 import com.tgle.planner.token.domain.TokenType;
+import com.tgle.planner.token.infrastructure.component.TokenPropertiesResolver;
 import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;

@@ -1,10 +1,10 @@
 package com.tgle.planner.bookmark.infrastructure.persistence.repository;
 
 import com.tgle.planner.bookmark.domain.model.Bookmark;
-import com.tgle.planner.bookmark.infrastructure.persistence.entity.BookmarkEntity;
-import com.tgle.planner.core.errorhandling.exception.ResourceNotFoundException;
 import com.tgle.planner.bookmark.domain.repository.BookmarkRepository;
+import com.tgle.planner.bookmark.infrastructure.persistence.entity.BookmarkEntity;
 import com.tgle.planner.bookmark.infrastructure.persistence.mapper.BookmarkPersistenceMapper;
+import com.tgle.planner.core.errorhandling.exception.ResourceNotFoundException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Repository;
 

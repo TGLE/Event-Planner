@@ -1,14 +1,13 @@
 package com.tgle.planner.participant.domain.model;
 
-import com.tgle.planner.core.errorhandling.exception.EventAccessDeniedException;
 import com.tgle.planner.core.errorhandling.exception.ConflictException;
+import com.tgle.planner.core.errorhandling.exception.EventAccessDeniedException;
 import com.tgle.planner.participant.domain.enums.ParticipantStatus;
 import lombok.Builder;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import org.jspecify.annotations.Nullable;
 
-import java.time.Instant;
 import java.util.Objects;
 
 @Getter
@@ -18,22 +17,14 @@ public class Participant {
     private final Long id;
     private final Long eventId;
     private final Long userId;
-    private final Long ticketTypeId;
     private final ParticipantStatus status;
-    private final String checkInToken;
-    private final Instant checkedInAt;
 
     @Builder(toBuilder = true)
-    private Participant(Long id, Long eventId, Long userId, Long ticketTypeId,
-                        ParticipantStatus status, String checkInToken, Instant checkedInAt
-    ) {
+    private Participant(Long id, Long eventId, Long userId, ParticipantStatus status) {
         this.id = id;
         this.eventId = Objects.requireNonNull(eventId, "Event ID must not be null");
         this.userId = Objects.requireNonNull(userId, "User ID must not be null");
-        this.ticketTypeId = ticketTypeId;
         this.status = Objects.requireNonNull(status, "Participant status is required");
-        this.checkInToken = checkInToken;
-        this.checkedInAt = checkedInAt;
     }
 
     public static Participant create(

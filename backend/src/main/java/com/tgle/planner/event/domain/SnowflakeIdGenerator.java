@@ -1,7 +1,5 @@
 package com.tgle.planner.event.domain;
 
-import org.springframework.stereotype.Component;
-
 import java.time.Clock;
 
 public class SnowflakeIdGenerator {

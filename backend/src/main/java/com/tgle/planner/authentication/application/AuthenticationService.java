@@ -1,22 +1,18 @@
 package com.tgle.planner.authentication.application;
 
 import com.tgle.planner.authentication.application.dto.*;
+import com.tgle.planner.authentication.application.event.PasswordResetConfirmedEvent;
 import com.tgle.planner.authentication.application.event.PasswordResetRequestedEvent;
 import com.tgle.planner.authentication.application.event.VerifyEmailRequestedEvent;
-import com.tgle.planner.authentication.application.event.PasswordResetConfirmedEvent;
-import com.tgle.planner.core.errorhandling.exception.ResourceNotFoundException;
+import com.tgle.planner.core.errorhandling.exception.*;
 import com.tgle.planner.core.security.JwtService;
-import com.tgle.planner.core.errorhandling.exception.InvalidTokenException;
-import com.tgle.planner.core.errorhandling.exception.TokenCooldownException;
-import com.tgle.planner.core.errorhandling.exception.TokenReuseException;
-import com.tgle.planner.core.errorhandling.exception.UserNotVerifiedException;
+import com.tgle.planner.token.application.service.TokenService;
 import com.tgle.planner.token.domain.Token;
 import com.tgle.planner.token.domain.TokenType;
+import com.tgle.planner.user.application.service.UserService;
 import com.tgle.planner.user.domain.User;
-import com.tgle.planner.token.application.service.TokenService;
 import com.tgle.planner.user.domain.data.UserCreateData;
 import com.tgle.planner.user.infrastructure.security.UserPrincipal;
-import com.tgle.planner.user.application.service.UserService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.ApplicationEventPublisher;

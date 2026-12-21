@@ -1,12 +1,12 @@
 package com.tgle.planner.participant.infrastructure.persistence.repository;
 
 import com.tgle.planner.core.errorhandling.exception.ResourceNotFoundException;
+import com.tgle.planner.participant.application.projections.ParticipantSummary;
 import com.tgle.planner.participant.domain.enums.ParticipantStatus;
 import com.tgle.planner.participant.domain.model.Participant;
 import com.tgle.planner.participant.domain.repository.ParticipantRepository;
 import com.tgle.planner.participant.infrastructure.persistence.entity.ParticipantEntity;
 import com.tgle.planner.participant.infrastructure.persistence.mapper.ParticipantPersistenceMapper;
-import com.tgle.planner.participant.application.projections.ParticipantSummary;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;

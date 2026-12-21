@@ -6,15 +6,15 @@ import com.tgle.planner.event.application.dto.command.EventCreateCommand;
 import com.tgle.planner.event.application.dto.command.EventImageUploadCommand;
 import com.tgle.planner.event.application.dto.command.EventUpdateCommand;
 import com.tgle.planner.event.application.dto.result.EventResult;
+import com.tgle.planner.event.application.projections.EventSummary;
+import com.tgle.planner.event.application.projections.PublicEventSummary;
 import com.tgle.planner.event.domain.data.EventCreateData;
 import com.tgle.planner.event.domain.data.EventUpdateData;
 import com.tgle.planner.event.domain.enums.EventRole;
 import com.tgle.planner.event.domain.model.Event;
-import com.tgle.planner.event.application.projections.EventSummary;
-import com.tgle.planner.event.application.projections.PublicEventSummary;
-import com.tgle.planner.event.presentation.EventMapper;
 import com.tgle.planner.event.domain.search.EventSearchCriteria;
 import com.tgle.planner.event.domain.search.PublicEventSearchCriteria;
+import com.tgle.planner.event.presentation.EventMapper;
 import com.tgle.planner.participant.application.EventRoleResolver;
 import lombok.RequiredArgsConstructor;
 import org.jspecify.annotations.Nullable;
@@ -44,8 +44,7 @@ public class EventService {
 
     @Transactional
     public EventResult updateEvent(EventUpdateCommand command) {
-        Event event = eventLookupService.findByPublicId(command.publicId());
-        event.ensureModifiableBy(eventRoleResolver.resolve(event, command.userId()));
+        Event event = findModifiableEvent(command.publicId(), command.userId());
         EventUpdateData data = mapper.toData(command);
         Event updatedEvent = eventManagementService.updateEvent(event, data);
         return mapper.toResult(updatedEvent);

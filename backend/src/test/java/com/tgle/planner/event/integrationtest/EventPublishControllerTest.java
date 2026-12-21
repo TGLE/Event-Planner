@@ -1,6 +1,6 @@
 package com.tgle.planner.event.integrationtest;
 
-import com.tgle.planner.config.TimeTestConfig;
+import com.tgle.planner.clock.TestClock;
 import com.tgle.planner.core.errorhandling.ErrorCode;
 import com.tgle.planner.core.errorhandling.ErrorResponse;
 import com.tgle.planner.event.baseintegration.BaseEventControllerTest;
@@ -30,13 +30,13 @@ public class EventPublishControllerTest extends BaseEventControllerTest {
                 .value(response -> {
                     assertThat(response).isNotNull();
                     assertThat(response.status()).isEqualTo(EventStatus.PUBLISHED);
-                    assertThat(response.dates().publishedAt()).isEqualTo(TimeTestConfig.TEST_NOW);
+                    assertThat(response.dates().publishedAt()).isEqualTo(TestClock.DEFAULT_NOW);
                 });
 
         assertThat(eventJpaRepository.findByPublicId(event.getPublicId()))
                 .hasValueSatisfying(event -> {
                     assertThat(event.getStatus()).isEqualTo(EventStatus.PUBLISHED);
-                    assertThat(event.getDates().getPublishedAt()).isEqualTo(TimeTestConfig.TEST_NOW);
+                    assertThat(event.getDates().getPublishedAt()).isEqualTo(TestClock.DEFAULT_NOW);
                 });
     }
 

@@ -2,8 +2,8 @@ package com.tgle.planner.invitation.domain.repository;
 
 import com.tgle.planner.invitation.application.projections.ReceivedInvitationSummary;
 import com.tgle.planner.invitation.application.projections.SentInvitationSummary;
-import com.tgle.planner.invitation.domain.search.InvitationFilter;
 import com.tgle.planner.invitation.domain.model.Invitation;
+import com.tgle.planner.invitation.domain.search.InvitationFilter;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 

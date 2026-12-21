@@ -1,6 +1,6 @@
 package com.tgle.planner.event.factory;
 
-import com.tgle.planner.config.TimeTestConfig;
+import com.tgle.planner.clock.TestClock;
 import com.tgle.planner.event.domain.enums.EventEntryType;
 import com.tgle.planner.event.domain.enums.EventState;
 import com.tgle.planner.event.domain.enums.EventStatus;
@@ -64,8 +64,8 @@ public final class EventTestFactory {
         return defaultBuilder(publicId, organizer)
                 .status(EventStatus.CANCELLED)
                 .dates(EventDatesEmbeddable.builder()
-                        .publishedAt(TimeTestConfig.TEST_NOW.minus(Duration.ofDays(2)))
-                        .cancelledAt(TimeTestConfig.TEST_NOW)
+                        .publishedAt(TestClock.DEFAULT_NOW.minus(Duration.ofDays(2)))
+                        .cancelledAt(TestClock.DEFAULT_NOW)
                         .build());
     }
 
@@ -78,8 +78,8 @@ public final class EventTestFactory {
         return defaultBuilder(publicId, organizer)
                 .status(EventStatus.FINISHED)
                 .dates(EventDatesEmbeddable.builder()
-                        .publishedAt(TimeTestConfig.TEST_NOW.minus(Duration.ofDays(2)))
-                        .finishedAt(TimeTestConfig.TEST_NOW)
+                        .publishedAt(TestClock.DEFAULT_NOW.minus(Duration.ofDays(2)))
+                        .finishedAt(TestClock.DEFAULT_NOW)
                         .build());
     }
 
@@ -89,8 +89,8 @@ public final class EventTestFactory {
                 .status(EventStatus.PUBLISHED)
                 .state(EventState.DELETED)
                 .dates(EventDatesEmbeddable.builder()
-                        .publishedAt(TimeTestConfig.TEST_NOW.minus(Duration.ofDays(2)))
-                        .deletedAt(TimeTestConfig.TEST_NOW)
+                        .publishedAt(TestClock.DEFAULT_NOW.minus(Duration.ofDays(2)))
+                        .deletedAt(TestClock.DEFAULT_NOW)
                         .build());
     }
 
@@ -98,7 +98,7 @@ public final class EventTestFactory {
         return defaultBuilder(publicId, organizer)
                 .state(EventState.DELETED)
                 .dates(EventDatesEmbeddable.builder()
-                        .deletedAt(TimeTestConfig.TEST_NOW)
+                        .deletedAt(TestClock.DEFAULT_NOW)
                         .build());
     }
 
@@ -111,7 +111,7 @@ public final class EventTestFactory {
         return defaultBuilder(publicId, organizer)
                 .status(EventStatus.PUBLISHED)
                 .dates(EventDatesEmbeddable.builder()
-                        .publishedAt(TimeTestConfig.TEST_NOW)
+                        .publishedAt(TestClock.DEFAULT_NOW)
                         .build());
     }
 
@@ -126,8 +126,8 @@ public final class EventTestFactory {
                 .title("Test Event")
                 .location("Test location")
                 .description("This is a test event")
-                .startTime(TimeTestConfig.TEST_NOW.plus(Duration.ofHours(1)))
-                .endTime(TimeTestConfig.TEST_NOW.plus(Duration.ofHours(2)))
+                .startTime(TestClock.DEFAULT_NOW.plus(Duration.ofHours(1)))
+                .endTime(TestClock.DEFAULT_NOW.plus(Duration.ofHours(2)))
                 .visibility(EventVisibility.PRIVATE)
                 .entryType(EventEntryType.FREE)
                 .status(EventStatus.DRAFT)

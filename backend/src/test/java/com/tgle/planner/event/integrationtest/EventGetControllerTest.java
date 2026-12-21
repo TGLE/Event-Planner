@@ -6,7 +6,6 @@ import com.tgle.planner.event.domain.enums.EventStatus;
 import com.tgle.planner.event.domain.enums.EventVisibility;
 import com.tgle.planner.event.factory.EventTestFactory;
 import com.tgle.planner.event.presentation.dto.response.EventResponse;
-import com.tgle.planner.event.presentation.dto.response.PublicEventResponse;
 import com.tgle.planner.helpers.AuthenticatedUser;
 import com.tgle.planner.helpers.EventTestAssertions;
 import com.tgle.planner.participant.factory.ParticipantTestFactory;

@@ -2,9 +2,9 @@ package com.tgle.planner.token.infrastructure.persistence;
 
 import com.tgle.planner.core.errorhandling.exception.ResourceNotFoundException;
 import com.tgle.planner.token.domain.Token;
+import com.tgle.planner.token.domain.TokenRepository;
 import com.tgle.planner.token.domain.TokenStatus;
 import com.tgle.planner.token.domain.TokenType;
-import com.tgle.planner.token.domain.TokenRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Repository;
 

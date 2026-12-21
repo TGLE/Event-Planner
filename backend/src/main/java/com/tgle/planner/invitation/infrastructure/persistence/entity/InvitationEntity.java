@@ -1,7 +1,7 @@
 package com.tgle.planner.invitation.infrastructure.persistence.entity;
 
-import com.tgle.planner.invitation.domain.enums.InvitationStatus;
 import com.tgle.planner.event.infrastructure.persistence.entity.EventEntity;
+import com.tgle.planner.invitation.domain.enums.InvitationStatus;
 import com.tgle.planner.user.infrastructure.persistence.entity.UserEntity;
 import jakarta.persistence.*;
 import lombok.*;

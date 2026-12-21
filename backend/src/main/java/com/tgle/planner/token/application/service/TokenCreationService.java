@@ -2,9 +2,9 @@ package com.tgle.planner.token.application.service;
 
 import com.tgle.planner.token.application.GeneratedToken;
 import com.tgle.planner.token.application.TokenGenerator;
-import com.tgle.planner.token.infrastructure.component.TokenPropertiesResolver;
-import com.tgle.planner.token.domain.TokenType;
 import com.tgle.planner.token.domain.TokenRepository;
+import com.tgle.planner.token.domain.TokenType;
+import com.tgle.planner.token.infrastructure.component.TokenPropertiesResolver;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 

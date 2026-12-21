@@ -1,11 +1,15 @@
 package com.tgle.planner.event.domain;
 
+import com.tgle.planner.core.errorhandling.exception.ConflictException;
 import com.tgle.planner.core.errorhandling.exception.InvalidEventException;
 import com.tgle.planner.event.domain.enums.EventEntryType;
-import com.tgle.planner.event.domain.model.Capacity;
+import com.tgle.planner.shared.domain.Capacity;
 
+import java.time.Duration;
 import java.time.Instant;
+import java.util.Objects;
 import java.util.Optional;
+import java.util.function.BooleanSupplier;
 
 public final class EventValidator {
     private EventValidator() {
@@ -17,10 +21,10 @@ public final class EventValidator {
             throw new InvalidEventException("Title is required");
         }
         if (title.isBlank()) {
-            throw new InvalidEventException("Title can't be blank");
+            throw new InvalidEventException("Title cannot be blank");
         }
         if (title.length() > 100) {
-            throw new InvalidEventException("Title can't exceed maximum length of 100 characters");
+            throw new InvalidEventException("Title cannot exceed maximum length of 100 characters");
         }
     }
 
@@ -29,10 +33,10 @@ public final class EventValidator {
             return;
         }
         if (location.isBlank()) {
-            throw new InvalidEventException("Location can't be blank if provided");
+            throw new InvalidEventException("Location cannot be blank if provided");
         }
         if (location.length() > 255) {
-            throw new InvalidEventException("Location can't exceed maximum length of 255 characters");
+            throw new InvalidEventException("Location cannot exceed maximum length of 255 characters");
         }
     }
 
@@ -41,10 +45,10 @@ public final class EventValidator {
             return;
         }
         if (description.isBlank()) {
-            throw new InvalidEventException("Description can't be blank if provided");
+            throw new InvalidEventException("Description cannot be blank if provided");
         }
         if (description.length() > 5000) {
-            throw new InvalidEventException("Description can't exceed maximum length of 5000 characters");
+            throw new InvalidEventException("Description cannot exceed maximum length of 5000 characters");
         }
     }
 
@@ -53,7 +57,7 @@ public final class EventValidator {
             return;
         }
         if (imagePath.isBlank()) {
-            throw new InvalidEventException("Image path can't be blank if provided");
+            throw new InvalidEventException("Image path cannot be blank if provided");
         }
     }
 
@@ -96,6 +100,15 @@ public final class EventValidator {
         }
     }
 
+    public static void validateEntryTypeChange(
+            EventEntryType currentType, EventEntryType newType, BooleanSupplier hasTicketTypes
+    ) {
+        if (currentType == EventEntryType.TICKET_REQUIRED && newType != EventEntryType.TICKET_REQUIRED
+                && hasTicketTypes.getAsBoolean()) {
+            throw new ConflictException("Cannot change the entry type while the event has ticket types");
+        }
+    }
+
     public static Optional<String> checkNotFutureStartTime(Instant startTime, Instant now) {
         if (startTime == null) {
             return Optional.empty();
@@ -106,11 +119,45 @@ public final class EventValidator {
         return Optional.empty();
     }
 
-    public static Optional<String> checkEntryTypeChange(EventEntryType currentEntryType, EventEntryType newEntryType) {
-        if (newEntryType == null) {
+    public static Optional<String> checkPublishedStartTimeChange(
+            Instant currentStart, Instant newStart, Instant now, Duration checkInLead
+    ) {
+        if (newStart == null) {
+            return Optional.of("Start time cannot be cleared for a published event");
+        }
+        if (Objects.equals(newStart, currentStart)) {
             return Optional.empty();
         }
-        if (currentEntryType == EventEntryType.FREE && newEntryType == EventEntryType.TICKET_REQUIRED) {
+        if (!now.isBefore(currentStart.minus(checkInLead))) {
+            return Optional.of("Start time cannot be changed once check-in has opened");
+        }
+        if (!newStart.isAfter(now)) {
+            return Optional.of("Start time must be in the future");
+        }
+        return Optional.empty();
+    }
+
+    public static Optional<String> checkPublishedEndTimeChange(Instant currentEnd, Instant newEnd, Instant now) {
+        if (newEnd == null) {
+            return Optional.of("End time cannot be cleared for a published event");
+        }
+        if (Objects.equals(newEnd, currentEnd)) {
+            return Optional.empty();
+        }
+        if (!currentEnd.isAfter(now)) {
+            return Optional.of("End time cannot be changed once the event has ended");
+        }
+        if (!newEnd.isAfter(now)) {
+            return Optional.of("End time must be in the future");
+        }
+        return Optional.empty();
+    }
+
+    public static Optional<String> checkPublishedEntryTypeChange(EventEntryType currentType, EventEntryType newType) {
+        if (newType == null) {
+            return Optional.empty();
+        }
+        if (currentType == EventEntryType.FREE && newType == EventEntryType.TICKET_REQUIRED) {
             return Optional.of("Cannot change entry type from free to ticket required on a published event");
         }
         return Optional.empty();

@@ -1,6 +1,6 @@
 package com.tgle.planner.event.integrationtest;
 
-import com.tgle.planner.config.TimeTestConfig;
+import com.tgle.planner.clock.TestClock;
 import com.tgle.planner.event.baseintegration.BaseEventControllerTest;
 import com.tgle.planner.event.domain.enums.EventState;
 import com.tgle.planner.event.factory.EventTestFactory;
@@ -28,13 +28,13 @@ public class EventDeleteControllerTest extends BaseEventControllerTest {
                 .value(response -> {
                     assertThat(response).isNotNull();
                     assertThat(response.state()).isEqualTo(EventState.DELETED);
-                    assertThat(response.dates().deletedAt()).isEqualTo(TimeTestConfig.TEST_NOW);
+                    assertThat(response.dates().deletedAt()).isEqualTo(TestClock.DEFAULT_NOW);
                 });
 
         assertThat(eventJpaRepository.findByPublicId(event.getPublicId()))
                 .hasValueSatisfying(event -> {
                     assertThat(event.getState()).isEqualTo(EventState.DELETED);
-                    assertThat(event.getDates().getDeletedAt()).isEqualTo(TimeTestConfig.TEST_NOW);
+                    assertThat(event.getDates().getDeletedAt()).isEqualTo(TestClock.DEFAULT_NOW);
                 });
     }
 

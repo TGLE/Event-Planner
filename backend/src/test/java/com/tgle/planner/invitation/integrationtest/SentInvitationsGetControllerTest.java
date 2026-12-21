@@ -1,6 +1,5 @@
 package com.tgle.planner.invitation.integrationtest;
 
-import com.tgle.planner.config.TimeTestConfig;
 import com.tgle.planner.core.errorhandling.ErrorCode;
 import com.tgle.planner.core.errorhandling.ErrorResponse;
 import com.tgle.planner.event.factory.EventTestFactory;
@@ -16,7 +15,6 @@ import com.tgle.planner.util.JsonPage;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.test.web.servlet.client.RestTestClient;
 
@@ -26,9 +24,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.from;
 
 public class SentInvitationsGetControllerTest extends BaseOrganizerInvitationControllerTest {
-
-    @Autowired
-    private TimeTestConfig.TestClock testClock;
 
     @Nested
     class WhenUserIsOrganizer {

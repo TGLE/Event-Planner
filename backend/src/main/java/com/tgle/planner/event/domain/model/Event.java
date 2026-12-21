@@ -5,6 +5,7 @@ import com.tgle.planner.event.domain.EventValidator;
 import com.tgle.planner.event.domain.data.EventCreateData;
 import com.tgle.planner.event.domain.data.EventUpdateData;
 import com.tgle.planner.event.domain.enums.*;
+import com.tgle.planner.shared.domain.Capacity;
 import lombok.Builder;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
@@ -95,7 +96,7 @@ public class Event {
         return builder.build();
     }
 
-    public void ensureCanUpdate(EventUpdateData data, Instant now) {
+    public void ensureCanUpdate(EventUpdateData data, Instant now, Duration checkInLead) {
         if (isDeleted()) {
             throw new IllegalEventStateException("Cannot update an event that is deleted");
         }
@@ -107,7 +108,7 @@ public class Event {
             return;
         }
         List<String> errors = isPublished()
-                ? validatePublishedUpdateRestrictions(data)
+                ? validatePublishedUpdateRestrictions(data, now, checkInLead)
                 : validateDraftUpdateRestrictions(data, now);
 
         if (!errors.isEmpty()) {
@@ -239,6 +240,30 @@ public class Event {
         }
     }
 
+    public void ensureCanManageTicketTypes() {
+        ensureNotDeleted();
+        if (isFinished() || isCancelled()) {
+            throw new IllegalEventStateException(
+                    "Cannot change ticket types of an event that is " + status.name().toLowerCase()
+            );
+        }
+        if (!isTicketRequired()) {
+            throw new IllegalEventStateException("Ticket types are only available for events that require tickets");
+        }
+    }
+
+    public void ensureCheckInOpen(Instant now, Duration lead) {
+        if (!isPublished() || !isActive()) {
+            throw new IllegalEventStateException("Check-in is only available for published events");
+        }
+        if (now.isBefore(startTime.minus(lead))) {
+            throw new IllegalEventStateException("Check-in has not opened yet");
+        }
+        if (!endTime.isAfter(now)) {
+            throw new IllegalEventStateException("Check-in has closed");
+        }
+    }
+
     public void ensureNotDeleted() {
         if (isDeleted()) {
             throw new IllegalEventStateException("The event is deleted");
@@ -299,6 +324,14 @@ public class Event {
         return state == EventState.DELETED;
     }
 
+    public boolean isTicketRequired() {
+        return entryType == EventEntryType.TICKET_REQUIRED;
+    }
+
+    public boolean isFree() {
+        return entryType == EventEntryType.FREE;
+    }
+
     private void ensureOnlyDescriptionChanges(EventUpdateData data) {
         if (hasChangesOtherThanDescription(data)) {
             throw new IllegalEventStateException("Only the description can be changed for cancelled events");
@@ -320,19 +353,21 @@ public class Event {
         return errors;
     }
 
-    private List<String> validatePublishedUpdateRestrictions(EventUpdateData data) {
+    private List<String> validatePublishedUpdateRestrictions(EventUpdateData data, Instant now, Duration checkInLead) {
         List<String> errors = new ArrayList<>();
         if (data.location().isPresent() && data.location().orElse(null) == null) {
             errors.add("Location cannot be cleared for a published event");
         }
         if (data.startTime().isPresent()) {
-            errors.add("Cannot change start time on a published event");
+            EventValidator.checkPublishedStartTimeChange(startTime, data.startTime().orElse(null), now, checkInLead)
+                    .ifPresent(errors::add);
         }
         if (data.endTime().isPresent()) {
-            errors.add("Cannot change end time on a published event");
+            EventValidator.checkPublishedEndTimeChange(endTime, data.endTime().orElse(null), now)
+                    .ifPresent(errors::add);
         }
         if (data.entryType().isPresent()) {
-            EventValidator.checkEntryTypeChange(entryType, data.entryType().orElse(null))
+            EventValidator.checkPublishedEntryTypeChange(entryType, data.entryType().orElse(null))
                     .ifPresent(errors::add);
         }
         return errors;

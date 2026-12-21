@@ -54,26 +54,62 @@ public class UserEventsGetControllerTest extends BaseEventControllerTest {
                     });
         }
 
-        @Test
-        void shouldReturnResultWhenFilteringBySearchTerm() {
-            eventJpaRepository.saveAll(List.of(
-                    EventTestFactory.publishedPublicBuilder(1L, targetUser)
-                            .title("The FESTIVAL of LEGENDS").build(),
-                    EventTestFactory.publishedPublicBuilder(2L, targetUser)
-                            .title("The Party").build(),
-                    EventTestFactory.publishedPublicBuilder(3L, targetUser)
-                            .description("The festival closes soon!").build()
-            ));
+        @Nested
+        class SearchFilterTests {
 
-            getUserEvents(targetUser.getPublicId(), "search", "festival")
-                    .expectStatus().isOk()
-                    .expectBody(new ParameterizedTypeReference<JsonPage<PublicEventSummaryResponse>>() {})
-                    .value(response -> {
-                        assertThat(response).isNotNull();
-                        assertThat(response.getContent())
-                                .extracting(PublicEventSummaryResponse::publicId)
-                                .containsExactlyInAnyOrder(1L, 3L);
-                    });
+            @BeforeEach
+            void setUpPublishedPublicEvents() {
+                eventJpaRepository.saveAll(List.of(
+                        EventTestFactory.publishedPublicBuilder(1L, targetUser)
+                                .title("Spring Outdoor Party")
+                                .description("Summer dawn tales").build(),
+                        EventTestFactory.publishedPublicBuilder(2L, targetUser)
+                                .title("Summer Outdoor Concert")
+                                .description("Amazing night").build(),
+                        EventTestFactory.publishedPublicBuilder(3L, targetUser)
+                                .title("Winter Parade")
+                                .description("sPrInG VACATION!").build()
+                ));
+            }
+
+            @Test
+            void shouldReturnResultByTermsMatchingInTitleAndDescription() {
+                getUserEvents(targetUser.getPublicId(), "search", "spring")
+                        .expectStatus().isOk()
+                        .expectBody(new ParameterizedTypeReference<JsonPage<PublicEventSummaryResponse>>() {})
+                        .value(response -> {
+                            assertThat(response).isNotNull();
+                            assertThat(response.getContent())
+                                    .extracting(PublicEventSummaryResponse::publicId)
+                                    .containsExactlyInAnyOrder(1L, 3L);
+                        });
+            }
+
+            @Test
+            void shouldReturnResultWhenExcludingByTitleAndDescription() {
+                getUserEvents(targetUser.getPublicId(), "search", "outdoor party")
+                        .expectStatus().isOk()
+                        .expectBody(new ParameterizedTypeReference<JsonPage<PublicEventSummaryResponse>>() {})
+                        .value(response -> {
+                            assertThat(response).isNotNull();
+                            assertThat(response.getContent())
+                                    .extracting(PublicEventSummaryResponse::publicId)
+                                    .containsExactly(1L);
+                        });
+            }
+
+            @Test
+            void shouldReturnResultByMultipleTermsMatchingInTitlesAndDescriptions() {
+                getUserEvents(targetUser.getPublicId(), "search", "summer -concert")
+                        .expectStatus().isOk()
+                        .expectBody(new ParameterizedTypeReference<JsonPage<PublicEventSummaryResponse>>() {})
+                        .value(response -> {
+                            assertThat(response).isNotNull();
+                            assertThat(response.getContent())
+                                    .extracting(PublicEventSummaryResponse::publicId)
+                                    .containsExactly(1L);
+                        });
+            }
         }
 
         @Test
@@ -117,10 +153,7 @@ public class UserEventsGetControllerTest extends BaseEventControllerTest {
 
         @Test
         void shouldReturnResultWhenProfileIsPrivateAndViewerIsOwner() {
-            restTestClient.get()
-                    .uri(userEventPath(organizer.getPublicId()))
-                    .headers(httpHeaders -> httpHeaders.setBearerAuth(accessToken))
-                    .exchange()
+            getUserEventsAuthenticated(organizer.getPublicId())
                     .expectStatus().isOk()
                     .expectBody(new ParameterizedTypeReference<JsonPage<PublicEventSummaryResponse>>() {})
                     .value(response -> {
@@ -143,6 +176,14 @@ public class UserEventsGetControllerTest extends BaseEventControllerTest {
     }
 
     private RestTestClient.ResponseSpec getUserEvents(Long userPublicId, Object... queryParams) {
+        return getUserEvents(null, userPublicId, queryParams);
+    }
+
+    private RestTestClient.ResponseSpec getUserEventsAuthenticated(Long userPublicId, Object... queryParams) {
+        return getUserEvents(accessToken, userPublicId, queryParams);
+    }
+
+    private RestTestClient.ResponseSpec getUserEvents(String accessToken, Long userPublicId, Object... queryParams) {
         return restTestClient.get()
                 .uri(uriBuilder -> {
                     uriBuilder
@@ -154,12 +195,11 @@ public class UserEventsGetControllerTest extends BaseEventControllerTest {
                     }
                     return uriBuilder.build();
                 })
-                .exchange();
-    }
-
-    private RestTestClient.ResponseSpec getUserEvents(Long userPublicId) {
-        return restTestClient.get()
-                .uri(userEventPath(userPublicId))
+                .headers(httpHeaders -> {
+                    if (accessToken != null) {
+                        httpHeaders.setBearerAuth(accessToken);
+                    }
+                })
                 .exchange();
     }
 

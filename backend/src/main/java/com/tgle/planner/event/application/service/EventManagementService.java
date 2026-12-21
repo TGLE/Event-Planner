@@ -1,7 +1,9 @@
 package com.tgle.planner.event.application.service;
 
 import com.tgle.planner.core.errorhandling.exception.ImageProcessingException;
+import com.tgle.planner.core.properties.CheckInProperties;
 import com.tgle.planner.event.application.port.ParticipantCounter;
+import com.tgle.planner.event.application.port.TicketTypeChecker;
 import com.tgle.planner.event.domain.EventValidator;
 import com.tgle.planner.event.domain.SnowflakeIdGenerator;
 import com.tgle.planner.event.domain.data.EventCreateData;
@@ -10,7 +12,6 @@ import com.tgle.planner.event.domain.model.Event;
 import com.tgle.planner.event.domain.repository.EventRepository;
 import com.tgle.planner.image.application.ImageService;
 import com.tgle.planner.image.application.ImageValidator;
-import com.tgle.planner.participant.application.service.ParticipantService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.core.io.Resource;
 import org.springframework.stereotype.Service;
@@ -29,6 +30,8 @@ public class EventManagementService {
     private final Clock clock;
     private final SnowflakeIdGenerator snowflakeIdGenerator;
     private final ParticipantCounter participantCounter;
+    private final TicketTypeChecker ticketTypeChecker;
+    private final CheckInProperties properties;
     private final ImageService imageService;
     private final ImageValidator imageValidator;
     private final EventRepository eventRepository;
@@ -43,7 +46,8 @@ public class EventManagementService {
 
     @Transactional
     public Event updateEvent(Event event, EventUpdateData data) {
-        event.ensureCanUpdate(data, Instant.now(clock));
+        event.ensureCanUpdate(data, Instant.now(clock), properties.lead());
+        validateEntryTypeChange(event, data);
         validatePublishedEventCapacity(event, data);
         Event updatedEvent = event.update(data);
         return eventRepository.save(updatedEvent);
@@ -100,5 +104,10 @@ public class EventManagementService {
                 EventValidator.validateCapacityChange(capacity, participantCount);
             });
         }
+    }
+
+    private void validateEntryTypeChange(Event event, EventUpdateData data) {
+        data.entryType().ifPresent(entryType -> EventValidator.validateEntryTypeChange(
+                event.getEntryType(), entryType, () -> ticketTypeChecker.existsForEvent(event.getId())));
     }
 }

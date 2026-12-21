@@ -3,8 +3,6 @@ package com.tgle.planner.participant.infrastructure.adapter;
 import com.tgle.planner.event.application.port.ParticipantChecker;
 import com.tgle.planner.event.application.port.ParticipantCounter;
 import com.tgle.planner.participant.application.service.ParticipantLookupService;
-import com.tgle.planner.participant.domain.enums.ParticipantStatus;
-import com.tgle.planner.participant.domain.repository.ParticipantRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 

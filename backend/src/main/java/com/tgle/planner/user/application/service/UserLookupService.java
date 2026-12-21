@@ -2,10 +2,11 @@ package com.tgle.planner.user.application.service;
 
 import com.tgle.planner.core.errorhandling.exception.ResourceAlreadyExistsException;
 import com.tgle.planner.core.errorhandling.exception.ResourceNotFoundException;
+import com.tgle.planner.user.application.projections.PublicUserSummary;
 import com.tgle.planner.user.application.projections.UserIdentity;
+import com.tgle.planner.user.application.projections.UserName;
 import com.tgle.planner.user.domain.User;
 import com.tgle.planner.user.domain.UserRepository;
-import com.tgle.planner.user.application.projections.PublicUserSummary;
 import com.tgle.planner.user.domain.search.UserSearchCriteria;
 import com.tgle.planner.user.domain.search.UserSortOption;
 import lombok.RequiredArgsConstructor;
@@ -47,6 +48,12 @@ public class UserLookupService {
     @Transactional(readOnly = true)
     public User findByPublicId(Long publicId) {
         return userRepository.findByPublicId(publicId)
+                .orElseThrow(() -> new ResourceNotFoundException("User"));
+    }
+
+    @Transactional(readOnly = true)
+    public UserName findNameById(Long id) {
+        return userRepository.findNameById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("User"));
     }
 
