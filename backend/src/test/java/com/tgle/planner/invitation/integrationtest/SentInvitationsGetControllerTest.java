@@ -108,7 +108,7 @@ public class SentInvitationsGetControllerTest extends BaseOrganizerInvitationCon
                     .expectBody(new ParameterizedTypeReference<JsonPage<SentInvitationSummaryResponse>>() {})
                     .value(response -> {
                         assertThat(response).isNotNull();
-                        assertThat(response.getTotalElements()).isZero();
+                        assertThat(response.getContent()).isEmpty();
                     });
         }
 

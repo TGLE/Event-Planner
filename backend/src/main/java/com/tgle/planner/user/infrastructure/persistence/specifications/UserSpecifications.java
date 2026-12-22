@@ -18,7 +18,7 @@ public final class UserSpecifications {
     public static Specification<UserEntity> search(UserSearchCriteria criteria) {
         return Specification
                 .where(isDiscoverable())
-                .and(matchesName(criteria == null ? null : criteria.query()));
+                .and(matchesName(criteria.query()));
     }
 
     private static Specification<UserEntity> isDiscoverable() {

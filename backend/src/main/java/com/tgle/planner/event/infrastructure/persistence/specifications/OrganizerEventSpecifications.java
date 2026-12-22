@@ -9,11 +9,7 @@ public final class OrganizerEventSpecifications {
     private OrganizerEventSpecifications() {}
 
     public static Specification<EventEntity> filter(Long organizerId, EventSearchCriteria criteria) {
-        Specification<EventEntity> defaultSpec = Specification.where(EventSpecifications.hasOrganizer(organizerId));
-
-        return criteria == null
-                ? defaultSpec.and(getStateSpecification(null))
-                : defaultSpec
+        return Specification.where(EventSpecifications.hasOrganizer(organizerId))
                 .and(EventSpecifications.matchesSearch(criteria.search()))
                 .and(EventSpecifications.matchesLocation(criteria.location()))
                 .and(EventSpecifications.startsAfter(criteria.startsAfter()))

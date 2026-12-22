@@ -7,6 +7,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
@@ -14,7 +15,8 @@ import java.util.Collection;
 import java.util.Optional;
 import java.util.Set;
 
-public interface ParticipantJpaRepository extends JpaRepository<ParticipantEntity, Long> {
+public interface ParticipantJpaRepository extends JpaRepository<ParticipantEntity, Long>,
+        JpaSpecificationExecutor<ParticipantEntity> {
     Optional<ParticipantEntity> findByEventIdAndUserId(Long eventId, Long userId);
 
     @EntityGraph(attributePaths = "user")

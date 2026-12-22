@@ -10,8 +10,9 @@ public final class TicketTypeSpecifications {
     private TicketTypeSpecifications() {}
 
     public static Specification<TicketTypeEntity> filter(Long eventId, TicketTypeSearchCriteria criteria) {
-        Specification<TicketTypeEntity> specification = hasEvent(eventId);
-        return criteria == null ? specification : specification.and(hasStatus(criteria.status()));
+        return Specification
+                .where(hasEvent(eventId))
+                .and(hasStatus(criteria.status()));
     }
 
     public static Specification<TicketTypeEntity> hasEvent(Long eventId) {
@@ -19,6 +20,6 @@ public final class TicketTypeSpecifications {
     }
 
     public static Specification<TicketTypeEntity> hasStatus(TicketTypeStatus status) {
-        return ((root, query, cb) -> status == null ? null : cb.equal(root.get("status"), status));
+        return (root, query, cb) -> status == null ? null : cb.equal(root.get("status"), status);
     }
 }

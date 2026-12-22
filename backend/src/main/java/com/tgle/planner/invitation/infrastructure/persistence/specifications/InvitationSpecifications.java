@@ -12,33 +12,33 @@ public final class InvitationSpecifications {
     private InvitationSpecifications() {}
 
     public static Specification<InvitationEntity> hasInvitee(Long inviteeId) {
-        return ((root, query, cb) ->
-                cb.equal(root.get("invitee").get("id"), inviteeId));
+        return (root, query, cb) ->
+                cb.equal(root.get("invitee").get("id"), inviteeId);
     }
 
     public static Specification<InvitationEntity> hasEvent(Long eventId) {
-        return ((root, query, cb) ->
-                cb.equal(root.get("event").get("id"), eventId));
+        return (root, query, cb) ->
+                cb.equal(root.get("event").get("id"), eventId);
     }
 
     public static Specification<InvitationEntity> eventNotDeleted() {
-        return ((root, query, cb) ->
-                cb.notEqual(root.get("event").get("state"), EventState.DELETED));
+        return (root, query, cb) ->
+                cb.notEqual(root.get("event").get("state"), EventState.DELETED);
     }
 
     public static Specification<InvitationEntity> hasStatus(InvitationStatus status) {
-        return ((root, query, cb) ->
-                status == null ? null : cb.equal(root.get("status"), status));
+        return (root, query, cb) ->
+                status == null ? null : cb.equal(root.get("status"), status);
     }
 
     public static Specification<InvitationEntity> expiresAfter(Instant now) {
-        return ((root, query, cb) ->
-                now == null ? null : cb.greaterThan(root.get("expiresAt"), now));
+        return (root, query, cb) ->
+                now == null ? null : cb.greaterThan(root.get("expiresAt"), now);
     }
 
     public static Specification<InvitationEntity> expiresAtOrBefore(Instant now) {
-        return ((root, query, cb) ->
-                now == null ? null : cb.lessThanOrEqualTo(root.get("expiresAt"), now));
+        return (root, query, cb) ->
+                now == null ? null : cb.lessThanOrEqualTo(root.get("expiresAt"), now);
     }
 
     public static Specification<InvitationEntity> matchesFilter(InvitationFilter filter, Instant now) {

@@ -1,4 +1,4 @@
-package com.tgle.planner.event.integrationtest.user;
+package com.tgle.planner.event.integrationtest;
 
 import com.tgle.planner.ApiPaths;
 import com.tgle.planner.event.baseintegration.BaseEventControllerTest;
@@ -138,7 +138,7 @@ public class UserEventsGetControllerTest extends BaseEventControllerTest {
                     .expectBody(new ParameterizedTypeReference<JsonPage<PublicEventSummaryResponse>>() {})
                     .value(response -> {
                         assertThat(response).isNotNull();
-                        assertThat(response.getTotalElements()).isZero();
+                        assertThat(response.getContent()).isEmpty();
                     });
         }
     }

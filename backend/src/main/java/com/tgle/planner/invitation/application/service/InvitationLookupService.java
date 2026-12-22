@@ -5,7 +5,6 @@ import com.tgle.planner.invitation.application.projections.ReceivedInvitationSum
 import com.tgle.planner.invitation.application.projections.SentInvitationSummary;
 import com.tgle.planner.invitation.domain.model.Invitation;
 import com.tgle.planner.invitation.domain.repository.InvitationRepository;
-import com.tgle.planner.invitation.domain.search.InvitationFilter;
 import com.tgle.planner.invitation.domain.search.InvitationFilterCriteria;
 import com.tgle.planner.invitation.domain.search.InvitationSortOption;
 import lombok.RequiredArgsConstructor;
@@ -50,22 +49,16 @@ public class InvitationLookupService {
     public Page<ReceivedInvitationSummary> getReceivedInvitations(
             Long inviteeId, InvitationFilterCriteria criteria, Instant now, Pageable pageable
     ) {
-        InvitationFilter filter = (criteria != null) ? criteria.filter() : null;
-        InvitationSortOption sort = (criteria != null) ? criteria.sortOption() : null;
-        Pageable sortedPageable = getSortedPageable(pageable, getSort(sort));
-
-        return invitationRepository.findReceivedInvitations(inviteeId, filter, now, sortedPageable);
+        Pageable sortedPageable = getSortedPageable(pageable, getSort(criteria.sortOption()));
+        return invitationRepository.findReceivedInvitations(inviteeId, criteria.filter(), now, sortedPageable);
     }
 
     @Transactional(readOnly = true)
     public Page<SentInvitationSummary> getSentInvitations(
             Long eventId, InvitationFilterCriteria criteria, Instant now, Pageable pageable
     ) {
-        InvitationFilter filter = (criteria != null) ? criteria.filter() : null;
-        InvitationSortOption sort = (criteria != null) ? criteria.sortOption() : null;
-        Pageable sortedPageable = getSortedPageable(pageable, getSort(sort));
-
-        return invitationRepository.findSentInvitations(eventId, filter, now, sortedPageable);
+        Pageable sortedPageable = getSortedPageable(pageable, getSort(criteria.sortOption()));
+        return invitationRepository.findSentInvitations(eventId, criteria.filter(), now, sortedPageable);
     }
 
     private Pageable getSortedPageable(Pageable pageable, Sort sort) {

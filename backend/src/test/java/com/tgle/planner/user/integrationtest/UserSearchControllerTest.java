@@ -67,7 +67,7 @@ public class UserSearchControllerTest extends BaseUserControllerTest {
                     .expectBody(new ParameterizedTypeReference<JsonPage<PublicUserSummaryResponse>>() {})
                     .value(response -> {
                         assertThat(response).isNotNull();
-                        assertThat(response.getTotalElements()).isZero();
+                        assertThat(response.getContent()).isEmpty();
                     });
         }
     }
@@ -170,7 +170,7 @@ public class UserSearchControllerTest extends BaseUserControllerTest {
                 .expectBody(new ParameterizedTypeReference<JsonPage<PublicUserSummaryResponse>>() {})
                 .value(response -> {
                     assertThat(response).isNotNull();
-                    assertThat(response.getTotalElements()).isZero();
+                    assertThat(response.getContent()).isEmpty();
                 });
     }
 

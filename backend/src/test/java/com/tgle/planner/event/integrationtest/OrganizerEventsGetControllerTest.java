@@ -274,7 +274,7 @@ public class OrganizerEventsGetControllerTest extends BaseEventControllerTest {
                     .expectBody(new ParameterizedTypeReference<JsonPage<PublicEventSummaryResponse>>() {})
                     .value(response -> {
                         assertThat(response).isNotNull();
-                        assertThat(response.getTotalElements()).isZero();
+                        assertThat(response.getContent()).isEmpty();
                     });
         }
     }
@@ -319,13 +319,6 @@ public class OrganizerEventsGetControllerTest extends BaseEventControllerTest {
                     }
                     return uriBuilder.build();
                 })
-                .headers(httpHeaders -> httpHeaders.setBearerAuth(accessToken))
-                .exchange();
-    }
-
-    private RestTestClient.ResponseSpec getOrganizerEvents() {
-        return restTestClient.get()
-                .uri(MY_EVENT_PATH)
                 .headers(httpHeaders -> httpHeaders.setBearerAuth(accessToken))
                 .exchange();
     }

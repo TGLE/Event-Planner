@@ -1,32 +1,20 @@
 package com.tgle.planner.participant.baseintegration;
 
 import com.tgle.planner.ApiPaths;
-import com.tgle.planner.BaseControllerTest;
+import com.tgle.planner.event.baseintegration.BaseEventControllerTest;
 import com.tgle.planner.event.infrastructure.persistence.entity.EventEntity;
-import com.tgle.planner.event.infrastructure.persistence.repository.EventJpaRepository;
 import com.tgle.planner.participant.domain.enums.ParticipantStatus;
-import com.tgle.planner.participant.infrastructure.persistence.repository.ParticipantJpaRepository;
 import com.tgle.planner.user.factory.UserTestFactory;
 import com.tgle.planner.user.infrastructure.persistence.entity.UserEntity;
 import org.junit.jupiter.api.BeforeEach;
-import org.springframework.beans.factory.annotation.Autowired;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-public abstract class BaseParticipantControllerTest extends BaseControllerTest {
+public abstract class BaseParticipantControllerTest extends BaseEventControllerTest {
 
-    @Autowired
-    protected ParticipantJpaRepository participantJpaRepository;
-
-    @Autowired
-    protected EventJpaRepository eventJpaRepository;
-
-    protected EventEntity event;
-    protected UserEntity user;
-    protected UserEntity organizer;
-
+    @Override
     @BeforeEach
-    void setUp() {
+    protected void setUp() {
         user = signIn(1L, "John", "Doe");
         organizer = userJpaRepository.save(UserTestFactory.createPrivateUser(2L, "Jane", "Doe"));
     }

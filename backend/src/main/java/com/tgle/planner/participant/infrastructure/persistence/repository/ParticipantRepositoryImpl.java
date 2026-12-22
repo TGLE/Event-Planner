@@ -2,14 +2,18 @@ package com.tgle.planner.participant.infrastructure.persistence.repository;
 
 import com.tgle.planner.core.errorhandling.exception.ResourceNotFoundException;
 import com.tgle.planner.participant.application.projections.ParticipantSummary;
+import com.tgle.planner.participant.application.projections.ParticipationSummary;
 import com.tgle.planner.participant.domain.enums.ParticipantStatus;
 import com.tgle.planner.participant.domain.model.Participant;
 import com.tgle.planner.participant.domain.repository.ParticipantRepository;
+import com.tgle.planner.participant.infrastructure.persistence.ParticipationSpecifications;
 import com.tgle.planner.participant.infrastructure.persistence.entity.ParticipantEntity;
 import com.tgle.planner.participant.infrastructure.persistence.mapper.ParticipantPersistenceMapper;
+import com.tgle.planner.participant.infrastructure.persistence.projections.ParticipationSummaryView;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Repository;
 
 import java.util.*;
@@ -38,6 +42,15 @@ public class ParticipantRepositoryImpl implements ParticipantRepository {
     @Override
     public Page<ParticipantSummary> findByEventIdAndStatus(Long eventId, ParticipantStatus status, Pageable pageable) {
         return participantJpaRepository.findByEventIdAndStatus(eventId, status, pageable)
+                .map(mapper::toSummary);
+    }
+
+    @Override
+    public Page<ParticipationSummary> findParticipation(Long userId, Pageable pageable) {
+        Specification<ParticipantEntity> specification = ParticipationSpecifications.filter(userId);
+        return participantJpaRepository.findBy(specification, query -> query
+                .as(ParticipationSummaryView.class)
+                .page(pageable))
                 .map(mapper::toSummary);
     }
 

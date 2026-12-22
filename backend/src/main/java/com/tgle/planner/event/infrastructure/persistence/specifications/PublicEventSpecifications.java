@@ -1,6 +1,5 @@
 package com.tgle.planner.event.infrastructure.persistence.specifications;
 
-import com.tgle.planner.event.domain.enums.EventState;
 import com.tgle.planner.event.domain.enums.EventStatus;
 import com.tgle.planner.event.domain.enums.EventVisibility;
 import com.tgle.planner.event.domain.search.PublicEventSearchCriteria;
@@ -11,11 +10,7 @@ public final class PublicEventSpecifications {
     private PublicEventSpecifications() {}
 
     public static Specification<EventEntity> filter(PublicEventSearchCriteria criteria) {
-        Specification<EventEntity> defaultSpec = Specification.where(isPubliclyVisible());
-
-        return criteria == null
-                ? defaultSpec
-                : defaultSpec
+        return Specification.where(isPubliclyVisible())
                 .and(EventSpecifications.matchesSearch(criteria.search()))
                 .and(EventSpecifications.matchesLocation(criteria.location()))
                 .and(EventSpecifications.startsAfter(criteria.startsAfter()))
@@ -31,9 +26,8 @@ public final class PublicEventSpecifications {
     }
 
     public static Specification<EventEntity> isPubliclyVisible() {
-        return ((root, query, cb) -> cb.and(
-                cb.equal(root.get("visibility"), EventVisibility.PUBLIC),
-                cb.equal(root.get("status"), EventStatus.PUBLISHED),
-                cb.equal(root.get("state"), EventState.ACTIVE)));
+        return Specification.where(EventSpecifications.hasVisibility(EventVisibility.PUBLIC))
+                .and(EventSpecifications.hasStatus(EventStatus.PUBLISHED))
+                .and(EventSpecifications.notDeleted());
     }
 }

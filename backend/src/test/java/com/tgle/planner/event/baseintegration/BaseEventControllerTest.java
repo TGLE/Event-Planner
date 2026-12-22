@@ -21,9 +21,10 @@ public abstract class BaseEventControllerTest extends BaseControllerTest {
 
     protected EventEntity event;
     protected UserEntity organizer;
+    protected UserEntity user;
 
     @BeforeEach
-    void setUp() {
+    protected void setUp() {
         organizer = signIn(1L, "John", "Doe");
     }
 

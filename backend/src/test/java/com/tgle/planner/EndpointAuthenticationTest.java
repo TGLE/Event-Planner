@@ -7,6 +7,8 @@ import org.springframework.http.HttpMethod;
 
 import java.util.stream.Stream;
 
+import static org.assertj.core.api.Assertions.assertThat;
+
 public class EndpointAuthenticationTest extends BaseIntegrationTest {
 
     @ParameterizedTest(name = "{0} {1} requires authentication")
@@ -16,6 +18,15 @@ public class EndpointAuthenticationTest extends BaseIntegrationTest {
                 .uri(path)
                 .exchange()
                 .expectStatus().isUnauthorized();
+    }
+
+    @ParameterizedTest(name = "{0} {1} is publicly accessible")
+    @MethodSource("publicEndpoints")
+    void shouldAllowPublicEndpointWithoutAccessToken(HttpMethod method, String path) {
+        restTestClient.method(method)
+                .uri(path)
+                .exchange()
+                .expectStatus().value(status -> assertThat(status).isNotIn(401, 403));
     }
 
     static Stream<Arguments> protectedEndpoints() {
@@ -41,12 +52,35 @@ public class EndpointAuthenticationTest extends BaseIntegrationTest {
                 Arguments.of(HttpMethod.GET, mainPath("/me/invitations")),
                 Arguments.of(HttpMethod.POST, mainPath("/events/1/participants")),
                 Arguments.of(HttpMethod.DELETE, mainPath("/events/1/participants/me")),
-                Arguments.of(HttpMethod.DELETE, mainPath("events/1/participants/1")),
+                Arguments.of(HttpMethod.DELETE, mainPath("/events/1/participants/1")),
                 Arguments.of(HttpMethod.GET, mainPath("/events/1/participants")),
                 Arguments.of(HttpMethod.GET, mainPath("/events/1/participants/me/ticket")),
                 Arguments.of(HttpMethod.PATCH, mainPath("/events/1/image")),
                 Arguments.of(HttpMethod.PATCH, mainPath("/me")),
                 Arguments.of(HttpMethod.GET, mainPath("/me"))
+        );
+    }
+
+    static Stream<Arguments> publicEndpoints() {
+        return Stream.of(
+                Arguments.of(HttpMethod.POST, mainPath("/auth/register")),
+                Arguments.of(HttpMethod.POST, mainPath("/auth/login")),
+                Arguments.of(HttpMethod.POST, mainPath("/auth/verify-email")),
+                Arguments.of(HttpMethod.POST, mainPath("/auth/resend-verification-email")),
+                Arguments.of(HttpMethod.POST, mainPath("/auth/refresh")),
+                Arguments.of(HttpMethod.POST, mainPath("/auth/logout")),
+                Arguments.of(HttpMethod.POST, mainPath("/auth/forgot-password")),
+                Arguments.of(HttpMethod.POST, mainPath("/auth/verify-password-reset")),
+                Arguments.of(HttpMethod.POST, mainPath("/auth/reset-password")),
+
+                Arguments.of(HttpMethod.GET, mainPath("/users")),
+                Arguments.of(HttpMethod.GET, mainPath("/users/1")),
+                Arguments.of(HttpMethod.GET, mainPath("/users/1/events")),
+
+                Arguments.of(HttpMethod.GET, mainPath("/events")),
+                Arguments.of(HttpMethod.GET, mainPath("/events/1")),
+                Arguments.of(HttpMethod.GET, mainPath("/events/1/image")),
+                Arguments.of(HttpMethod.GET, mainPath("/events/1/ticket-types"))
         );
     }
 

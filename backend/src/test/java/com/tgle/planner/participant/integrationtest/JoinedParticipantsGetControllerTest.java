@@ -88,7 +88,7 @@ public class JoinedParticipantsGetControllerTest extends BaseParticipantControll
                 .expectBody(new ParameterizedTypeReference<JsonPage<ParticipantSummaryResponse>>() {})
                 .value(response -> {
                     assertThat(response).isNotNull();
-                    assertThat(response.getTotalElements()).isZero();
+                    assertThat(response.getContent()).isEmpty();
                 });
     }
 

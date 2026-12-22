@@ -268,7 +268,7 @@ public class PublicEventsGetControllerTest extends BaseEventControllerTest {
                     .expectBody(new ParameterizedTypeReference<JsonPage<PublicEventSummaryResponse>>() {})
                     .value(response -> {
                         assertThat(response).isNotNull();
-                        assertThat(response.getTotalElements()).isZero();
+                        assertThat(response.getContent()).isEmpty();
                     });
         }
     }

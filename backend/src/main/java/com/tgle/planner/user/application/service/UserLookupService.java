@@ -67,9 +67,8 @@ public class UserLookupService {
 
     @Transactional(readOnly = true)
     public Page<PublicUserSummary> searchUsers(UserSearchCriteria criteria, Pageable pageable) {
-        Sort sort = getSort(criteria.sortOption());
-
-        return userRepository.searchUsers(criteria, getSortedPageable(pageable, sort));
+        Pageable sortedPageable = getSortedPageable(pageable, getSort(criteria.sortOption()));
+        return userRepository.searchUsers(criteria, sortedPageable);
     }
 
     private Pageable getSortedPageable(Pageable pageable, Sort sort) {

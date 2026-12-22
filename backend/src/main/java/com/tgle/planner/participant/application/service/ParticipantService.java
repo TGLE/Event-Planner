@@ -6,7 +6,9 @@ import com.tgle.planner.event.domain.model.Event;
 import com.tgle.planner.participant.application.EventRoleResolver;
 import com.tgle.planner.participant.application.dto.result.ParticipantResult;
 import com.tgle.planner.participant.application.projections.ParticipantSummary;
+import com.tgle.planner.participant.application.projections.ParticipationSummary;
 import com.tgle.planner.participant.domain.model.Participant;
+import com.tgle.planner.participant.domain.search.ParticipationSearchCriteria;
 import com.tgle.planner.participant.presentation.ParticipantMapper;
 import com.tgle.planner.ticket.application.dto.result.TicketResult;
 import com.tgle.planner.ticket.application.service.TicketService;
@@ -70,6 +72,13 @@ public class ParticipantService {
         EventRole role = eventRoleResolver.resolve(event, userId, () -> Participant.isJoined(existing));
         event.ensureCanViewParticipants(role);
         return participantLookupService.findJoinedSummaries(event.getId(), pageable);
+    }
+
+    @Transactional(readOnly = true)
+    public Page<ParticipationSummary> getParticipation(
+            Long userId, ParticipationSearchCriteria criteria, Pageable pageable
+    ) {
+        return participantLookupService.getParticipation(userId, criteria, pageable);
     }
 
     @Transactional

@@ -1,9 +1,12 @@
 package com.tgle.planner.participant.application.service;
 
+import com.tgle.planner.event.domain.search.EventSortOption;
 import com.tgle.planner.participant.application.projections.ParticipantSummary;
+import com.tgle.planner.participant.application.projections.ParticipationSummary;
 import com.tgle.planner.participant.domain.enums.ParticipantStatus;
 import com.tgle.planner.participant.domain.model.Participant;
 import com.tgle.planner.participant.domain.repository.ParticipantRepository;
+import com.tgle.planner.participant.domain.search.ParticipationSearchCriteria;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -40,6 +43,14 @@ public class ParticipantLookupService {
     }
 
     @Transactional(readOnly = true)
+    public Page<ParticipationSummary> getParticipation(
+            Long userId, ParticipationSearchCriteria criteria, Pageable pageable
+    ) {
+        Pageable sortedPageable = getSortedPageable(pageable, getSort(criteria.sortOption()));
+        return participantRepository.findParticipation(userId, sortedPageable);
+    }
+
+    @Transactional(readOnly = true)
     public Set<Long> findJoinedEventIds(Long userId, Collection<Long> eventIds) {
         if (eventIds.isEmpty()) {
             return Set.of();
@@ -64,5 +75,17 @@ public class ParticipantLookupService {
     @Transactional(readOnly = true)
     public long countJoined(Long eventId) {
         return participantRepository.countByEventIdAndStatus(eventId, ParticipantStatus.JOINED);
+    }
+
+    private Pageable getSortedPageable(Pageable pageable, Sort sort) {
+        return PageRequest.of(pageable.getPageNumber(), pageable.getPageSize(), sort);
+    }
+
+    private Sort getSort(EventSortOption sortOption) {
+        EventSortOption sort = sortOption != null ? sortOption : EventSortOption.NEWEST;
+        return switch (sort) {
+            case NEWEST -> Sort.by(Sort.Direction.DESC, "event.startTime", "id");
+            case OLDEST -> Sort.by(Sort.Direction.ASC, "event.startTime", "id");
+        };
     }
 }
