@@ -1,14 +1,14 @@
 package com.tgle.planner.account.integrationtest;
 
-import com.tgle.planner.account.baseintegration.BaseAccountControllerTest;
 import com.tgle.planner.account.presentation.dto.response.AccountResponse;
+import com.tgle.planner.user.baseintegration.BaseUserControllerTest;
 import com.tgle.planner.user.enums.ProfileVisibility;
 import org.junit.jupiter.api.Test;
 import org.springframework.test.web.servlet.client.RestTestClient;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-public class AccountGetControllerTest extends BaseAccountControllerTest {
+public class AccountGetControllerTest extends BaseUserControllerTest {
 
     @Test
     void shouldReturnOkWhenOwnAccount() {

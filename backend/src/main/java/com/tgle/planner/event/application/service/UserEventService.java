@@ -1,7 +1,7 @@
 package com.tgle.planner.event.application.service;
 
 import com.tgle.planner.event.application.PublicEventSummaryWithRole;
-import com.tgle.planner.event.domain.search.PublicEventSearchCriteria;
+import com.tgle.planner.event.domain.criteria.PublicEventSearchCriteria;
 import com.tgle.planner.user.application.service.UserService;
 import com.tgle.planner.user.domain.User;
 import lombok.RequiredArgsConstructor;

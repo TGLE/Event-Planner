@@ -2,7 +2,6 @@ package com.tgle.planner.participant.integrationtest;
 
 import com.tgle.planner.event.factory.EventTestFactory;
 import com.tgle.planner.helpers.ErrorTestAssertions;
-import com.tgle.planner.helpers.EventTestAssertions;
 import com.tgle.planner.participant.baseintegration.BaseParticipantControllerTest;
 import com.tgle.planner.participant.factory.ParticipantTestFactory;
 import com.tgle.planner.participant.presentation.dto.response.ParticipantSummaryResponse;
@@ -129,7 +128,7 @@ public class JoinedParticipantsGetControllerTest extends BaseParticipantControll
     }
 
     @Nested
-    class WhenUserIsNonParticipant {
+    class UserIsNonParticipantTests {
 
         @Test
         void shouldReturnForbiddenForPublishedPublicEvent() {
@@ -162,7 +161,7 @@ public class JoinedParticipantsGetControllerTest extends BaseParticipantControll
                     ParticipantTestFactory.createJoined(event, participant)
             ));
 
-            EventTestAssertions.expectEventNotFound(getParticipants());
+            ErrorTestAssertions.expectNotFound(getParticipants(), "Event");
         }
 
         @Test
@@ -173,7 +172,7 @@ public class JoinedParticipantsGetControllerTest extends BaseParticipantControll
                     ParticipantTestFactory.createJoined(event, participant)
             ));
 
-            EventTestAssertions.expectEventNotFound(getParticipants());
+            ErrorTestAssertions.expectNotFound(getParticipants(), "Event");
         }
 
         @Test
@@ -184,12 +183,12 @@ public class JoinedParticipantsGetControllerTest extends BaseParticipantControll
                     ParticipantTestFactory.createJoined(event, participant)
             ));
 
-            EventTestAssertions.expectEventNotFound(getParticipants());
+            ErrorTestAssertions.expectNotFound(getParticipants(), "Event");
         }
 
         @Test
         void shouldReturnNotFoundWhenEventDoesNotExist() {
-            EventTestAssertions.expectEventNotFound(getParticipants(accessToken, 999999L));
+            ErrorTestAssertions.expectNotFound(getParticipants(accessToken, 999999L), "Event");
         }
     }
 

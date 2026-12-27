@@ -6,8 +6,6 @@ import com.tgle.planner.event.domain.enums.EventEntryType;
 import com.tgle.planner.event.factory.EventTestFactory;
 import com.tgle.planner.event.infrastructure.persistence.entity.EventEntity;
 import com.tgle.planner.helpers.ErrorTestAssertions;
-import com.tgle.planner.helpers.EventTestAssertions;
-import com.tgle.planner.helpers.TicketTypeTestAssertions;
 import com.tgle.planner.participant.baseintegration.BaseParticipantControllerTest;
 import com.tgle.planner.participant.domain.enums.ParticipantStatus;
 import com.tgle.planner.participant.factory.ParticipantTestFactory;
@@ -17,15 +15,11 @@ import com.tgle.planner.ticket.domain.enums.TicketStatus;
 import com.tgle.planner.ticket.factory.TicketTestFactory;
 import com.tgle.planner.ticket.factory.TicketTypeTestFactory;
 import com.tgle.planner.ticket.infrastructure.persistence.entity.TicketEntity;
-import com.tgle.planner.ticket.infrastructure.persistence.entity.TicketTypeEntity;
-import com.tgle.planner.ticket.infrastructure.persistence.repository.TicketJpaRepository;
-import com.tgle.planner.ticket.infrastructure.persistence.repository.TicketTypeJpaRepository;
 import com.tgle.planner.user.factory.UserTestFactory;
 import com.tgle.planner.user.infrastructure.persistence.entity.UserEntity;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.HttpStatusCode;
 import org.springframework.http.MediaType;
@@ -40,14 +34,6 @@ import java.util.concurrent.TimeUnit;
 import static org.assertj.core.api.Assertions.assertThat;
 
 public class ParticipantJoinControllerTest extends BaseParticipantControllerTest {
-
-    @Autowired
-    private TicketTypeJpaRepository ticketTypeJpaRepository;
-
-    @Autowired
-    private TicketJpaRepository ticketJpaRepository;
-
-    private TicketTypeEntity ticketType;
 
     @Test
     void shouldReturnCreatedWhenJoiningFreePublishedPublicEvent() {
@@ -72,6 +58,8 @@ public class ParticipantJoinControllerTest extends BaseParticipantControllerTest
                     assertThat(ticket.getCheckInToken()).isNotNull();
                     assertThat(ticket.getCheckedInAt()).isNull();
                 });
+
+        assertThat(awaitNotifications()).isEmpty();
     }
 
     @Test
@@ -93,7 +81,7 @@ public class ParticipantJoinControllerTest extends BaseParticipantControllerTest
     }
 
     @Nested
-    class WhenEventIsTicketed {
+    class EventIsTicketedTests {
 
         @BeforeEach
         void setUpTicketedEvent() {
@@ -124,6 +112,8 @@ public class ParticipantJoinControllerTest extends BaseParticipantControllerTest
                         assertThat(ticket.getCheckInToken()).isNotNull();
                         assertThat(ticket.getCheckedInAt()).isNull();
                     });
+
+            assertTicketPurchaseNotification(ticketType);
         }
 
         @Test
@@ -133,6 +123,8 @@ public class ParticipantJoinControllerTest extends BaseParticipantControllerTest
 
             joinEvent(ticketPurchaseRequest().withCardNumber("4000 0000 0000 0002").build())
                     .expectStatus().isCreated();
+
+            assertTicketPurchaseNotification(ticketType);
         }
 
         @Test
@@ -209,7 +201,7 @@ public class ParticipantJoinControllerTest extends BaseParticipantControllerTest
                     .entryType(EventEntryType.TICKET_REQUIRED).build());
             ticketType = ticketTypeJpaRepository.save(TicketTypeTestFactory.createDefault(1L, newEvent));
 
-            TicketTypeTestAssertions.expectTicketTypeNotFound(joinEvent(ticketPurchaseRequest().build()));
+            ErrorTestAssertions.expectNotFound(joinEvent(ticketPurchaseRequest().build()), "Ticket type");
 
             assertNoParticipantCreated();
             assertThat(ticketJpaRepository.findAll()).isEmpty();
@@ -248,11 +240,13 @@ public class ParticipantJoinControllerTest extends BaseParticipantControllerTest
 
             joinEvent(ticketPurchaseRequest().withCardNumber("4000 0000 0000 0002").build())
                     .expectStatus().isEqualTo(HttpStatus.PAYMENT_REQUIRED);
+
+            assertThat(awaitNotifications()).isEmpty();
         }
     }
 
     @Nested
-    class WhenUserCannotJoin {
+    class UserCannotJoinTests {
 
         @BeforeEach
         void setUpTicketedEvent() {
@@ -296,13 +290,13 @@ public class ParticipantJoinControllerTest extends BaseParticipantControllerTest
     }
 
     @Nested
-    class WhenEventIsInvalidState {
+    class EventIsInvalidStateTests {
 
         @Test
         void shouldReturnNotFoundWhenJoiningDraftPublicEvent() {
             event = eventJpaRepository.save(EventTestFactory.createDraftPublic(1L, organizer));
 
-            EventTestAssertions.expectEventNotFound(joinEvent());
+            ErrorTestAssertions.expectNotFound(joinEvent(), "Event");
 
             assertNoParticipantCreated();
         }
@@ -311,7 +305,7 @@ public class ParticipantJoinControllerTest extends BaseParticipantControllerTest
         void shouldReturnNotFoundWhenJoiningDeletedPublishedPublicEvent() {
             event = eventJpaRepository.save(EventTestFactory.createDeletedPublishedPublic(1L, organizer));
 
-            EventTestAssertions.expectEventNotFound(joinEvent());
+            ErrorTestAssertions.expectNotFound(joinEvent(), "Event");
 
             assertNoParticipantCreated();
         }
@@ -322,7 +316,7 @@ public class ParticipantJoinControllerTest extends BaseParticipantControllerTest
                     .entryType(EventEntryType.TICKET_REQUIRED).build());
             ticketType = ticketTypeJpaRepository.save(TicketTypeTestFactory.createDefault(1L, event));
 
-            EventTestAssertions.expectEventNotFound(joinEvent(ticketPurchaseRequest().build()));
+            ErrorTestAssertions.expectNotFound(joinEvent(ticketPurchaseRequest().build()), "Event");
 
             assertNoParticipantCreated();
             assertThat(ticketJpaRepository.findAll()).isEmpty();
@@ -330,7 +324,7 @@ public class ParticipantJoinControllerTest extends BaseParticipantControllerTest
 
         @Test
         void shouldReturnNotFoundWhenEventDoesNotExist() {
-            EventTestAssertions.expectEventNotFound(joinEvent(999999L, null));
+            ErrorTestAssertions.expectNotFound(joinEvent(999999L, null), "Event");
 
             assertNoParticipantCreated();
         }
@@ -346,7 +340,7 @@ public class ParticipantJoinControllerTest extends BaseParticipantControllerTest
     }
 
     @Nested
-    class WhenEventHasCapacityLimit {
+    class EventHasCapacityLimitTests {
 
         @BeforeEach
         void setUpCapacityEvent() {
@@ -375,6 +369,8 @@ public class ParticipantJoinControllerTest extends BaseParticipantControllerTest
             ErrorTestAssertions.expectConflict(joinEvent(), "The event is full");
 
             assertThat(participantJpaRepository.findAll()).hasSize(1);
+
+            assertThat(awaitNotifications()).isEmpty();
         }
 
         @Test

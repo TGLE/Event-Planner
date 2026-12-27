@@ -8,12 +8,12 @@ import com.tgle.planner.event.application.dto.command.EventUpdateCommand;
 import com.tgle.planner.event.application.dto.result.EventResult;
 import com.tgle.planner.event.application.projections.EventSummary;
 import com.tgle.planner.event.application.projections.PublicEventSummary;
+import com.tgle.planner.event.domain.criteria.EventSearchCriteria;
+import com.tgle.planner.event.domain.criteria.PublicEventSearchCriteria;
 import com.tgle.planner.event.domain.data.EventCreateData;
 import com.tgle.planner.event.domain.data.EventUpdateData;
 import com.tgle.planner.event.domain.enums.EventRole;
 import com.tgle.planner.event.domain.model.Event;
-import com.tgle.planner.event.domain.search.EventSearchCriteria;
-import com.tgle.planner.event.domain.search.PublicEventSearchCriteria;
 import com.tgle.planner.event.presentation.EventMapper;
 import com.tgle.planner.participant.application.EventRoleResolver;
 import lombok.RequiredArgsConstructor;
@@ -24,6 +24,8 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.Clock;
+import java.time.Instant;
 import java.util.Set;
 
 @Service
@@ -34,11 +36,12 @@ public class EventService {
     private final EventLookupService eventLookupService;
     private final EventRoleResolver eventRoleResolver;
     private final EventMapper mapper;
+    private final Clock clock;
 
     @Transactional
     public EventResult createDraftEvent(EventCreateCommand command) {
         EventCreateData data = mapper.toData(command);
-        Event event = eventManagementService.createEvent(data, command.userId());
+        Event event = eventManagementService.createEvent(data, command.userId(), Instant.now(clock));
         return mapper.toResult(event);
     }
 
@@ -46,7 +49,7 @@ public class EventService {
     public EventResult updateEvent(EventUpdateCommand command) {
         Event event = findModifiableEvent(command.publicId(), command.userId());
         EventUpdateData data = mapper.toData(command);
-        Event updatedEvent = eventManagementService.updateEvent(event, data);
+        Event updatedEvent = eventManagementService.updateEvent(event, data, Instant.now(clock));
         return mapper.toResult(updatedEvent);
     }
 
@@ -54,7 +57,7 @@ public class EventService {
     public EventResult publishEvent(Long publicId, Long userId) {
         Event event = eventLookupService.findByPublicId(publicId);
         event.ensureModifiableBy(eventRoleResolver.resolve(event, userId));
-        Event publishedEvent = eventManagementService.publishEvent(event);
+        Event publishedEvent = eventManagementService.publishEvent(event, Instant.now(clock));
         return mapper.toResult(publishedEvent);
     }
 
@@ -62,7 +65,7 @@ public class EventService {
     public EventResult cancelEvent(Long publicId, Long userId) {
         Event event = eventLookupService.findByPublicId(publicId);
         event.ensureModifiableBy(eventRoleResolver.resolve(event, userId));
-        Event cancelledEvent = eventManagementService.cancelEvent(event);
+        Event cancelledEvent = eventManagementService.cancelEvent(event, Instant.now(clock));
         return mapper.toResult(cancelledEvent);
     }
 
@@ -70,7 +73,7 @@ public class EventService {
     public EventResult deleteEvent(Long publicId, Long userId) {
         Event event = eventLookupService.findByPublicId(publicId);
         event.ensureModifiableBy(eventRoleResolver.resolve(event, userId));
-        Event deletedEvent = eventManagementService.deleteEvent(event);
+        Event deletedEvent = eventManagementService.deleteEvent(event, Instant.now(clock));
         return mapper.toResult(deletedEvent);
     }
 

@@ -10,8 +10,8 @@ import com.tgle.planner.invitation.application.dto.result.InviteeResult;
 import com.tgle.planner.invitation.application.projections.ReceivedInvitationSummary;
 import com.tgle.planner.invitation.application.projections.SentInvitationSummary;
 import com.tgle.planner.invitation.domain.InviteContext;
+import com.tgle.planner.invitation.domain.criteria.InvitationFilterCriteria;
 import com.tgle.planner.invitation.domain.model.Invitation;
-import com.tgle.planner.invitation.domain.search.InvitationFilterCriteria;
 import com.tgle.planner.participant.application.service.ParticipantLookupService;
 import com.tgle.planner.participant.application.service.ParticipantService;
 import com.tgle.planner.ticket.application.service.TicketService;
@@ -91,7 +91,7 @@ public class InvitationService {
         Event event = eventService.findLockedModifiableEvent(eventPublicId, userId);
         event.ensureNotDeleted();
         Invitation invitation = invitationLookupService.findByEventIdAndInviteePublicId(event.getId(), inviteePublicId);
-        invitationManagementService.revoke(invitation);
+        invitationManagementService.revoke(event, invitation, Instant.now(clock));
     }
 
     @Transactional(readOnly = true)

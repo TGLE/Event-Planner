@@ -2,35 +2,22 @@ package com.tgle.planner.participant.integrationtest;
 
 import com.tgle.planner.event.domain.enums.EventEntryType;
 import com.tgle.planner.event.factory.EventTestFactory;
-import com.tgle.planner.helpers.EventTestAssertions;
-import com.tgle.planner.helpers.TicketTestAssertions;
+import com.tgle.planner.helpers.ErrorTestAssertions;
 import com.tgle.planner.participant.baseintegration.BaseParticipantControllerTest;
 import com.tgle.planner.participant.factory.ParticipantTestFactory;
 import com.tgle.planner.ticket.factory.TicketTestFactory;
 import com.tgle.planner.ticket.factory.TicketTypeTestFactory;
-import com.tgle.planner.ticket.infrastructure.persistence.entity.TicketTypeEntity;
-import com.tgle.planner.ticket.infrastructure.persistence.repository.TicketJpaRepository;
-import com.tgle.planner.ticket.infrastructure.persistence.repository.TicketTypeJpaRepository;
 import com.tgle.planner.ticket.presentation.dto.response.TicketResponse;
 import com.tgle.planner.user.factory.UserTestFactory;
 import com.tgle.planner.user.infrastructure.persistence.entity.UserEntity;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.CacheControl;
 import org.springframework.test.web.servlet.client.RestTestClient;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
 public class ParticipantGetTicketControllerTest extends BaseParticipantControllerTest {
-
-    @Autowired
-    private TicketTypeJpaRepository ticketTypeJpaRepository;
-
-    @Autowired
-    private TicketJpaRepository ticketJpaRepository;
-
-    private TicketTypeEntity ticketType;
 
     @Test
     void shouldReturnOkForPublishedPrivateFreeEvent() {
@@ -93,7 +80,7 @@ public class ParticipantGetTicketControllerTest extends BaseParticipantControlle
         ticketJpaRepository.save(TicketTestFactory.createActive(event, user, null, "token"));
         accessToken = accessTokenFor(organizer);
 
-        TicketTestAssertions.expectTicketNotFound(getParticipantTicket());
+        ErrorTestAssertions.expectNotFound(getParticipantTicket(), "Ticket");
     }
 
     @Test
@@ -104,7 +91,7 @@ public class ParticipantGetTicketControllerTest extends BaseParticipantControlle
         UserEntity visitor = userJpaRepository.save(UserTestFactory.createPrivateUser(3L, "John", "Smith"));
         accessToken = accessTokenFor(visitor);
 
-        TicketTestAssertions.expectTicketNotFound(getParticipantTicket());
+        ErrorTestAssertions.expectNotFound(getParticipantTicket(), "Ticket");
     }
 
     @Test
@@ -113,7 +100,7 @@ public class ParticipantGetTicketControllerTest extends BaseParticipantControlle
         participantJpaRepository.save(ParticipantTestFactory.createRemoved(event, user));
         ticketJpaRepository.save(TicketTestFactory.createVoid(event, user, null, "token"));
 
-        TicketTestAssertions.expectTicketNotFound(getParticipantTicket());
+        ErrorTestAssertions.expectNotFound(getParticipantTicket(), "Ticket");
     }
 
     @Test
@@ -121,7 +108,7 @@ public class ParticipantGetTicketControllerTest extends BaseParticipantControlle
         event = eventJpaRepository.save(EventTestFactory.createPublishedPublic(1L, organizer));
         ticketJpaRepository.save(TicketTestFactory.createVoid(event, user, null, "token"));
 
-        TicketTestAssertions.expectTicketNotFound(getParticipantTicket());
+        ErrorTestAssertions.expectNotFound(getParticipantTicket(), "Ticket");
     }
 
     @Nested
@@ -131,14 +118,14 @@ public class ParticipantGetTicketControllerTest extends BaseParticipantControlle
         void shouldReturnNotFoundForDraft() {
             event = eventJpaRepository.save(EventTestFactory.createDefault(1L, organizer));
             ticketJpaRepository.save(TicketTestFactory.createVoid(event, user, null, "token"));
-            EventTestAssertions.expectEventNotFound(getParticipantTicket());
+            ErrorTestAssertions.expectNotFound(getParticipantTicket(), "Event");
         }
 
         @Test
         void shouldReturnNotFoundForPublishedPrivate() {
             event = eventJpaRepository.save(EventTestFactory.createPublishedPrivate(1L, organizer));
             ticketJpaRepository.save(TicketTestFactory.createVoid(event, user, null, "token"));
-            EventTestAssertions.expectEventNotFound(getParticipantTicket());
+            ErrorTestAssertions.expectNotFound(getParticipantTicket(), "Event");
         }
 
         @Test
@@ -146,7 +133,7 @@ public class ParticipantGetTicketControllerTest extends BaseParticipantControlle
             event = eventJpaRepository.save(EventTestFactory.createDeleted(1L, organizer));
             participantJpaRepository.save(ParticipantTestFactory.createRemoved(event, user));
             ticketJpaRepository.save(TicketTestFactory.createVoid(event, user, null, "token"));
-            EventTestAssertions.expectEventNotFound(getParticipantTicket());
+            ErrorTestAssertions.expectNotFound(getParticipantTicket(), "Event");
         }
 
         @Test
@@ -154,7 +141,7 @@ public class ParticipantGetTicketControllerTest extends BaseParticipantControlle
             event = eventJpaRepository.save(EventTestFactory.createPublishedPrivate(1L, organizer));
             participantJpaRepository.save(ParticipantTestFactory.createRemoved(event, user));
             ticketJpaRepository.save(TicketTestFactory.createVoid(event, user, null, "token"));
-            EventTestAssertions.expectEventNotFound(getParticipantTicket(accessToken, 999999L));
+            ErrorTestAssertions.expectNotFound(getParticipantTicket(accessToken, 999999L), "Event");
         }
     }
 

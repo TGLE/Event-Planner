@@ -2,14 +2,12 @@ package com.tgle.planner.user.baseintegration;
 
 import com.tgle.planner.ApiPaths;
 import com.tgle.planner.BaseControllerTest;
-import com.tgle.planner.user.infrastructure.persistence.entity.UserEntity;
 import org.junit.jupiter.api.BeforeEach;
 
 public abstract class BaseUserControllerTest extends BaseControllerTest {
 
     protected static final String USER_PATH = ApiPaths.USERS;
-
-    protected UserEntity user;
+    protected static final String ACCOUNT_PATH = ApiPaths.ACCOUNT;
 
     @BeforeEach
     void setUp() {

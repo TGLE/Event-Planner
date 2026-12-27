@@ -3,7 +3,7 @@ package com.tgle.planner.invitation.presentation.controller;
 import com.tgle.planner.invitation.application.dto.result.InvitationResult;
 import com.tgle.planner.invitation.application.projections.ReceivedInvitationSummary;
 import com.tgle.planner.invitation.application.service.InvitationService;
-import com.tgle.planner.invitation.domain.search.InvitationFilterCriteria;
+import com.tgle.planner.invitation.domain.criteria.InvitationFilterCriteria;
 import com.tgle.planner.invitation.presentation.InvitationMapper;
 import com.tgle.planner.invitation.presentation.dto.request.InvitationGetRequest;
 import com.tgle.planner.invitation.presentation.dto.response.InvitationResponse;

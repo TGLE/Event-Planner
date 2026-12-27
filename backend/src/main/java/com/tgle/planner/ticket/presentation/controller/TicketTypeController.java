@@ -4,7 +4,7 @@ import com.tgle.planner.ticket.application.dto.command.TicketTypeCreateCommand;
 import com.tgle.planner.ticket.application.dto.command.TicketTypeUpdateCommand;
 import com.tgle.planner.ticket.application.dto.result.TicketTypeResult;
 import com.tgle.planner.ticket.application.service.TicketTypeService;
-import com.tgle.planner.ticket.domain.search.TicketTypeSearchCriteria;
+import com.tgle.planner.ticket.domain.criteria.TicketTypeSearchCriteria;
 import com.tgle.planner.ticket.presentation.dto.request.TicketTypeCreateRequest;
 import com.tgle.planner.ticket.presentation.dto.request.TicketTypeSearchRequest;
 import com.tgle.planner.ticket.presentation.dto.request.TicketTypeUpdateRequest;

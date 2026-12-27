@@ -6,8 +6,9 @@ import org.junit.jupiter.api.BeforeEach;
 
 public abstract class BaseUserInvitationControllerTest extends BaseInvitationControllerTest {
 
+    @Override
     @BeforeEach
-    void setUp() {
+    protected void setUp() {
         user = signIn(1L, "John", "Doe");
         organizer = userJpaRepository.save(UserTestFactory.createPrivateUser(2L, "Jane", "Doe"));
     }

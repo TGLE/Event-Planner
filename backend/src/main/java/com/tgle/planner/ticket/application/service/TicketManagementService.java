@@ -1,15 +1,18 @@
 package com.tgle.planner.ticket.application.service;
 
+import com.tgle.planner.event.domain.model.Event;
 import com.tgle.planner.payment.PaymentDetails;
 import com.tgle.planner.payment.PaymentGateway;
 import com.tgle.planner.payment.PaymentRequest;
 import com.tgle.planner.ticket.application.CheckInTokenGenerator;
+import com.tgle.planner.ticket.application.event.TicketPurchasedEvent;
 import com.tgle.planner.ticket.domain.data.TicketCreateData;
 import com.tgle.planner.ticket.domain.model.Ticket;
 import com.tgle.planner.ticket.domain.model.TicketType;
 import com.tgle.planner.ticket.domain.repository.TicketRepository;
 import lombok.RequiredArgsConstructor;
 import org.jspecify.annotations.Nullable;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -22,6 +25,7 @@ public class TicketManagementService {
     private final TicketRepository ticketRepository;
     private final CheckInTokenGenerator generator;
     private final PaymentGateway paymentGateway;
+    private final ApplicationEventPublisher eventPublisher;
 
     @Transactional
     public Ticket issueFreeTicket(Long eventId, Long userId) {
@@ -30,12 +34,15 @@ public class TicketManagementService {
 
     @Transactional
     public Ticket issuePaidTicket(
-            Long eventId, Long userId, TicketType ticketType, long soldCount, PaymentDetails payment
+            Event event, Long userId, TicketType ticketType, long soldCount, PaymentDetails payment
     ) {
         ticketType.ensureCanBeSold(soldCount);
         String reference = charge(ticketType, payment);
         var data = new TicketCreateData(ticketType.getId(), ticketType.getPrice(), ticketType.getCurrency(), reference);
-        return ticketRepository.save(Ticket.create(data, eventId, userId, generator.generate()));
+        Ticket ticket = ticketRepository.save(Ticket.create(data, event.getId(), userId, generator.generate()));
+        eventPublisher.publishEvent(new TicketPurchasedEvent(
+                event.getPublicId(), event.getTitle(), ticketType.getName(), userId, event.getOrganizerId()));
+        return ticket;
     }
 
     @Transactional

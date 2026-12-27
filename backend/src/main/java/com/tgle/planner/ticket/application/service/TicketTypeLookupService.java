@@ -2,9 +2,9 @@ package com.tgle.planner.ticket.application.service;
 
 import com.tgle.planner.core.errorhandling.exception.ResourceAlreadyExistsException;
 import com.tgle.planner.core.errorhandling.exception.ResourceNotFoundException;
+import com.tgle.planner.ticket.domain.criteria.TicketTypeSearchCriteria;
 import com.tgle.planner.ticket.domain.model.TicketType;
 import com.tgle.planner.ticket.domain.repository.TicketTypeRepository;
-import com.tgle.planner.ticket.domain.search.TicketTypeSearchCriteria;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;

@@ -11,6 +11,7 @@ import com.tgle.planner.invitation.factory.InvitationTestFactory;
 import com.tgle.planner.invitation.infrastructure.persistence.entity.InvitationEntity;
 import com.tgle.planner.invitation.presentation.dto.request.InviteRequest;
 import com.tgle.planner.invitation.presentation.dto.response.InvitationBatchResponse;
+import com.tgle.planner.notification.domain.enums.NotificationType;
 import com.tgle.planner.participant.factory.ParticipantTestFactory;
 import com.tgle.planner.user.factory.UserTestFactory;
 import com.tgle.planner.user.infrastructure.persistence.entity.UserEntity;
@@ -20,6 +21,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.client.RestTestClient;
 
+import java.time.Duration;
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -28,7 +30,7 @@ import static org.assertj.core.api.Assertions.tuple;
 public class InvitationInviteControllerTest extends BaseOrganizerInvitationControllerTest {
 
     @Nested
-    class WhenTheInviteIsSuccessful {
+    class TheInviteIsSuccessfulTests {
 
         @BeforeEach
         void setUpPublishedPrivateEvent() {
@@ -52,6 +54,7 @@ public class InvitationInviteControllerTest extends BaseOrganizerInvitationContr
         void shouldReturnOkWhenInvitingUsersWithDifferentOutcomes() {
             UserEntity joinedUser = userJpaRepository.save(UserTestFactory.createPrivateUser(3L, "John", "Smith"));
             UserEntity pendingUser = userJpaRepository.save(UserTestFactory.createPrivateUser(4L, "John", "Snow"));
+            UserEntity secondInvitee = userJpaRepository.save(UserTestFactory.createPrivateUser(5L, "John", "Pork"));
 
             participantJpaRepository.save(ParticipantTestFactory.createJoined(event, joinedUser));
             invitationJpaRepository.save(InvitationTestFactory.createPending(event, pendingUser));
@@ -62,7 +65,8 @@ public class InvitationInviteControllerTest extends BaseOrganizerInvitationContr
                     unknownUserPublicId,
                     organizer.getPublicId(),
                     joinedUser.getPublicId(),
-                    pendingUser.getPublicId()),
+                    pendingUser.getPublicId(),
+                    secondInvitee.getPublicId()),
                     inviteMessage
             );
 
@@ -81,7 +85,8 @@ public class InvitationInviteControllerTest extends BaseOrganizerInvitationContr
                                         tuple(unknownUserPublicId, InviteeOutcome.USER_NOT_FOUND),
                                         tuple(organizer.getPublicId(), InviteeOutcome.IS_ORGANIZER),
                                         tuple(joinedUser.getPublicId(), InviteeOutcome.ALREADY_PARTICIPANT),
-                                        tuple(pendingUser.getPublicId(), InviteeOutcome.ALREADY_INVITED)
+                                        tuple(pendingUser.getPublicId(), InviteeOutcome.ALREADY_INVITED),
+                                        tuple(secondInvitee.getPublicId(), InviteeOutcome.INVITED)
                                 );
                     });
 
@@ -91,8 +96,15 @@ public class InvitationInviteControllerTest extends BaseOrganizerInvitationContr
                             InvitationEntity::getMessage, InvitationEntity::getStatus)
                     .containsExactlyInAnyOrder(
                             tuple(user.getId(), inviteMessage, InvitationStatus.PENDING),
+                            tuple(secondInvitee.getId(), inviteMessage, InvitationStatus.PENDING),
                             tuple(pendingUser.getId(), null, InvitationStatus.PENDING)
                     );
+
+            assertEventNotifications(
+                    NotificationType.INVITATION_RECEIVED,
+                    List.of(user, secondInvitee),
+                    List.of(organizer, joinedUser, pendingUser)
+            );
         }
 
         @Test
@@ -108,6 +120,8 @@ public class InvitationInviteControllerTest extends BaseOrganizerInvitationContr
                         assertThat(invitation.getExpiresAt()).isBeforeOrEqualTo(event.getStartTime());
                         assertThat(invitation.getRespondedAt()).isNull();
                     });
+
+            assertInvitationNotification(user, NotificationType.INVITATION_RECEIVED);
         }
 
         @Test
@@ -140,6 +154,8 @@ public class InvitationInviteControllerTest extends BaseOrganizerInvitationContr
                         assertThat(invitation.getExpiresAt()).isAfter(TestClock.DEFAULT_NOW);
                         assertThat(invitation.getRespondedAt()).isNull();
                     });
+
+            assertInvitationNotification(user, NotificationType.INVITATION_RECEIVED);
         }
 
         @Test
@@ -167,7 +183,7 @@ public class InvitationInviteControllerTest extends BaseOrganizerInvitationContr
     }
 
     @Nested
-    class WhenUserIsNotOrganizer {
+    class UserIsNotOrganizerTests {
 
         @BeforeEach
         void setUpOtherAccessToken() {
@@ -179,7 +195,7 @@ public class InvitationInviteControllerTest extends BaseOrganizerInvitationContr
             event = eventJpaRepository.save(EventTestFactory.createDraftPublic(1L, organizer));
             var request = new InviteRequest(List.of(user.getPublicId()), "Join event!");
 
-            EventTestAssertions.expectEventNotFound(invite(request));
+            ErrorTestAssertions.expectNotFound(invite(request), "Event");
         }
 
         @Test
@@ -187,7 +203,7 @@ public class InvitationInviteControllerTest extends BaseOrganizerInvitationContr
             event = eventJpaRepository.save(EventTestFactory.createPublishedPrivate(1L, organizer));
             var request = new InviteRequest(List.of(user.getPublicId()), "Join event!");
 
-            EventTestAssertions.expectEventNotFound(invite(request));
+            ErrorTestAssertions.expectNotFound(invite(request), "Event");
         }
 
         @Test
@@ -195,7 +211,7 @@ public class InvitationInviteControllerTest extends BaseOrganizerInvitationContr
             event = eventJpaRepository.save(EventTestFactory.createDeleted(1L, organizer));
             var request = new InviteRequest(List.of(user.getPublicId()), "Join event!");
 
-            EventTestAssertions.expectEventNotFound(invite(request));
+            ErrorTestAssertions.expectNotFound(invite(request), "Event");
         }
 
         @Test
@@ -204,6 +220,8 @@ public class InvitationInviteControllerTest extends BaseOrganizerInvitationContr
             var request = new InviteRequest(List.of(user.getPublicId()), "Join event!");
 
             EventTestAssertions.expectEventForbidden(invite(request));
+
+            assertThat(awaitNotifications()).isEmpty();
         }
 
         @Test
@@ -220,17 +238,23 @@ public class InvitationInviteControllerTest extends BaseOrganizerInvitationContr
             event = eventJpaRepository.save(EventTestFactory.createPublishedPrivate(1L, organizer));
             var request = new InviteRequest(List.of(999999L), "Join event!");
 
-            EventTestAssertions.expectEventNotFound(invite(request));
+            ErrorTestAssertions.expectNotFound(invite(request), "Event");
         }
     }
 
     @Nested
-    class WhenUserIsOrganizer {
+    class UserIsOrganizerTests {
+
+        private InviteRequest request;
+
+        @BeforeEach
+        void setUpRequest() {
+            request = new InviteRequest(List.of(user.getPublicId()), "Join event!");
+        }
 
         @Test
         void shouldReturnConflictForDraft() {
             event = eventJpaRepository.save(EventTestFactory.createDefault(1L, organizer));
-            var request = new InviteRequest(List.of(user.getPublicId()), "Join event!");
 
             ErrorTestAssertions.expectConflict(invite(request), "Only published events can be joined");
         }
@@ -238,21 +262,27 @@ public class InvitationInviteControllerTest extends BaseOrganizerInvitationContr
         @Test
         void shouldReturnConflictForCancelled() {
             event = eventJpaRepository.save(EventTestFactory.createCancelled(1L, organizer));
-            var request = new InviteRequest(List.of(user.getPublicId()), "Join event!");
 
             ErrorTestAssertions.expectConflict(invite(request), "Only published events can be joined");
+        }
+
+        @Test
+        void shouldReturnConflictWhenEventHasEnded() {
+            event = eventJpaRepository.save(EventTestFactory.defaultBuilder(1L, organizer)
+                    .startTime(testClock.instant().minus(Duration.ofHours(2)))
+                    .endTime(testClock.instant().minus(Duration.ofHours(1))).build());
+
+            ErrorTestAssertions.expectConflict(invite(request), "Only published events can be joined");
+
+            assertThat(awaitNotifications()).isEmpty();
         }
     }
 
     private RestTestClient.ResponseSpec invite(Object body) {
-        return invite(body, accessToken);
+        return invite(body, event.getPublicId());
     }
 
-    private RestTestClient.ResponseSpec invite(Object body, String accessToken) {
-        return invite(body, accessToken, event.getPublicId());
-    }
-
-    private RestTestClient.ResponseSpec invite(Object body, String accessToken, Long eventPublicId) {
+    private RestTestClient.ResponseSpec invite(Object body, Long eventPublicId) {
         return restTestClient.post()
                 .uri(invitationPath(eventPublicId))
                 .headers(httpHeaders -> {

@@ -7,7 +7,7 @@ import com.tgle.planner.event.domain.enums.EventVisibility;
 import com.tgle.planner.event.factory.EventTestFactory;
 import com.tgle.planner.event.presentation.dto.response.EventResponse;
 import com.tgle.planner.helpers.AuthenticatedUser;
-import com.tgle.planner.helpers.EventTestAssertions;
+import com.tgle.planner.helpers.ErrorTestAssertions;
 import com.tgle.planner.participant.factory.ParticipantTestFactory;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Nested;
@@ -19,7 +19,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 public class EventGetControllerTest extends BaseEventControllerTest {
 
     @Nested
-    class WhenUserIsOrganizer {
+    class UserIsOrganizerTests {
 
         @Test
         void shouldReturnOkForDraftPrivate() {
@@ -93,7 +93,7 @@ public class EventGetControllerTest extends BaseEventControllerTest {
     }
 
     @Nested
-    class WhenUserIsAnonymous {
+    class UserIsAnonymousTests {
 
         @Test
         void shouldReturnOkForPublishedPublic() {
@@ -143,40 +143,40 @@ public class EventGetControllerTest extends BaseEventControllerTest {
         void shouldReturnNotFoundForDraftPublic() {
             event = eventJpaRepository.save(EventTestFactory.createDraftPublic(1L, organizer));
 
-            EventTestAssertions.expectEventNotFound(getEvent());
+            ErrorTestAssertions.expectNotFound(getEvent(), "Event");
         }
 
         @Test
         void shouldReturnNotFoundForPublishedPrivate() {
             event = eventJpaRepository.save(EventTestFactory.createPublishedPrivate(1L, organizer));
 
-            EventTestAssertions.expectEventNotFound(getEvent());
+            ErrorTestAssertions.expectNotFound(getEvent(), "Event");
         }
 
         @Test
         void shouldReturnNotFoundForCancelledPrivate() {
             event = eventJpaRepository.save(EventTestFactory.createCancelled(1L, organizer));
 
-            EventTestAssertions.expectEventNotFound(getEvent());
+            ErrorTestAssertions.expectNotFound(getEvent(), "Event");
         }
 
         @Test
         void shouldReturnNotFoundForFinishedPrivate() {
             event = eventJpaRepository.save(EventTestFactory.createFinished(1L, organizer));
 
-            EventTestAssertions.expectEventNotFound(getEvent());
+            ErrorTestAssertions.expectNotFound(getEvent(), "Event");
         }
 
         @Test
         void shouldReturnNotFoundForDeleted() {
             event = eventJpaRepository.save(EventTestFactory.createDeleted(1L, organizer));
 
-            EventTestAssertions.expectEventNotFound(getEvent());
+            ErrorTestAssertions.expectNotFound(getEvent(), "Event");
         }
     }
 
     @Nested
-    class WhenUserIsNotOrganizer {
+    class UserIsNotOrganizerTests {
         private String otherAccessToken;
 
         @BeforeEach
@@ -212,47 +212,47 @@ public class EventGetControllerTest extends BaseEventControllerTest {
         void shouldReturnNotFoundForDraftPrivate() {
             event = eventJpaRepository.save(EventTestFactory.createDefault(1L, organizer));
 
-            EventTestAssertions.expectEventNotFound(getEvent(otherAccessToken));
+            ErrorTestAssertions.expectNotFound(getEvent(otherAccessToken), "Event");
         }
 
         @Test
         void shouldReturnNotFoundForDraftPublic() {
             event = eventJpaRepository.save(EventTestFactory.createDraftPublic(1L, organizer));
 
-            EventTestAssertions.expectEventNotFound(getEvent(otherAccessToken));
+            ErrorTestAssertions.expectNotFound(getEvent(otherAccessToken), "Event");
         }
 
         @Test
         void shouldReturnNotFoundForPublishedPrivate() {
             event = eventJpaRepository.save(EventTestFactory.createPublishedPrivate(1L, organizer));
 
-            EventTestAssertions.expectEventNotFound(getEvent(otherAccessToken));
+            ErrorTestAssertions.expectNotFound(getEvent(otherAccessToken), "Event");
         }
 
         @Test
         void shouldReturnNotFoundForCancelledPrivate() {
             event = eventJpaRepository.save(EventTestFactory.createCancelled(1L, organizer));
 
-            EventTestAssertions.expectEventNotFound(getEvent(otherAccessToken));
+            ErrorTestAssertions.expectNotFound(getEvent(otherAccessToken), "Event");
         }
 
         @Test
         void shouldReturnNotFoundForFinishedPrivate() {
             event = eventJpaRepository.save(EventTestFactory.createFinished(1L, organizer));
 
-            EventTestAssertions.expectEventNotFound(getEvent(otherAccessToken));
+            ErrorTestAssertions.expectNotFound(getEvent(otherAccessToken), "Event");
         }
 
         @Test
         void shouldReturnNotFoundForDeleted() {
             event = eventJpaRepository.save(EventTestFactory.createDeleted(1L, organizer));
 
-            EventTestAssertions.expectEventNotFound(getEvent(otherAccessToken));
+            ErrorTestAssertions.expectNotFound(getEvent(otherAccessToken), "Event");
         }
     }
 
     @Nested
-    class WhenUserIsParticipant {
+    class UserIsParticipantTests {
         private AuthenticatedUser participant;
 
         @BeforeEach
@@ -283,7 +283,7 @@ public class EventGetControllerTest extends BaseEventControllerTest {
             event = eventJpaRepository.save(EventTestFactory.createDefault(1L, organizer));
             participantJpaRepository.save(ParticipantTestFactory.createJoined(event, participant.user()));
 
-            EventTestAssertions.expectEventNotFound(getEvent(participant.accessToken()));
+            ErrorTestAssertions.expectNotFound(getEvent(participant.accessToken()), "Event");
         }
 
         @Test
@@ -291,7 +291,7 @@ public class EventGetControllerTest extends BaseEventControllerTest {
             event = eventJpaRepository.save(EventTestFactory.createDeleted(1L, organizer));
             participantJpaRepository.save(ParticipantTestFactory.createJoined(event, participant.user()));
 
-            EventTestAssertions.expectEventNotFound(getEvent(participant.accessToken()));
+            ErrorTestAssertions.expectNotFound(getEvent(participant.accessToken()), "Event");
         }
 
         @Test
@@ -299,13 +299,13 @@ public class EventGetControllerTest extends BaseEventControllerTest {
             event = eventJpaRepository.save(EventTestFactory.createPublishedPrivate(1L, organizer));
             participantJpaRepository.save(ParticipantTestFactory.createRemoved(event, participant.user()));
 
-            EventTestAssertions.expectEventNotFound(getEvent(participant.accessToken()));
+            ErrorTestAssertions.expectNotFound(getEvent(participant.accessToken()), "Event");
         }
     }
 
     @Test
     void shouldReturnNotFoundWhenEventDoesNotExist() {
-        EventTestAssertions.expectEventNotFound(getEvent(accessToken, 999999L));
+        ErrorTestAssertions.expectNotFound(getEvent(accessToken, 999999L), "Event");
     }
 
     private RestTestClient.ResponseSpec getEvent() {

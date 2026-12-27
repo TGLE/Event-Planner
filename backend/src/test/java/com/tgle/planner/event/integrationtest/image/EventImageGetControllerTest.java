@@ -5,7 +5,7 @@ import com.tgle.planner.core.errorhandling.ErrorResponse;
 import com.tgle.planner.event.baseintegration.BaseEventImageControllerTest;
 import com.tgle.planner.event.factory.EventTestFactory;
 import com.tgle.planner.helpers.AuthenticatedUser;
-import com.tgle.planner.helpers.EventTestAssertions;
+import com.tgle.planner.helpers.ErrorTestAssertions;
 import com.tgle.planner.participant.factory.ParticipantTestFactory;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Nested;
@@ -18,7 +18,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 public class EventImageGetControllerTest extends BaseEventImageControllerTest {
 
     @Nested
-    class WhenUserIsOrganizer {
+    class UserIsOrganizerTests {
 
         @Test
         void shouldReturnOkForDraftPrivate() {
@@ -71,7 +71,7 @@ public class EventImageGetControllerTest extends BaseEventImageControllerTest {
     }
 
     @Nested
-    class WhenUserIsAnonymous {
+    class UserIsAnonymousTests {
 
         @Test
         void shouldReturnOkForPublishedPublic() {
@@ -98,40 +98,40 @@ public class EventImageGetControllerTest extends BaseEventImageControllerTest {
         void shouldReturnNotFoundForDraftPublic() {
             event = saveEventWithImage(EventTestFactory.defaultPublicBuilder(1L, organizer));
 
-            EventTestAssertions.expectEventNotFound(getEventImage());
+            ErrorTestAssertions.expectNotFound(getEventImage(), "Event");
         }
 
         @Test
         void shouldReturnNotFoundForPublishedPrivate() {
             event = saveEventWithImage(EventTestFactory.publishedBuilder(1L, organizer));
 
-            EventTestAssertions.expectEventNotFound(getEventImage());
+            ErrorTestAssertions.expectNotFound(getEventImage(), "Event");
         }
 
         @Test
         void shouldReturnNotFoundForCancelledPrivate() {
             event = saveEventWithImage(EventTestFactory.cancelledBuilder(1L, organizer));
 
-            EventTestAssertions.expectEventNotFound(getEventImage());
+            ErrorTestAssertions.expectNotFound(getEventImage(), "Event");
         }
 
         @Test
         void shouldReturnNotFoundForFinishedPrivate() {
             event = saveEventWithImage(EventTestFactory.finishedBuilder(1L, organizer));
 
-            EventTestAssertions.expectEventNotFound(getEventImage());
+            ErrorTestAssertions.expectNotFound(getEventImage(), "Event");
         }
 
         @Test
         void shouldReturnNotFoundForDeleted() {
             event = saveEventWithImage(EventTestFactory.deletedBuilder(1L, organizer));
 
-            EventTestAssertions.expectEventNotFound(getEventImage());
+            ErrorTestAssertions.expectNotFound(getEventImage(), "Event");
         }
     }
 
     @Nested
-    class WhenUserIsNotOrganizer {
+    class UserIsNotOrganizerTests {
         private String otherAccessToken;
 
         @BeforeEach
@@ -164,42 +164,42 @@ public class EventImageGetControllerTest extends BaseEventImageControllerTest {
         void shouldReturnNotFoundForDraftPrivate() {
             event = saveEventWithImage(EventTestFactory.defaultBuilder(1L, organizer));
 
-            EventTestAssertions.expectEventNotFound(getEventImage(otherAccessToken));
+            ErrorTestAssertions.expectNotFound(getEventImage(otherAccessToken), "Event");
         }
 
         @Test
         void shouldReturnNotFoundForDraftPublic() {
             event = saveEventWithImage(EventTestFactory.defaultPublicBuilder(1L, organizer));
 
-            EventTestAssertions.expectEventNotFound(getEventImage(otherAccessToken));
+            ErrorTestAssertions.expectNotFound(getEventImage(otherAccessToken), "Event");
         }
 
         @Test
         void shouldReturnNotFoundForPublishedPrivate() {
             event = saveEventWithImage(EventTestFactory.publishedBuilder(1L, organizer));
 
-            EventTestAssertions.expectEventNotFound(getEventImage(otherAccessToken));
+            ErrorTestAssertions.expectNotFound(getEventImage(otherAccessToken), "Event");
         }
 
         @Test
         void shouldReturnNotFoundForCancelledPrivate() {
             event = saveEventWithImage(EventTestFactory.cancelledBuilder(1L, organizer));
 
-            EventTestAssertions.expectEventNotFound(getEventImage(otherAccessToken));
+            ErrorTestAssertions.expectNotFound(getEventImage(otherAccessToken), "Event");
         }
 
         @Test
         void shouldReturnNotFoundForFinishedPrivate() {
             event = saveEventWithImage(EventTestFactory.finishedBuilder(1L, organizer));
 
-            EventTestAssertions.expectEventNotFound(getEventImage(otherAccessToken));
+            ErrorTestAssertions.expectNotFound(getEventImage(otherAccessToken), "Event");
         }
 
         @Test
         void shouldReturnNotFoundForDeleted() {
             event = saveEventWithImage(EventTestFactory.deletedBuilder(1L, organizer));
 
-            EventTestAssertions.expectEventNotFound(getEventImage(otherAccessToken));
+            ErrorTestAssertions.expectNotFound(getEventImage(otherAccessToken), "Event");
         }
     }
 
@@ -209,12 +209,12 @@ public class EventImageGetControllerTest extends BaseEventImageControllerTest {
         AuthenticatedUser participant = createAuthenticatedUser(2L, "Jane", "Doe");
         participantJpaRepository.save(ParticipantTestFactory.createJoined(event, participant.user()));
 
-        EventTestAssertions.expectEventNotFound(getEventImage(participant.accessToken()));
+        ErrorTestAssertions.expectNotFound(getEventImage(participant.accessToken()), "Event");
     }
 
     @Test
     void shouldReturnNotFoundWhenEventDoesNotExist() {
-        EventTestAssertions.expectEventNotFound(getEventImage(accessToken, 999999L));
+        ErrorTestAssertions.expectNotFound(getEventImage(accessToken, 999999L), "Event");
     }
 
     @Test

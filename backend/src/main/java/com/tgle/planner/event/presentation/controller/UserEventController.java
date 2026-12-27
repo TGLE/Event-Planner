@@ -2,7 +2,7 @@ package com.tgle.planner.event.presentation.controller;
 
 import com.tgle.planner.event.application.PublicEventSummaryWithRole;
 import com.tgle.planner.event.application.service.UserEventService;
-import com.tgle.planner.event.domain.search.PublicEventSearchCriteria;
+import com.tgle.planner.event.domain.criteria.PublicEventSearchCriteria;
 import com.tgle.planner.event.presentation.EventMapper;
 import com.tgle.planner.event.presentation.dto.request.PublicEventSearchRequest;
 import com.tgle.planner.event.presentation.dto.response.PublicEventSummaryResponse;

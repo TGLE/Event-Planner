@@ -1,16 +1,18 @@
 package com.tgle.planner.core.config;
 
-import jakarta.mail.MessagingException;
+import com.tgle.planner.core.errorhandling.exception.EmailSendException;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.aop.interceptor.AsyncUncaughtExceptionHandler;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.mail.MailException;
 import org.springframework.scheduling.annotation.AsyncConfigurer;
 import org.springframework.scheduling.annotation.EnableAsync;
 import org.springframework.scheduling.concurrent.ThreadPoolTaskExecutor;
 
 import java.lang.reflect.Method;
 import java.util.concurrent.Executor;
+import java.util.concurrent.ThreadPoolExecutor;
 
 @Configuration
 @EnableAsync
@@ -23,6 +25,7 @@ public class AsyncConfig implements AsyncConfigurer {
         executor.setMaxPoolSize(4);
         executor.setQueueCapacity(100);
         executor.setThreadNamePrefix("async-");
+        executor.setRejectedExecutionHandler(new ThreadPoolExecutor.CallerRunsPolicy());
         executor.setWaitForTasksToCompleteOnShutdown(true);
         executor.setAwaitTerminationSeconds(15);
         return executor;
@@ -43,11 +46,11 @@ public class AsyncConfig implements AsyncConfigurer {
 
         @Override
         public void handleUncaughtException(Throwable ex, Method method, Object... params) {
-            log.error("Exception thrown by async method: {}", method.getName(), ex);
-
-            if (ex instanceof MessagingException) {
-                log.error("Email failed when sent to recipient: {}", params.length > 0 ? params[0] : "Unknown");
+            if (ex instanceof EmailSendException || ex instanceof MailException) {
+                log.error("Email delivery failed in {}: {}", method.getName(), ex.getMessage(), ex);
+                return;
             }
+            log.error("Exception thrown by async method: {}", method.getName(), ex);
         }
     }
 }

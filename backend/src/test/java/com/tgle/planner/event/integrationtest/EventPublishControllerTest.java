@@ -62,7 +62,7 @@ public class EventPublishControllerTest extends BaseEventControllerTest {
     }
 
     @Nested
-    class WhenEventIsInvalidState {
+    class EventIsInvalidStateTests {
 
         @Test
         void shouldReturnConflictWhenEventIsAlreadyPublished() {
@@ -87,7 +87,7 @@ public class EventPublishControllerTest extends BaseEventControllerTest {
     }
 
     @Nested
-    class WhenUserIsNotOrganizer {
+    class UserIsNotOrganizerTests {
         private String otherAccessToken;
 
         @BeforeEach
@@ -99,21 +99,21 @@ public class EventPublishControllerTest extends BaseEventControllerTest {
         void shouldReturnNotFoundForDraftPrivate() {
             event = eventJpaRepository.save(EventTestFactory.createDefault(1L, organizer));
 
-            EventTestAssertions.expectEventNotFound(publish(otherAccessToken));
+            ErrorTestAssertions.expectNotFound(publish(otherAccessToken), "Event");
         }
 
         @Test
         void shouldReturnNotFoundForDraftPublic() {
             event = eventJpaRepository.save(EventTestFactory.createDraftPublic(1L, organizer));
 
-            EventTestAssertions.expectEventNotFound(publish(otherAccessToken));
+            ErrorTestAssertions.expectNotFound(publish(otherAccessToken), "Event");
         }
 
         @Test
         void shouldReturnNotFoundForPublishedPrivate() {
             event = eventJpaRepository.save(EventTestFactory.createPublishedPrivate(1L, organizer));
 
-            EventTestAssertions.expectEventNotFound(publish(otherAccessToken));
+            ErrorTestAssertions.expectNotFound(publish(otherAccessToken), "Event");
         }
 
         @Test
@@ -130,12 +130,12 @@ public class EventPublishControllerTest extends BaseEventControllerTest {
         AuthenticatedUser participant = createAuthenticatedUser(2L, "Jane", "Doe");
         participantJpaRepository.save(ParticipantTestFactory.createJoined(event, participant.user()));
 
-        EventTestAssertions.expectEventNotFound(publish(participant.accessToken()));
+        ErrorTestAssertions.expectNotFound(publish(participant.accessToken()), "Event");
     }
 
     @Test
     void shouldReturnNotFoundWhenEventDoesNotExist() {
-        EventTestAssertions.expectEventNotFound(publish(accessToken, 999999L));
+        ErrorTestAssertions.expectNotFound(publish(accessToken, 999999L), "Event");
     }
 
     private RestTestClient.ResponseSpec publish() {

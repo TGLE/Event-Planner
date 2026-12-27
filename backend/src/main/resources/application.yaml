@@ -68,6 +68,10 @@ application:
       ttl: 7d
     check-in:
       lead: 2h
+    notification:
+      sse-timeout: 30m
+      max-connections-per-user: 5
+      heartbeat-interval: 25s
     storage:
       base-directory: /app/uploads/events
       event-image:

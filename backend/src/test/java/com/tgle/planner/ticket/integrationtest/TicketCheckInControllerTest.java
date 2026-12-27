@@ -9,7 +9,6 @@ import com.tgle.planner.event.factory.EventTestFactory;
 import com.tgle.planner.event.infrastructure.persistence.entity.EventEntity;
 import com.tgle.planner.helpers.ErrorTestAssertions;
 import com.tgle.planner.helpers.EventTestAssertions;
-import com.tgle.planner.helpers.TicketTestAssertions;
 import com.tgle.planner.participant.factory.ParticipantTestFactory;
 import com.tgle.planner.participant.infrastructure.persistence.repository.ParticipantJpaRepository;
 import com.tgle.planner.ticket.baseintegration.BaseTicketTypeControllerTest;
@@ -182,8 +181,8 @@ public class TicketCheckInControllerTest extends BaseTicketTypeControllerTest {
     void shouldReturnNotFoundWhenCheckingInTicketWithUnknownToken() {
         event = eventJpaRepository.save(EventTestFactory.createPublishedPrivate(1L, organizer));
 
-        TicketTestAssertions.expectTicketNotFound(checkIn(accessToken, event.getPublicId(),
-                new CheckInRequest("999999")));
+        ErrorTestAssertions.expectNotFound(checkIn(accessToken, event.getPublicId(),
+                new CheckInRequest("999999")), "Ticket");
     }
 
     @Test
@@ -196,7 +195,7 @@ public class TicketCheckInControllerTest extends BaseTicketTypeControllerTest {
         ));
         ticket = ticketJpaRepository.save(TicketTestFactory.createActive(newEvent, user, null, "token"));
 
-        TicketTestAssertions.expectTicketNotFound(checkIn());
+        ErrorTestAssertions.expectNotFound(checkIn(), "Ticket");
     }
 
     @Test
@@ -244,7 +243,7 @@ public class TicketCheckInControllerTest extends BaseTicketTypeControllerTest {
             event = eventJpaRepository.save(EventTestFactory.createDefault(1L, organizer));
             ticket = ticketJpaRepository.save(TicketTestFactory.createActive(event, user, null, "token"));
 
-            EventTestAssertions.expectEventNotFound(checkIn());
+            ErrorTestAssertions.expectNotFound(checkIn(), "Event");
         }
 
         @Test
@@ -252,7 +251,7 @@ public class TicketCheckInControllerTest extends BaseTicketTypeControllerTest {
             event = eventJpaRepository.save(EventTestFactory.createPublishedPrivate(1L, organizer));
             ticket = ticketJpaRepository.save(TicketTestFactory.createActive(event, user, null, "token"));
 
-            EventTestAssertions.expectEventNotFound(checkIn());
+            ErrorTestAssertions.expectNotFound(checkIn(), "Event");
         }
 
         @Test
@@ -268,8 +267,8 @@ public class TicketCheckInControllerTest extends BaseTicketTypeControllerTest {
             event = eventJpaRepository.save(EventTestFactory.createPublishedPrivate(1L, organizer));
             ticket = ticketJpaRepository.save(TicketTestFactory.createActive(event, user, null, "token"));
 
-            EventTestAssertions.expectEventNotFound(checkIn(accessToken, 999999L, new CheckInRequest(
-                    ticket.getCheckInToken())));
+            ErrorTestAssertions.expectNotFound(checkIn(accessToken, 999999L, new CheckInRequest(
+                        ticket.getCheckInToken())), "Event");
         }
     }
 

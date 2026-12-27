@@ -29,7 +29,7 @@ public class TicketService {
         purchase.ensureValidForTicketedEvent();
         TicketType type = ticketTypeLookupService.findByPublicIdAndEventId(purchase.ticketTypePublicId(), event.getId());
         long soldCount = ticketLookupService.countActiveByTicketTypeId(type.getId());
-        ticketManagementService.issuePaidTicket(event.getId(), userId, type, soldCount, purchase.payment());
+        ticketManagementService.issuePaidTicket(event, userId, type, soldCount, purchase.payment());
     }
 
     @Transactional

@@ -1,9 +1,9 @@
 package com.tgle.planner.ticket.infrastructure.persistence.repository;
 
 import com.tgle.planner.core.errorhandling.exception.ResourceNotFoundException;
+import com.tgle.planner.ticket.domain.criteria.TicketTypeSearchCriteria;
 import com.tgle.planner.ticket.domain.model.TicketType;
 import com.tgle.planner.ticket.domain.repository.TicketTypeRepository;
-import com.tgle.planner.ticket.domain.search.TicketTypeSearchCriteria;
 import com.tgle.planner.ticket.infrastructure.persistence.entity.TicketTypeEntity;
 import com.tgle.planner.ticket.infrastructure.persistence.mapper.TicketTypePersistenceMapper;
 import com.tgle.planner.ticket.infrastructure.persistence.specifications.TicketTypeSpecifications;

@@ -6,7 +6,7 @@ import com.tgle.planner.invitation.application.dto.result.InvitationResult;
 import com.tgle.planner.invitation.application.dto.result.InviteeResult;
 import com.tgle.planner.invitation.application.projections.ReceivedInvitationSummary;
 import com.tgle.planner.invitation.application.projections.SentInvitationSummary;
-import com.tgle.planner.invitation.domain.search.InvitationFilterCriteria;
+import com.tgle.planner.invitation.domain.criteria.InvitationFilterCriteria;
 import com.tgle.planner.invitation.presentation.dto.request.InvitationGetRequest;
 import com.tgle.planner.invitation.presentation.dto.request.InviteRequest;
 import com.tgle.planner.invitation.presentation.dto.response.InvitationBatchResponse;

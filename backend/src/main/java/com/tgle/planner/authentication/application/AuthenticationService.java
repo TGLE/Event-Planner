@@ -31,14 +31,14 @@ public class AuthenticationService {
     private final JwtService jwtService;
     private final UserService userService;
     private final TokenService tokenService;
-    private final ApplicationEventPublisher applicationEventPublisher;
+    private final ApplicationEventPublisher eventPublisher;
 
     @Transactional
     public void register(RegisterCommand command) {
         UserCreateData data = new UserCreateData(command.firstName(), command.lastName(), command.email());
         User user = userService.registerUser(data, command.password());
         String token = tokenService.issueVerificationToken(user.getId());
-        applicationEventPublisher.publishEvent(
+        eventPublisher.publishEvent(
                 new VerifyEmailRequestedEvent(user.getFullName(), user.getEmail(), token)
         );
     }
@@ -95,7 +95,7 @@ public class AuthenticationService {
         User updatedUser = userService.validateAndAdvanceCooldown(user, TokenType.EMAIL_VERIFY);
         String token = tokenService.issueResendVerificationToken(updatedUser.getId());
 
-        applicationEventPublisher.publishEvent(
+        eventPublisher.publishEvent(
                 new VerifyEmailRequestedEvent(user.getFullName(), user.getEmail(), token)
         );
     }
@@ -107,7 +107,7 @@ public class AuthenticationService {
             User updatedUser = userService.validateAndAdvanceCooldown(user, TokenType.PASSWORD_RESET);
             String token = tokenService.issuePasswordResetToken(updatedUser.getId());
 
-            applicationEventPublisher.publishEvent(
+            eventPublisher.publishEvent(
                     new PasswordResetRequestedEvent(user.getFullName(), user.getEmail(), token)
             );
         } catch (ResourceNotFoundException | UserNotVerifiedException | TokenCooldownException e) {
@@ -131,7 +131,7 @@ public class AuthenticationService {
         User updatedUser = userService.updateUserPassword(user, command.newPassword());
         tokenService.revokeAllRefreshTokens(updatedUser.getId());
 
-        applicationEventPublisher.publishEvent(
+        eventPublisher.publishEvent(
                 new PasswordResetConfirmedEvent(updatedUser.getFullName(), updatedUser.getEmail())
         );
     }

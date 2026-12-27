@@ -10,7 +10,7 @@ import java.util.Collections;
 import java.util.EnumSet;
 import java.util.Set;
 
-public class ParticipationSpecifications {
+public final class ParticipationSpecifications {
 
     private static final Set<EventStatus> LISTED_STATUSES = Collections.unmodifiableSet(
             EnumSet.of(EventStatus.PUBLISHED, EventStatus.FINISHED, EventStatus.CANCELLED));

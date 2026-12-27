@@ -4,9 +4,9 @@ import com.tgle.planner.clock.TestClock;
 import com.tgle.planner.core.errorhandling.ErrorCode;
 import com.tgle.planner.core.errorhandling.ErrorResponse;
 import com.tgle.planner.event.baseintegration.BaseEventControllerTest;
+import com.tgle.planner.event.domain.criteria.EventSortOption;
 import com.tgle.planner.event.domain.enums.EventEntryType;
 import com.tgle.planner.event.domain.enums.EventRole;
-import com.tgle.planner.event.domain.search.EventSortOption;
 import com.tgle.planner.event.factory.EventTestFactory;
 import com.tgle.planner.event.infrastructure.persistence.entity.EventDatesEmbeddable;
 import com.tgle.planner.event.infrastructure.persistence.entity.EventEntity;
@@ -53,7 +53,7 @@ public class PublicEventsGetControllerTest extends BaseEventControllerTest {
     }
 
     @Nested
-    class WhenFilteringPublishedPublicEvents {
+    class FilteringPublishedPublicEventsTests {
 
         @Nested
         class SearchFilterTests {
@@ -302,7 +302,7 @@ public class PublicEventsGetControllerTest extends BaseEventControllerTest {
     }
 
     @Nested
-    class WhenViewingPublicEvents {
+    class ViewingPublicEventsTests {
         private UserEntity participant;
         private EventEntity secondEvent;
         private EventEntity thirdEvent;

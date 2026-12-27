@@ -1,7 +1,7 @@
 package com.tgle.planner.user.infrastructure.persistence.specifications;
 
 import com.tgle.planner.shared.infrastructure.persistence.SearchPatterns;
-import com.tgle.planner.user.domain.search.UserSearchCriteria;
+import com.tgle.planner.user.domain.criteria.UserSearchCriteria;
 import com.tgle.planner.user.enums.ProfileVisibility;
 import com.tgle.planner.user.infrastructure.persistence.entity.UserEntity;
 import jakarta.persistence.criteria.CriteriaBuilder;

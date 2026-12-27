@@ -4,10 +4,10 @@ import com.tgle.planner.clock.TestClock;
 import com.tgle.planner.core.errorhandling.ErrorCode;
 import com.tgle.planner.core.errorhandling.ErrorResponse;
 import com.tgle.planner.event.baseintegration.BaseEventControllerTest;
+import com.tgle.planner.event.domain.criteria.EventSortOption;
 import com.tgle.planner.event.domain.enums.EventState;
 import com.tgle.planner.event.domain.enums.EventStatus;
 import com.tgle.planner.event.domain.enums.EventVisibility;
-import com.tgle.planner.event.domain.search.EventSortOption;
 import com.tgle.planner.event.factory.EventTestFactory;
 import com.tgle.planner.event.presentation.dto.response.EventSummaryResponse;
 import com.tgle.planner.event.presentation.dto.response.PublicEventSummaryResponse;
@@ -148,7 +148,7 @@ public class OrganizerEventsGetControllerTest extends BaseEventControllerTest {
     }
 
     @Nested
-    class WhenFilteringOrganizerEvents {
+    class FilteringOrganizerEventsTests {
 
         @Test
         void shouldReturnResultWhenFilteringByLocation() {

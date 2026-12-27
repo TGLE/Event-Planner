@@ -72,7 +72,7 @@ public class TicketTypeCreateControllerTest extends BaseTicketTypeControllerTest
     }
 
     @Nested
-    class WhenRequestIsInvalid {
+    class RequestIsInvalidTests {
 
         @BeforeEach
         void setUpTicketRequiredEvent() {
@@ -203,7 +203,7 @@ public class TicketTypeCreateControllerTest extends BaseTicketTypeControllerTest
     }
 
     @Nested
-    class WhenEventIsInvalidState {
+    class EventIsInvalidStateTests {
 
         @Test
         void shouldReturnConflictForFreeEvent() {
@@ -242,7 +242,7 @@ public class TicketTypeCreateControllerTest extends BaseTicketTypeControllerTest
     }
 
     @Nested
-    class WhenUserIsNotOrganizer {
+    class UserIsNotOrganizerTests {
 
         @BeforeEach
         void setUpOtherUser() {
@@ -254,7 +254,7 @@ public class TicketTypeCreateControllerTest extends BaseTicketTypeControllerTest
             event = eventJpaRepository.save(EventTestFactory.defaultBuilder(1L, organizer)
                     .entryType(EventEntryType.TICKET_REQUIRED).build());
 
-            EventTestAssertions.expectEventNotFound(createTicketType(createTicketTypeCreateRequest()));
+            ErrorTestAssertions.expectNotFound(createTicketType(createTicketTypeCreateRequest()), "Event");
         }
 
         @Test
@@ -262,7 +262,7 @@ public class TicketTypeCreateControllerTest extends BaseTicketTypeControllerTest
             event = eventJpaRepository.save(EventTestFactory.publishedBuilder(1L, organizer)
                     .entryType(EventEntryType.TICKET_REQUIRED).build());
 
-            EventTestAssertions.expectEventNotFound(createTicketType(createTicketTypeCreateRequest()));
+            ErrorTestAssertions.expectNotFound(createTicketType(createTicketTypeCreateRequest()), "Event");
         }
 
         @Test
@@ -275,8 +275,8 @@ public class TicketTypeCreateControllerTest extends BaseTicketTypeControllerTest
 
         @Test
         void shouldReturnNotFoundWhenEventDoesNotExist() {
-            EventTestAssertions.expectEventNotFound(createTicketType(
-                    createTicketTypeCreateRequest(), accessToken, 999999L));
+            ErrorTestAssertions.expectNotFound(createTicketType(
+                        createTicketTypeCreateRequest(), accessToken, 999999L), "Event");
         }
     }
 

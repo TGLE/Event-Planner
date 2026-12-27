@@ -2,7 +2,7 @@ package com.tgle.planner.participant.presentation;
 
 import com.tgle.planner.participant.application.projections.ParticipationSummary;
 import com.tgle.planner.participant.application.service.ParticipantService;
-import com.tgle.planner.participant.domain.search.ParticipationSearchCriteria;
+import com.tgle.planner.participant.domain.criteria.ParticipationSearchCriteria;
 import com.tgle.planner.participant.presentation.dto.request.ParticipationSearchRequest;
 import com.tgle.planner.participant.presentation.dto.response.ParticipationSummaryResponse;
 import com.tgle.planner.user.infrastructure.security.UserPrincipal;

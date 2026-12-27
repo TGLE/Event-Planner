@@ -6,7 +6,7 @@ import com.tgle.planner.user.application.projections.UserIdentity;
 import com.tgle.planner.user.application.projections.UserName;
 import com.tgle.planner.user.domain.User;
 import com.tgle.planner.user.domain.UserRepository;
-import com.tgle.planner.user.domain.search.UserSearchCriteria;
+import com.tgle.planner.user.domain.criteria.UserSearchCriteria;
 import com.tgle.planner.user.infrastructure.persistence.entity.UserEntity;
 import com.tgle.planner.user.infrastructure.persistence.mapper.UserPersistenceMapper;
 import com.tgle.planner.user.infrastructure.persistence.projections.PublicUserSummaryView;

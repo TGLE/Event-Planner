@@ -12,8 +12,7 @@ import lombok.Getter;
 
 import java.time.Duration;
 import java.time.Instant;
-import java.util.ArrayList;
-import java.util.List;
+import java.util.*;
 
 @Getter
 @EqualsAndHashCode(onlyExplicitlyIncluded = true)
@@ -184,6 +183,26 @@ public class Event {
                 .build();
     }
 
+    public Set<EventChange> changesFrom(Event last) {
+        Set<EventChange> changes = EnumSet.noneOf(EventChange.class);
+        if (!Objects.equals(title, last.title)) {
+            changes.add(EventChange.TITLE);
+        }
+        if (!Objects.equals(location, last.location)) {
+            changes.add(EventChange.LOCATION);
+        }
+        if (!Objects.equals(description, last.description)) {
+            changes.add(EventChange.DESCRIPTION);
+        }
+        if (!Objects.equals(startTime, last.startTime)) {
+            changes.add(EventChange.START_TIME);
+        }
+        if (!Objects.equals(endTime, last.endTime)) {
+            changes.add(EventChange.END_TIME);
+        }
+        return changes;
+    }
+
     public void ensureViewableBy(EventRole role) {
         if (role != EventRole.ORGANIZER && !isViewableBy(role)) {
             throw new EventNotViewableException("Event is not viewable");
@@ -270,20 +289,6 @@ public class Event {
         }
     }
 
-    private void ensureHasSpace(long joinedCount) {
-        if (!hasSpaceFor(joinedCount)) {
-            throw new ConflictException("The event is full");
-        }
-    }
-
-    private boolean isViewableBy(EventRole role) {
-        return isPubliclyVisible() || (role == EventRole.PARTICIPANT && isActive() && !isDraft());
-    }
-
-    private boolean hasSpaceFor(long joinedCount) {
-        return capacity.isUnlimited() || joinedCount < capacity.value();
-    }
-
     public boolean isOrganizer(Long userId) {
         return userId != null && userId.equals(organizerId);
     }
@@ -330,6 +335,20 @@ public class Event {
 
     public boolean isFree() {
         return entryType == EventEntryType.FREE;
+    }
+
+    private void ensureHasSpace(long joinedCount) {
+        if (!hasSpaceFor(joinedCount)) {
+            throw new ConflictException("The event is full");
+        }
+    }
+
+    private boolean isViewableBy(EventRole role) {
+        return isPubliclyVisible() || (role == EventRole.PARTICIPANT && isActive() && !isDraft());
+    }
+
+    private boolean hasSpaceFor(long joinedCount) {
+        return capacity.isUnlimited() || joinedCount < capacity.value();
     }
 
     private void ensureOnlyDescriptionChanges(EventUpdateData data) {

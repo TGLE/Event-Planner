@@ -1,12 +1,12 @@
 package com.tgle.planner.participant.application.service;
 
-import com.tgle.planner.event.domain.search.EventSortOption;
+import com.tgle.planner.event.domain.criteria.EventSortOption;
 import com.tgle.planner.participant.application.projections.ParticipantSummary;
 import com.tgle.planner.participant.application.projections.ParticipationSummary;
+import com.tgle.planner.participant.domain.criteria.ParticipationSearchCriteria;
 import com.tgle.planner.participant.domain.enums.ParticipantStatus;
 import com.tgle.planner.participant.domain.model.Participant;
 import com.tgle.planner.participant.domain.repository.ParticipantRepository;
-import com.tgle.planner.participant.domain.search.ParticipationSearchCriteria;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -64,6 +64,11 @@ public class ParticipantLookupService {
             return Set.of();
         }
         return participantRepository.findUserIdsByEventIdAndStatus(eventId, ParticipantStatus.JOINED, userIds);
+    }
+
+    @Transactional(readOnly = true)
+    public Set<Long> findJoinedUserIds(Long eventId) {
+        return participantRepository.findUserIdsByEventIdAndStatus(eventId, ParticipantStatus.JOINED);
     }
 
     @Transactional(readOnly = true)

@@ -3,9 +3,9 @@ package com.tgle.planner.invitation.integrationtest;
 import com.tgle.planner.event.factory.EventTestFactory;
 import com.tgle.planner.helpers.ErrorTestAssertions;
 import com.tgle.planner.helpers.EventTestAssertions;
-import com.tgle.planner.helpers.InvitationTestAssertions;
 import com.tgle.planner.invitation.baseintegration.BaseOrganizerInvitationControllerTest;
 import com.tgle.planner.invitation.factory.InvitationTestFactory;
+import com.tgle.planner.notification.domain.enums.NotificationType;
 import com.tgle.planner.participant.factory.ParticipantTestFactory;
 import com.tgle.planner.user.factory.UserTestFactory;
 import com.tgle.planner.user.infrastructure.persistence.entity.UserEntity;
@@ -19,7 +19,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 public class InvitationRevokeControllerTest extends BaseOrganizerInvitationControllerTest {
 
     @Nested
-    class WhenUserIsOrganizer {
+    class UserIsOrganizerTests {
 
         @BeforeEach
         void setUpPublishedPrivateEvent() {
@@ -38,6 +38,8 @@ public class InvitationRevokeControllerTest extends BaseOrganizerInvitationContr
             assertThat(invitationJpaRepository.findAll())
                     .singleElement()
                     .satisfies(invitation -> assertThat(invitation.getInvitee().getId()).isEqualTo(unaffectedUser.getId()));
+
+            assertInvitationNotification(user, NotificationType.INVITATION_REVOKED);
         }
 
         @Test
@@ -48,6 +50,7 @@ public class InvitationRevokeControllerTest extends BaseOrganizerInvitationContr
                     .expectStatus().isNoContent();
 
             assertThat(invitationJpaRepository.findAll()).isEmpty();
+            assertThat(awaitNotifications()).isEmpty();
         }
 
         @Test
@@ -55,36 +58,40 @@ public class InvitationRevokeControllerTest extends BaseOrganizerInvitationContr
             invitationJpaRepository.save(InvitationTestFactory.createAccepted(event, user));
 
             ErrorTestAssertions.expectConflict(revokeInvitation(), "Only pending invitations can be revoked");
+
+            assertThat(awaitNotifications()).isEmpty();
         }
 
         @Test
         void shouldReturnNotFoundWhenEventDoesNotExist() {
             invitationJpaRepository.save(InvitationTestFactory.createPending(event, user));
-            EventTestAssertions.expectEventNotFound(revokeInvitation(999999L, user.getPublicId()));
+            ErrorTestAssertions.expectNotFound(revokeInvitation(999999L, user.getPublicId()), "Event");
         }
 
         @Nested
-        class WhenUserDoesNotExist {
+        class UserDoesNotExistTests {
 
             @Test
             void shouldReturnNotFoundForUnknownUserPublicId() {
-                InvitationTestAssertions.expectInvitationNotFound(revokeInvitation(event.getPublicId(), 999999L));
+                ErrorTestAssertions.expectNotFound(revokeInvitation(event.getPublicId(), 999999L), "Invitation");
             }
 
             @Test
             void shouldReturnNotFoundForNonInvitedUser() {
-                InvitationTestAssertions.expectInvitationNotFound(revokeInvitation());
+                ErrorTestAssertions.expectNotFound(revokeInvitation(), "Invitation");
+
+                assertThat(awaitNotifications()).isEmpty();
             }
 
             @Test
             void shouldReturnNotFoundForOrganizer() {
-                InvitationTestAssertions.expectInvitationNotFound(revokeInvitation(event.getPublicId(), organizer.getPublicId()));
+                ErrorTestAssertions.expectNotFound(revokeInvitation(event.getPublicId(), organizer.getPublicId()), "Invitation");
             }
         }
     }
 
     @Nested
-    class WhenUserIsNotOrganizer {
+    class UserIsNotOrganizerTests {
 
         @BeforeEach
         void setUpOtherAccessToken() {
@@ -95,21 +102,21 @@ public class InvitationRevokeControllerTest extends BaseOrganizerInvitationContr
         void shouldReturnNotFoundForDraftEvent() {
             event = eventJpaRepository.save(EventTestFactory.createDefault(1L, organizer));
             invitationJpaRepository.save(InvitationTestFactory.createPending(event, user));
-            EventTestAssertions.expectEventNotFound(revokeInvitation());
+            ErrorTestAssertions.expectNotFound(revokeInvitation(), "Event");
         }
 
         @Test
         void shouldReturnNotFoundForDeletedEvent() {
             event = eventJpaRepository.save(EventTestFactory.createDeleted(1L, organizer));
             invitationJpaRepository.save(InvitationTestFactory.createPending(event, user));
-            EventTestAssertions.expectEventNotFound(revokeInvitation());
+            ErrorTestAssertions.expectNotFound(revokeInvitation(), "Event");
         }
 
         @Test
         void shouldReturnNotFoundForPublishedPrivateAsNonParticipant() {
             event = eventJpaRepository.save(EventTestFactory.createPublishedPrivate(1L, organizer));
             invitationJpaRepository.save(InvitationTestFactory.createPending(event, user));
-            EventTestAssertions.expectEventNotFound(revokeInvitation());
+            ErrorTestAssertions.expectNotFound(revokeInvitation(), "Event");
         }
 
         @Test
@@ -128,22 +135,20 @@ public class InvitationRevokeControllerTest extends BaseOrganizerInvitationContr
             assertThat(invitationJpaRepository.findAll())
                     .singleElement()
                     .satisfies(invitation -> assertThat(invitation.getInvitee().getId()).isEqualTo(user.getId()));
+
+            assertThat(awaitNotifications()).isEmpty();
         }
     }
 
     private RestTestClient.ResponseSpec revokeInvitation() {
-        return revokeInvitation(accessToken, user.getPublicId());
+        return revokeInvitation(user.getPublicId());
     }
 
-    private RestTestClient.ResponseSpec revokeInvitation(String accessToken, Long userPublicId) {
-        return revokeInvitation(accessToken, event.getPublicId(), userPublicId);
+    private RestTestClient.ResponseSpec revokeInvitation(Long userPublicId) {
+        return revokeInvitation(event.getPublicId(), userPublicId);
     }
 
     private RestTestClient.ResponseSpec revokeInvitation(Long eventPublicId, Long userPublicId) {
-        return revokeInvitation(accessToken, eventPublicId, userPublicId);
-    }
-
-    private RestTestClient.ResponseSpec revokeInvitation(String accessToken, Long eventPublicId, Long userPublicId) {
         return restTestClient.delete()
                 .uri(revokeInvitationPath(eventPublicId, userPublicId))
                 .headers(httpHeaders -> httpHeaders.setBearerAuth(accessToken))

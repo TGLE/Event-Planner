@@ -2,9 +2,9 @@ package com.tgle.planner.event.domain.repository;
 
 import com.tgle.planner.event.application.projections.EventSummary;
 import com.tgle.planner.event.application.projections.PublicEventSummary;
+import com.tgle.planner.event.domain.criteria.EventSearchCriteria;
+import com.tgle.planner.event.domain.criteria.PublicEventSearchCriteria;
 import com.tgle.planner.event.domain.model.Event;
-import com.tgle.planner.event.domain.search.EventSearchCriteria;
-import com.tgle.planner.event.domain.search.PublicEventSearchCriteria;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 

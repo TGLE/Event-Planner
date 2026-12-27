@@ -1,8 +1,8 @@
 package com.tgle.planner.event.infrastructure.persistence.specifications;
 
+import com.tgle.planner.event.domain.criteria.PublicEventSearchCriteria;
 import com.tgle.planner.event.domain.enums.EventStatus;
 import com.tgle.planner.event.domain.enums.EventVisibility;
-import com.tgle.planner.event.domain.search.PublicEventSearchCriteria;
 import com.tgle.planner.event.infrastructure.persistence.entity.EventEntity;
 import org.springframework.data.jpa.domain.Specification;
 

@@ -3,6 +3,8 @@ package com.tgle.planner.invitation.application.service;
 import com.tgle.planner.core.properties.InvitationProperties;
 import com.tgle.planner.event.domain.model.Event;
 import com.tgle.planner.invitation.application.dto.result.InviteeResult;
+import com.tgle.planner.invitation.application.event.InvitationCreatedEvent;
+import com.tgle.planner.invitation.application.event.InvitationRevokedEvent;
 import com.tgle.planner.invitation.domain.InviteContext;
 import com.tgle.planner.invitation.domain.enums.InviteeOutcome;
 import com.tgle.planner.invitation.domain.model.Invitation;
@@ -10,6 +12,7 @@ import com.tgle.planner.invitation.domain.repository.InvitationRepository;
 import com.tgle.planner.user.application.projections.UserIdentity;
 import lombok.RequiredArgsConstructor;
 import org.jspecify.annotations.Nullable;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -22,6 +25,7 @@ import java.util.List;
 public class InvitationManagementService {
 
     private final InvitationRepository invitationRepository;
+    private final ApplicationEventPublisher eventPublisher;
     private final InvitationProperties properties;
 
     @Transactional
@@ -47,6 +51,8 @@ public class InvitationManagementService {
         }
         if (!toSave.isEmpty()) {
             invitationRepository.saveAll(toSave);
+            toSave.forEach(invitation -> eventPublisher.publishEvent(new InvitationCreatedEvent(
+                    event.getPublicId(), event.getTitle(), invitation.getInviteeId())));
         }
         return results;
     }
@@ -59,9 +65,13 @@ public class InvitationManagementService {
         return invitationRepository.save(invitation.decline(now));
     }
 
-    public void revoke(Invitation invitation) {
+    public void revoke(Event event, Invitation invitation, Instant now) {
         invitation.ensureCanRevoke();
         invitationRepository.delete(invitation);
+        if (invitation.isActive(now)) {
+            eventPublisher.publishEvent(new InvitationRevokedEvent(
+                    event.getPublicId(), event.getTitle(), invitation.getInviteeId()));
+        }
     }
 
     private @Nullable InviteeOutcome skipReason(

@@ -4,7 +4,7 @@ import com.tgle.planner.ApiPaths;
 import com.tgle.planner.event.baseintegration.BaseEventControllerTest;
 import com.tgle.planner.event.factory.EventTestFactory;
 import com.tgle.planner.event.presentation.dto.response.PublicEventSummaryResponse;
-import com.tgle.planner.helpers.UserTestAssertions;
+import com.tgle.planner.helpers.ErrorTestAssertions;
 import com.tgle.planner.user.factory.UserTestFactory;
 import com.tgle.planner.user.infrastructure.persistence.entity.UserEntity;
 import com.tgle.planner.util.JsonPage;
@@ -166,13 +166,13 @@ public class UserEventsGetControllerTest extends BaseEventControllerTest {
 
         @Test
         void shouldReturnNotFoundForPrivateProfileAndNonOwnerViewer() {
-            UserTestAssertions.expectProfileNotFound(getUserEvents(organizer.getPublicId()));
+            ErrorTestAssertions.expectNotFound(getUserEvents(organizer.getPublicId()), "User");
         }
     }
 
     @Test
     void shouldReturnNotFoundWhenUserDoesNotExist() {
-        UserTestAssertions.expectProfileNotFound(getUserEvents(999999L));
+        ErrorTestAssertions.expectNotFound(getUserEvents(999999L), "User");
     }
 
     private RestTestClient.ResponseSpec getUserEvents(Long userPublicId, Object... queryParams) {

@@ -1,6 +1,7 @@
 package com.tgle.planner;
 
 import com.tgle.planner.helpers.AuthenticatedUser;
+import com.tgle.planner.notification.infrastructure.persistence.repository.NotificationJpaRepository;
 import com.tgle.planner.user.factory.UserTestFactory;
 import com.tgle.planner.user.infrastructure.persistence.entity.UserEntity;
 import com.tgle.planner.user.infrastructure.persistence.repository.UserJpaRepository;
@@ -13,9 +14,13 @@ public abstract class BaseControllerTest extends BaseIntegrationTest {
     protected UserJpaRepository userJpaRepository;
 
     @Autowired
+    protected NotificationJpaRepository notificationJpaRepository;
+
+    @Autowired
     protected JwtTestUtil jwtTestUtil;
 
     protected String accessToken;
+    protected UserEntity user;
 
     protected UserEntity signIn(Long publicId, String firstName, String lastName) {
         AuthenticatedUser authenticatedUser = createAuthenticatedUser(publicId, firstName, lastName);

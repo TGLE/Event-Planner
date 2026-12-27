@@ -3,7 +3,7 @@ package com.tgle.planner.user.presentation;
 import com.tgle.planner.user.application.projections.PublicUserSummary;
 import com.tgle.planner.user.application.service.UserService;
 import com.tgle.planner.user.domain.User;
-import com.tgle.planner.user.domain.search.UserSearchCriteria;
+import com.tgle.planner.user.domain.criteria.UserSearchCriteria;
 import com.tgle.planner.user.infrastructure.security.UserPrincipal;
 import com.tgle.planner.user.presentation.dto.request.UserSearchRequest;
 import com.tgle.planner.user.presentation.dto.response.PublicUserResponse;

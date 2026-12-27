@@ -1,7 +1,7 @@
 package com.tgle.planner.user.integrationtest;
 
 import com.tgle.planner.core.errorhandling.ErrorResponse;
-import com.tgle.planner.helpers.UserTestAssertions;
+import com.tgle.planner.helpers.ErrorTestAssertions;
 import com.tgle.planner.user.baseintegration.BaseUserControllerTest;
 import com.tgle.planner.user.factory.UserTestFactory;
 import com.tgle.planner.user.infrastructure.persistence.entity.UserEntity;
@@ -16,7 +16,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 public class UserProfileGetControllerTest extends BaseUserControllerTest {
 
     @Nested
-    class WhenProfileIsPublic {
+    class ProfileIsPublicTests {
         private UserEntity targetUser;
 
         @BeforeEach
@@ -76,7 +76,7 @@ public class UserProfileGetControllerTest extends BaseUserControllerTest {
     }
 
     @Nested
-    class WhenProfileIsPrivate {
+    class ProfileIsPrivateTests {
         private UserEntity targetUser;
 
         @BeforeEach
@@ -100,20 +100,20 @@ public class UserProfileGetControllerTest extends BaseUserControllerTest {
 
         @Test
         void shouldReturnNotFoundForAnonymousViewer() {
-            UserTestAssertions.expectProfileNotFound(getProfile(targetUser.getPublicId()));
+            ErrorTestAssertions.expectNotFound(getProfile(targetUser.getPublicId()), "User");
         }
 
         @Test
         void shouldReturnNotFoundForNonOwnerViewer() {
             String otherAccessToken = accessTokenFor(3L);
 
-            UserTestAssertions.expectProfileNotFound(getProfile(targetUser.getPublicId(), otherAccessToken));
+            ErrorTestAssertions.expectNotFound(getProfile(targetUser.getPublicId(), otherAccessToken), "User");
         }
     }
 
     @Test
     void shouldReturnNotFoundWhenUserDoesNotExist() {
-        UserTestAssertions.expectProfileNotFound(getProfile(999999L));
+        ErrorTestAssertions.expectNotFound(getProfile(999999L), "User");
     }
 
     @Test

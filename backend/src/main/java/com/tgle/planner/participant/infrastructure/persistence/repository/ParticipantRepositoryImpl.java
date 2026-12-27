@@ -65,6 +65,11 @@ public class ParticipantRepositoryImpl implements ParticipantRepository {
     }
 
     @Override
+    public Set<Long> findUserIdsByEventIdAndStatus(Long eventId, ParticipantStatus status) {
+        return participantJpaRepository.findUserIdsByEventIdAndStatus(eventId, status);
+    }
+
+    @Override
     public long countByEventIdAndStatus(Long eventId, ParticipantStatus status) {
         return participantJpaRepository.countByEventIdAndStatus(eventId, status);
     }

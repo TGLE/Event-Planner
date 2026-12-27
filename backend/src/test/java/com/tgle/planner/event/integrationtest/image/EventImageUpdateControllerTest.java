@@ -118,7 +118,7 @@ public class EventImageUpdateControllerTest extends BaseEventImageControllerTest
     }
 
     @Nested
-    class WhenImageIsInvalid {
+    class ImageIsInvalidTests {
 
         @BeforeEach
         void setUpEvent() {
@@ -214,7 +214,7 @@ public class EventImageUpdateControllerTest extends BaseEventImageControllerTest
     }
 
     @Nested
-    class WhenEventIsInvalidState {
+    class EventIsInvalidStateTests {
         private MultiValueMap<String, HttpEntity<?>> imageBody;
 
         @BeforeEach
@@ -275,7 +275,7 @@ public class EventImageUpdateControllerTest extends BaseEventImageControllerTest
     }
 
     @Nested
-    class WhenUserIsNotOrganizer {
+    class UserIsNotOrganizerTests {
         private String otherAccessToken;
         private MultiValueMap<String, HttpEntity<?>> imageBody;
 
@@ -289,21 +289,21 @@ public class EventImageUpdateControllerTest extends BaseEventImageControllerTest
         void shouldReturnNotFoundForDraftPrivate() {
             event = eventJpaRepository.save(EventTestFactory.createDefault(1L, organizer));
 
-            EventTestAssertions.expectEventNotFound(update(imageBody, otherAccessToken));
+            ErrorTestAssertions.expectNotFound(update(imageBody, otherAccessToken), "Event");
         }
 
         @Test
         void shouldReturnNotFoundForDraftPublic() {
             event = eventJpaRepository.save(EventTestFactory.createDraftPublic(1L, organizer));
 
-            EventTestAssertions.expectEventNotFound(update(imageBody, otherAccessToken));
+            ErrorTestAssertions.expectNotFound(update(imageBody, otherAccessToken), "Event");
         }
 
         @Test
         void shouldReturnNotFoundForPublishedPrivate() {
             event = eventJpaRepository.save(EventTestFactory.createPublishedPrivate(1L, organizer));
 
-            EventTestAssertions.expectEventNotFound(update(imageBody, otherAccessToken));
+            ErrorTestAssertions.expectNotFound(update(imageBody, otherAccessToken), "Event");
         }
 
         @Test
@@ -321,14 +321,14 @@ public class EventImageUpdateControllerTest extends BaseEventImageControllerTest
         participantJpaRepository.save(ParticipantTestFactory.createJoined(event, participant.user()));
         var imageBody = multipartImage(ImageTestFactory.createDefaultJpeg());
 
-        EventTestAssertions.expectEventNotFound(update(imageBody, participant.accessToken()));
+        ErrorTestAssertions.expectNotFound(update(imageBody, participant.accessToken()), "Event");
     }
 
     @Test
     void shouldReturnNotFoundWhenEventDoesNotExist() {
         var imageBody = multipartImage(ImageTestFactory.createDefaultJpeg());
 
-        EventTestAssertions.expectEventNotFound(update(imageBody, accessToken, 999999L));
+        ErrorTestAssertions.expectNotFound(update(imageBody, accessToken, 999999L), "Event");
     }
 
     private RestTestClient.ResponseSpec update(

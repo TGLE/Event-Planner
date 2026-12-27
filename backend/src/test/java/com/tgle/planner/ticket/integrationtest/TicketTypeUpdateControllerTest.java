@@ -7,7 +7,6 @@ import com.tgle.planner.event.factory.EventTestFactory;
 import com.tgle.planner.event.infrastructure.persistence.entity.EventEntity;
 import com.tgle.planner.helpers.ErrorTestAssertions;
 import com.tgle.planner.helpers.EventTestAssertions;
-import com.tgle.planner.helpers.TicketTypeTestAssertions;
 import com.tgle.planner.ticket.baseintegration.BaseTicketTypeControllerTest;
 import com.tgle.planner.ticket.domain.enums.TicketTypeStatus;
 import com.tgle.planner.ticket.factory.TicketTestFactory;
@@ -29,7 +28,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 public class TicketTypeUpdateControllerTest extends BaseTicketTypeControllerTest {
 
     @Nested
-    class WhenEventRequiresTicket {
+    class EventRequiresTicketTests {
 
         @BeforeEach
         void setUpActiveTicketType() {
@@ -195,7 +194,7 @@ public class TicketTypeUpdateControllerTest extends BaseTicketTypeControllerTest
     }
 
     @Nested
-    class WhenTicketIsActive {
+    class TicketIsActiveTests {
 
         @BeforeEach
         void setUpActiveTicket() {
@@ -257,7 +256,7 @@ public class TicketTypeUpdateControllerTest extends BaseTicketTypeControllerTest
     }
 
     @Nested
-    class WhenUpdatingCapacity {
+    class UpdatingCapacityTests {
 
         @BeforeEach
         void setUpTicketTypeWithCapacity() {
@@ -317,7 +316,7 @@ public class TicketTypeUpdateControllerTest extends BaseTicketTypeControllerTest
     }
 
     @Nested
-    class WhenEventIsInvalidState {
+    class EventIsInvalidStateTests {
 
         @Test
         void shouldReturnConflictForFreeEvent() {
@@ -360,7 +359,7 @@ public class TicketTypeUpdateControllerTest extends BaseTicketTypeControllerTest
     }
 
     @Nested
-    class WhenUserIsNotOrganizer {
+    class UserIsNotOrganizerTests {
 
         @BeforeEach
         void setUpOtherUser() {
@@ -373,7 +372,7 @@ public class TicketTypeUpdateControllerTest extends BaseTicketTypeControllerTest
                     .entryType(EventEntryType.TICKET_REQUIRED).build());
             ticketType = ticketTypeJpaRepository.save(TicketTypeTestFactory.createDefault(1L, event));
 
-            EventTestAssertions.expectEventNotFound(updateTicketType(createTicketTypeUpdateRequest()));
+            ErrorTestAssertions.expectNotFound(updateTicketType(createTicketTypeUpdateRequest()), "Event");
         }
 
         @Test
@@ -382,7 +381,7 @@ public class TicketTypeUpdateControllerTest extends BaseTicketTypeControllerTest
                     .entryType(EventEntryType.TICKET_REQUIRED).build());
             ticketType = ticketTypeJpaRepository.save(TicketTypeTestFactory.createDefault(1L, event));
 
-            EventTestAssertions.expectEventNotFound(updateTicketType(createTicketTypeUpdateRequest()));
+            ErrorTestAssertions.expectNotFound(updateTicketType(createTicketTypeUpdateRequest()), "Event");
         }
 
         @Test
@@ -399,8 +398,8 @@ public class TicketTypeUpdateControllerTest extends BaseTicketTypeControllerTest
             event = eventJpaRepository.save(EventTestFactory.defaultBuilder(1L, organizer)
                     .entryType(EventEntryType.TICKET_REQUIRED).build());
 
-            EventTestAssertions.expectEventNotFound(updateTicketType(
-                    createTicketTypeUpdateRequest(), accessToken, event.getPublicId(), 999999L));
+            ErrorTestAssertions.expectNotFound(updateTicketType(
+                        createTicketTypeUpdateRequest(), accessToken, event.getPublicId(), 999999L), "Event");
         }
     }
 
@@ -412,7 +411,7 @@ public class TicketTypeUpdateControllerTest extends BaseTicketTypeControllerTest
                 .entryType(EventEntryType.TICKET_REQUIRED).build());
         ticketType = ticketTypeJpaRepository.save(TicketTypeTestFactory.createDefault(1L, anotherEvent));
 
-        TicketTypeTestAssertions.expectTicketTypeNotFound(updateTicketType(createTicketTypeUpdateRequest()));
+        ErrorTestAssertions.expectNotFound(updateTicketType(createTicketTypeUpdateRequest()), "Ticket type");
     }
 
     @Test
@@ -420,8 +419,8 @@ public class TicketTypeUpdateControllerTest extends BaseTicketTypeControllerTest
         event = eventJpaRepository.save(EventTestFactory.defaultBuilder(1L, organizer)
                 .entryType(EventEntryType.TICKET_REQUIRED).build());
 
-        TicketTypeTestAssertions.expectTicketTypeNotFound(updateTicketType(
-                createTicketTypeUpdateRequest(), accessToken, event.getPublicId(), 999999L));
+        ErrorTestAssertions.expectNotFound(updateTicketType(
+                createTicketTypeUpdateRequest(), accessToken, event.getPublicId(), 999999L), "Ticket type");
     }
 
     private static TicketTypeUpdateRequest createTicketTypeUpdateRequest() {

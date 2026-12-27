@@ -1,7 +1,7 @@
 package com.tgle.planner.ticket.infrastructure.persistence.specifications;
 
+import com.tgle.planner.ticket.domain.criteria.TicketTypeSearchCriteria;
 import com.tgle.planner.ticket.domain.enums.TicketTypeStatus;
-import com.tgle.planner.ticket.domain.search.TicketTypeSearchCriteria;
 import com.tgle.planner.ticket.infrastructure.persistence.entity.TicketTypeEntity;
 import org.springframework.data.jpa.domain.Specification;
 

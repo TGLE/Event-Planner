@@ -3,9 +3,10 @@ package com.tgle.planner.invitation.infrastructure.persistence.repository;
 import com.tgle.planner.core.errorhandling.exception.ResourceNotFoundException;
 import com.tgle.planner.invitation.application.projections.ReceivedInvitationSummary;
 import com.tgle.planner.invitation.application.projections.SentInvitationSummary;
+import com.tgle.planner.invitation.domain.criteria.InvitationFilter;
+import com.tgle.planner.invitation.domain.enums.InvitationStatus;
 import com.tgle.planner.invitation.domain.model.Invitation;
 import com.tgle.planner.invitation.domain.repository.InvitationRepository;
-import com.tgle.planner.invitation.domain.search.InvitationFilter;
 import com.tgle.planner.invitation.infrastructure.persistence.entity.InvitationEntity;
 import com.tgle.planner.invitation.infrastructure.persistence.mapper.InvitationPersistenceMapper;
 import com.tgle.planner.invitation.infrastructure.persistence.projections.ReceivedInvitationSummaryView;
@@ -45,6 +46,11 @@ public class InvitationRepositoryImpl implements InvitationRepository {
     @Override
     public List<Invitation> findByEventIdAndInviteeIds(Long eventId, Collection<Long> inviteeIds) {
         return mapper.toDomainEntityList(invitationJpaRepository.findByEventIdAndInviteeIdIn(eventId, inviteeIds));
+    }
+
+    @Override
+    public Set<Long> findInviteeIdsByEventIdAndStatus(Long eventId, InvitationStatus status, Instant now) {
+        return invitationJpaRepository.findInviteeIdsByEventIdAndStatus(eventId, status, now);
     }
 
     @Override

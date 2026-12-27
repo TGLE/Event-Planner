@@ -1,10 +1,10 @@
 package com.tgle.planner.account.integrationtest;
 
-import com.tgle.planner.account.baseintegration.BaseAccountControllerTest;
 import com.tgle.planner.account.presentation.dto.request.AccountUpdateRequest;
 import com.tgle.planner.account.presentation.dto.response.AccountResponse;
 import com.tgle.planner.core.errorhandling.ErrorCode;
 import com.tgle.planner.core.errorhandling.ErrorResponse;
+import com.tgle.planner.user.baseintegration.BaseUserControllerTest;
 import com.tgle.planner.user.enums.ProfileVisibility;
 import com.tgle.planner.user.enums.Role;
 import org.junit.jupiter.api.Test;
@@ -16,7 +16,7 @@ import java.util.Map;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-public class AccountUpdateControllerTest extends BaseAccountControllerTest {
+public class AccountUpdateControllerTest extends BaseUserControllerTest {
 
     @Test
     void shouldReturnOkWhenRequestIsValid() {

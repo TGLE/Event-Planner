@@ -3,10 +3,11 @@ package com.tgle.planner.invitation.application.service;
 import com.tgle.planner.core.errorhandling.exception.ResourceNotFoundException;
 import com.tgle.planner.invitation.application.projections.ReceivedInvitationSummary;
 import com.tgle.planner.invitation.application.projections.SentInvitationSummary;
+import com.tgle.planner.invitation.domain.criteria.InvitationFilterCriteria;
+import com.tgle.planner.invitation.domain.criteria.InvitationSortOption;
+import com.tgle.planner.invitation.domain.enums.InvitationStatus;
 import com.tgle.planner.invitation.domain.model.Invitation;
 import com.tgle.planner.invitation.domain.repository.InvitationRepository;
-import com.tgle.planner.invitation.domain.search.InvitationFilterCriteria;
-import com.tgle.planner.invitation.domain.search.InvitationSortOption;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -18,6 +19,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.Instant;
 import java.util.Collection;
 import java.util.List;
+import java.util.Set;
 
 @Service
 @RequiredArgsConstructor
@@ -43,6 +45,11 @@ public class InvitationLookupService {
             return List.of();
         }
         return invitationRepository.findByEventIdAndInviteeIds(eventId, inviteeIds);
+    }
+
+    @Transactional(readOnly = true)
+    public Set<Long> findPendingInviteeIds(Long eventId, Instant now) {
+        return invitationRepository.findInviteeIdsByEventIdAndStatus(eventId, InvitationStatus.PENDING, now);
     }
 
     @Transactional(readOnly = true)

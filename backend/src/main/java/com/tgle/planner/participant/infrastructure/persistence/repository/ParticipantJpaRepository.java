@@ -44,6 +44,15 @@ public interface ParticipantJpaRepository extends JpaRepository<ParticipantEntit
             @Param("userIds") Collection<Long> userIds
     );
 
+    @Query("""
+        SELECT p.user.id FROM ParticipantEntity p
+        WHERE p.event.id = :eventId AND p.status = :status
+        """)
+    Set<Long> findUserIdsByEventIdAndStatus(
+            @Param("eventId") Long eventId,
+            @Param("status") ParticipantStatus status
+    );
+
     long countByEventIdAndStatus(Long eventId, ParticipantStatus status);
     boolean existsByEventIdAndUserIdAndStatus(Long eventId, Long userId, ParticipantStatus status);
 }

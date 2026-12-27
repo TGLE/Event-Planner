@@ -5,7 +5,6 @@ import com.tgle.planner.event.factory.EventTestFactory;
 import com.tgle.planner.event.infrastructure.persistence.entity.EventEntity;
 import com.tgle.planner.helpers.ErrorTestAssertions;
 import com.tgle.planner.helpers.EventTestAssertions;
-import com.tgle.planner.helpers.TicketTypeTestAssertions;
 import com.tgle.planner.ticket.baseintegration.BaseTicketTypeControllerTest;
 import com.tgle.planner.ticket.factory.TicketTestFactory;
 import com.tgle.planner.ticket.factory.TicketTypeTestFactory;
@@ -21,7 +20,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 public class TicketTypeDeleteControllerTest extends BaseTicketTypeControllerTest {
 
     @Nested
-    class WhenEventRequiresTicket {
+    class EventRequiresTicketTests {
 
         @BeforeEach
         void setUpTicketEvent() {
@@ -72,7 +71,7 @@ public class TicketTypeDeleteControllerTest extends BaseTicketTypeControllerTest
     }
 
     @Nested
-    class WhenEventIsInvalidState {
+    class EventIsInvalidStateTests {
 
         @Test
         void shouldReturnConflictForFreeEvent() {
@@ -115,7 +114,7 @@ public class TicketTypeDeleteControllerTest extends BaseTicketTypeControllerTest
     }
 
     @Nested
-    class WhenUserIsNotOrganizer {
+    class UserIsNotOrganizerTests {
 
         @BeforeEach
         void setUpOtherUser() {
@@ -128,7 +127,7 @@ public class TicketTypeDeleteControllerTest extends BaseTicketTypeControllerTest
                     .entryType(EventEntryType.TICKET_REQUIRED).build());
             ticketType = ticketTypeJpaRepository.save(TicketTypeTestFactory.createDefault(1L, event));
 
-            EventTestAssertions.expectEventNotFound(deleteTicketType());
+            ErrorTestAssertions.expectNotFound(deleteTicketType(), "Event");
         }
 
         @Test
@@ -137,7 +136,7 @@ public class TicketTypeDeleteControllerTest extends BaseTicketTypeControllerTest
                     .entryType(EventEntryType.TICKET_REQUIRED).build());
             ticketType = ticketTypeJpaRepository.save(TicketTypeTestFactory.createDefault(1L, event));
 
-            EventTestAssertions.expectEventNotFound(deleteTicketType());
+            ErrorTestAssertions.expectNotFound(deleteTicketType(), "Event");
         }
 
         @Test
@@ -154,7 +153,7 @@ public class TicketTypeDeleteControllerTest extends BaseTicketTypeControllerTest
             event = eventJpaRepository.save(EventTestFactory.defaultBuilder(1L, organizer)
                     .entryType(EventEntryType.TICKET_REQUIRED).build());
 
-            EventTestAssertions.expectEventNotFound(deleteTicketType(accessToken, event.getPublicId(), 999999L));
+            ErrorTestAssertions.expectNotFound(deleteTicketType(accessToken, event.getPublicId(), 999999L), "Event");
         }
     }
 
@@ -166,7 +165,7 @@ public class TicketTypeDeleteControllerTest extends BaseTicketTypeControllerTest
                 .entryType(EventEntryType.TICKET_REQUIRED).build());
         ticketType = ticketTypeJpaRepository.save(TicketTypeTestFactory.createDefault(1L, anotherEvent));
 
-        TicketTypeTestAssertions.expectTicketTypeNotFound(deleteTicketType());
+        ErrorTestAssertions.expectNotFound(deleteTicketType(), "Ticket type");
     }
 
     @Test
@@ -174,7 +173,7 @@ public class TicketTypeDeleteControllerTest extends BaseTicketTypeControllerTest
         event = eventJpaRepository.save(EventTestFactory.defaultBuilder(1L, organizer)
                 .entryType(EventEntryType.TICKET_REQUIRED).build());
 
-        TicketTypeTestAssertions.expectTicketTypeNotFound(deleteTicketType(accessToken, event.getPublicId(), 999999L));
+        ErrorTestAssertions.expectNotFound(deleteTicketType(accessToken, event.getPublicId(), 999999L), "Ticket type");
     }
 
     private RestTestClient.ResponseSpec deleteTicketType() {

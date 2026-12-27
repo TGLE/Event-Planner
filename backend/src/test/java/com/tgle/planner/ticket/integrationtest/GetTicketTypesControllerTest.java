@@ -3,7 +3,7 @@ package com.tgle.planner.ticket.integrationtest;
 import com.tgle.planner.event.domain.enums.EventEntryType;
 import com.tgle.planner.event.factory.EventTestFactory;
 import com.tgle.planner.event.infrastructure.persistence.entity.EventEntity;
-import com.tgle.planner.helpers.EventTestAssertions;
+import com.tgle.planner.helpers.ErrorTestAssertions;
 import com.tgle.planner.participant.factory.ParticipantTestFactory;
 import com.tgle.planner.participant.infrastructure.persistence.repository.ParticipantJpaRepository;
 import com.tgle.planner.ticket.baseintegration.BaseTicketTypeControllerTest;
@@ -31,7 +31,7 @@ public class GetTicketTypesControllerTest extends BaseTicketTypeControllerTest {
     private ParticipantJpaRepository participantJpaRepository;
 
     @Nested
-    class WhenEventIsPublishedPublic {
+    class EventIsPublishedPublicTests {
 
         @BeforeEach
         void setUpPublishedPublicEvent() {
@@ -81,7 +81,7 @@ public class GetTicketTypesControllerTest extends BaseTicketTypeControllerTest {
     }
 
     @Nested
-    class WhenUserIsVisitor {
+    class UserIsVisitorTests {
 
         @Test
         void shouldReturnResultForCancelledPublicEvent() {
@@ -121,7 +121,7 @@ public class GetTicketTypesControllerTest extends BaseTicketTypeControllerTest {
                     .entryType(EventEntryType.TICKET_REQUIRED).build());
             ticketTypeJpaRepository.save(TicketTypeTestFactory.createDefault(1L, event));
 
-            EventTestAssertions.expectEventNotFound(getTicketTypes());
+            ErrorTestAssertions.expectNotFound(getTicketTypes(), "Event");
         }
 
         @Test
@@ -130,7 +130,7 @@ public class GetTicketTypesControllerTest extends BaseTicketTypeControllerTest {
                     .entryType(EventEntryType.TICKET_REQUIRED).build());
             ticketTypeJpaRepository.save(TicketTypeTestFactory.createDefault(1L, event));
 
-            EventTestAssertions.expectEventNotFound(getTicketTypes());
+            ErrorTestAssertions.expectNotFound(getTicketTypes(), "Event");
         }
 
         @Test
@@ -139,7 +139,7 @@ public class GetTicketTypesControllerTest extends BaseTicketTypeControllerTest {
                     .entryType(EventEntryType.TICKET_REQUIRED).build());
             ticketTypeJpaRepository.save(TicketTypeTestFactory.createDefault(1L, event));
 
-            EventTestAssertions.expectEventNotFound(getTicketTypes());
+            ErrorTestAssertions.expectNotFound(getTicketTypes(), "Event");
         }
     }
 

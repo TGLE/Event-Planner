@@ -6,7 +6,6 @@ import com.tgle.planner.event.domain.enums.EventStatus;
 import com.tgle.planner.event.factory.EventTestFactory;
 import com.tgle.planner.event.infrastructure.persistence.entity.EventEntity;
 import com.tgle.planner.participant.baseintegration.BaseParticipantControllerTest;
-import com.tgle.planner.participant.domain.enums.ParticipantStatus;
 import com.tgle.planner.participant.factory.ParticipantTestFactory;
 import com.tgle.planner.participant.infrastructure.persistence.entity.ParticipantEntity;
 import com.tgle.planner.participant.presentation.dto.response.ParticipationSummaryResponse;
@@ -22,7 +21,8 @@ import org.springframework.test.web.servlet.client.RestTestClient;
 import java.time.Duration;
 import java.util.List;
 
-import static org.assertj.core.api.Assertions.*;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.tuple;
 
 public class UserParticipationGetControllerTest extends BaseParticipantControllerTest {
 

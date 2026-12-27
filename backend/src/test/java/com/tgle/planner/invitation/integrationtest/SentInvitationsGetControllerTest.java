@@ -3,6 +3,7 @@ package com.tgle.planner.invitation.integrationtest;
 import com.tgle.planner.core.errorhandling.ErrorCode;
 import com.tgle.planner.core.errorhandling.ErrorResponse;
 import com.tgle.planner.event.factory.EventTestFactory;
+import com.tgle.planner.helpers.ErrorTestAssertions;
 import com.tgle.planner.helpers.EventTestAssertions;
 import com.tgle.planner.invitation.baseintegration.BaseOrganizerInvitationControllerTest;
 import com.tgle.planner.invitation.domain.enums.InvitationStatus;
@@ -26,7 +27,7 @@ import static org.assertj.core.api.Assertions.from;
 public class SentInvitationsGetControllerTest extends BaseOrganizerInvitationControllerTest {
 
     @Nested
-    class WhenUserIsOrganizer {
+    class UserIsOrganizerTests {
 
         @BeforeEach
         void setUpPublishedPrivateEvent() {
@@ -152,12 +153,12 @@ public class SentInvitationsGetControllerTest extends BaseOrganizerInvitationCon
 
         @Test
         void shouldReturnNotFoundWhenEventDoesNotExist() {
-            EventTestAssertions.expectEventNotFound(getSentInvitations(999999L));
+            ErrorTestAssertions.expectNotFound(getSentInvitations(999999L), "Event");
         }
     }
 
     @Nested
-    class WhenUserIsNotOrganizer {
+    class UserIsNotOrganizerTests {
 
         @BeforeEach
         void setUpOtherAccessToken() {
@@ -168,21 +169,21 @@ public class SentInvitationsGetControllerTest extends BaseOrganizerInvitationCon
         void shouldReturnNotFoundForDraftEvent() {
             event = eventJpaRepository.save(EventTestFactory.createDefault(1L, organizer));
             invitationJpaRepository.save(InvitationTestFactory.createPending(event, user));
-            EventTestAssertions.expectEventNotFound(getSentInvitations());
+            ErrorTestAssertions.expectNotFound(getSentInvitations(), "Event");
         }
 
         @Test
         void shouldReturnNotFoundForDeletedEvent() {
             event = eventJpaRepository.save(EventTestFactory.createDeleted(1L, organizer));
             invitationJpaRepository.save(InvitationTestFactory.createPending(event, user));
-            EventTestAssertions.expectEventNotFound(getSentInvitations());
+            ErrorTestAssertions.expectNotFound(getSentInvitations(), "Event");
         }
 
         @Test
         void shouldReturnNotFoundForPublishedPrivateAsNonParticipant() {
             event = eventJpaRepository.save(EventTestFactory.createPublishedPrivate(1L, organizer));
             invitationJpaRepository.save(InvitationTestFactory.createPending(event, user));
-            EventTestAssertions.expectEventNotFound(getSentInvitations());
+            ErrorTestAssertions.expectNotFound(getSentInvitations(), "Event");
         }
 
         @Test

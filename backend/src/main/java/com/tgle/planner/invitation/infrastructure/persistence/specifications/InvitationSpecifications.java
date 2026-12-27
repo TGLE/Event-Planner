@@ -1,8 +1,8 @@
 package com.tgle.planner.invitation.infrastructure.persistence.specifications;
 
 import com.tgle.planner.event.domain.enums.EventState;
+import com.tgle.planner.invitation.domain.criteria.InvitationFilter;
 import com.tgle.planner.invitation.domain.enums.InvitationStatus;
-import com.tgle.planner.invitation.domain.search.InvitationFilter;
 import com.tgle.planner.invitation.infrastructure.persistence.entity.InvitationEntity;
 import org.springframework.data.jpa.domain.Specification;
 

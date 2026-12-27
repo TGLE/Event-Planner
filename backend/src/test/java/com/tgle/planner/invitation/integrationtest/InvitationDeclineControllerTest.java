@@ -2,8 +2,6 @@ package com.tgle.planner.invitation.integrationtest;
 
 import com.tgle.planner.event.factory.EventTestFactory;
 import com.tgle.planner.helpers.ErrorTestAssertions;
-import com.tgle.planner.helpers.EventTestAssertions;
-import com.tgle.planner.helpers.InvitationTestAssertions;
 import com.tgle.planner.invitation.baseintegration.BaseUserInvitationControllerTest;
 import com.tgle.planner.invitation.domain.enums.InvitationStatus;
 import com.tgle.planner.invitation.factory.InvitationTestFactory;
@@ -74,7 +72,7 @@ public class InvitationDeclineControllerTest extends BaseUserInvitationControlle
     void shouldReturnNotFoundWhenNoInvitation() {
         event = eventJpaRepository.save(EventTestFactory.createPublishedPrivate(1L, organizer));
 
-        InvitationTestAssertions.expectInvitationNotFound(decline());
+        ErrorTestAssertions.expectNotFound(decline(), "Invitation");
     }
 
     @Test
@@ -82,12 +80,12 @@ public class InvitationDeclineControllerTest extends BaseUserInvitationControlle
         event = eventJpaRepository.save(EventTestFactory.createDeletedPublishedPublic(1L, organizer));
         invitationJpaRepository.save(InvitationTestFactory.createPending(event, user));
 
-        EventTestAssertions.expectEventNotFound(decline());
+        ErrorTestAssertions.expectNotFound(decline(), "Event");
     }
 
     @Test
     void shouldReturnNotFoundWhenEventDoesNotExist() {
-        EventTestAssertions.expectEventNotFound(decline(accessToken, 999999L));
+        ErrorTestAssertions.expectNotFound(decline(accessToken, 999999L), "Event");
     }
 
     @Test

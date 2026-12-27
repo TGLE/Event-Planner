@@ -28,7 +28,7 @@ public class AccountService {
     private final PasswordService passwordService;
     private final TokenService tokenService;
     private final UserService userService;
-    private final ApplicationEventPublisher applicationEventPublisher;
+    private final ApplicationEventPublisher eventPublisher;
     private final AccountMapper mapper;
 
     @Transactional
@@ -39,7 +39,7 @@ public class AccountService {
         passwordService.validateNewPassword(user, newPassword);
         User updatedUser = userService.updateUserPassword(user, newPassword);
         tokenService.revokeAllRefreshTokens(updatedUser.getId());
-        applicationEventPublisher.publishEvent(
+        eventPublisher.publishEvent(
                 new PasswordChangeConfirmedEvent(updatedUser.getFullName(), updatedUser.getEmail())
         );
     }
@@ -52,7 +52,7 @@ public class AccountService {
         userService.ensureUniqueEmailAndNotTaken(user, newEmail);
         User updatedUser = userService.validateAndAdvanceCooldown(user, TokenType.EMAIL_CHANGE);
         String token = tokenService.issueEmailChangeToken(updatedUser.getId(), newEmail);
-        applicationEventPublisher.publishEvent(
+        eventPublisher.publishEvent(
                 new EmailChangeRequestedEvent(updatedUser.getFullName(), newEmail, token)
         );
     }
@@ -66,7 +66,7 @@ public class AccountService {
         String newEmail = (String) token.getPayload().get("pendingEmail");
         User updatedUser = userService.updateUserEmail(user, newEmail);
         tokenService.revokeAllRefreshTokens(updatedUser.getId());
-        applicationEventPublisher.publishEvent(
+        eventPublisher.publishEvent(
                 new EmailChangeConfirmedEvent(updatedUser.getFullName(), oldEmail, newEmail)
         );
     }

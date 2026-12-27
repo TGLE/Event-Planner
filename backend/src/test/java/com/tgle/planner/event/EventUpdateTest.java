@@ -33,7 +33,7 @@ public class EventUpdateTest {
         private Event event;
 
         @BeforeEach
-        void setUpPublishedEvent() {
+        void setUp() {
             event = publishedEvent();
         }
 

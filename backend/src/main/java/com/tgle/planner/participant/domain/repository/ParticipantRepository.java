@@ -19,6 +19,7 @@ public interface ParticipantRepository {
     Page<ParticipationSummary> findParticipation(Long userId, Pageable pageable);
     Set<Long> findEventIdsByUserIdAndStatus(Long userId, ParticipantStatus status, Collection<Long> eventIds);
     Set<Long> findUserIdsByEventIdAndStatus(Long eventId, ParticipantStatus status, Collection<Long> userIds);
+    Set<Long> findUserIdsByEventIdAndStatus(Long eventId, ParticipantStatus status);
     long countByEventIdAndStatus(Long eventId, ParticipantStatus status);
     boolean existsByEventIdAndUserIdAndStatus(Long eventId, Long userId, ParticipantStatus status);
     void delete(Participant participant);

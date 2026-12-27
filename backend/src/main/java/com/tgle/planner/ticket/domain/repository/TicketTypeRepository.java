@@ -1,7 +1,7 @@
 package com.tgle.planner.ticket.domain.repository;
 
+import com.tgle.planner.ticket.domain.criteria.TicketTypeSearchCriteria;
 import com.tgle.planner.ticket.domain.model.TicketType;
-import com.tgle.planner.ticket.domain.search.TicketTypeSearchCriteria;
 
 import java.util.List;
 import java.util.Optional;

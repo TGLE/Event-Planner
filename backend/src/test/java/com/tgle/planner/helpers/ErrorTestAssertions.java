@@ -18,11 +18,11 @@ public final class ErrorTestAssertions {
         );
     }
 
-    public static void expectNotFound(RestTestClient.ResponseSpec responseSpec, String expectedDetailMessage) {
+    public static void expectNotFound(RestTestClient.ResponseSpec responseSpec, String entityName) {
         expectErrorResponse(
                 responseSpec.expectStatus().isNotFound(),
                 ErrorCode.RESOURCE_NOT_FOUND,
-                expectedDetailMessage
+                entityName + " could not be found"
         );
     }
 

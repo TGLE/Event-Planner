@@ -6,14 +6,18 @@ import com.tgle.planner.event.domain.enums.EventStatus;
 import com.tgle.planner.event.domain.enums.EventVisibility;
 import com.tgle.planner.event.factory.EventTestFactory;
 import com.tgle.planner.event.presentation.dto.response.EventResponse;
-import com.tgle.planner.helpers.AuthenticatedUser;
 import com.tgle.planner.helpers.ErrorTestAssertions;
 import com.tgle.planner.helpers.EventTestAssertions;
+import com.tgle.planner.notification.domain.enums.NotificationType;
 import com.tgle.planner.participant.factory.ParticipantTestFactory;
+import com.tgle.planner.user.factory.UserTestFactory;
+import com.tgle.planner.user.infrastructure.persistence.entity.UserEntity;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.springframework.test.web.servlet.client.RestTestClient;
+
+import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -43,6 +47,8 @@ public class EventRestoreControllerTest extends BaseEventControllerTest {
                     assertThat(event.getState()).isEqualTo(EventState.ACTIVE);
                     assertThat(event.getDates()).isNull();
                 });
+
+        assertThat(awaitNotifications()).isEmpty();
     }
 
     @Test
@@ -75,24 +81,27 @@ public class EventRestoreControllerTest extends BaseEventControllerTest {
     @Test
     void shouldReturnConflictWhenEventIsNotDeleted() {
         event = eventJpaRepository.save(EventTestFactory.createDefault(1L, organizer));
+        user = userJpaRepository.save(UserTestFactory.createPrivateUser(2L, "Jane", "Doe"));
+        participantJpaRepository.save(ParticipantTestFactory.createJoined(event, user));
 
         ErrorTestAssertions.expectConflict(restore(), "Only deleted events can be restored");
+        assertThat(awaitNotifications()).isEmpty();
     }
 
     @Nested
-    class WhenUserIsNotOrganizer {
-        private String otherAccessToken;
+    class UserIsNotOrganizerTests {
 
         @BeforeEach
         void setUpOtherUser() {
-            otherAccessToken = accessTokenFor(2L);
+            user = userJpaRepository.save(UserTestFactory.createPrivateUser(2L, "Jane", "Doe"));
+            accessToken = accessTokenFor(user);
         }
 
         @Test
         void shouldReturnNotFoundForDeletedDraftPrivate() {
             event = eventJpaRepository.save(EventTestFactory.createDeleted(1L, organizer));
 
-            EventTestAssertions.expectEventNotFound(restore(otherAccessToken));
+            ErrorTestAssertions.expectNotFound(restore(), "Event");
         }
 
         @Test
@@ -101,7 +110,7 @@ public class EventRestoreControllerTest extends BaseEventControllerTest {
                     .state(EventState.DELETED)
                     .build());
 
-            EventTestAssertions.expectEventNotFound(restore(otherAccessToken));
+            ErrorTestAssertions.expectNotFound(restore(), "Event");
         }
 
         @Test
@@ -110,7 +119,7 @@ public class EventRestoreControllerTest extends BaseEventControllerTest {
                     .state(EventState.DELETED)
                     .build());
 
-            EventTestAssertions.expectEventNotFound(restore(otherAccessToken));
+            ErrorTestAssertions.expectNotFound(restore(), "Event");
         }
 
         @Test
@@ -119,33 +128,52 @@ public class EventRestoreControllerTest extends BaseEventControllerTest {
                     .state(EventState.DELETED)
                     .build());
 
-            EventTestAssertions.expectEventNotFound(restore(otherAccessToken));
+            ErrorTestAssertions.expectNotFound(restore(), "Event");
+        }
+
+        @Test
+        void shouldReturnNotFoundWhenUserIsJoinedParticipant() {
+            event = eventJpaRepository.save(EventTestFactory.createPublishedPrivate(1L, organizer));
+            participantJpaRepository.save(ParticipantTestFactory.createJoined(event, user));
+
+            EventTestAssertions.expectEventForbidden(restore());
+            assertThat(awaitNotifications()).isEmpty();
         }
     }
 
     @Test
-    void shouldReturnNotFoundWhenUserIsJoinedParticipant() {
-        event = eventJpaRepository.save(EventTestFactory.createDefault(1L, organizer));
-        AuthenticatedUser participant = createAuthenticatedUser(2L, "Jane", "Doe");
-        participantJpaRepository.save(ParticipantTestFactory.createJoined(event, participant.user()));
-
-        EventTestAssertions.expectEventNotFound(restore(participant.accessToken()));
+    void shouldReturnNotFoundWhenEventDoesNotExist() {
+        ErrorTestAssertions.expectNotFound(restore(999999L), "Event");
     }
 
     @Test
-    void shouldReturnNotFoundWhenEventDoesNotExist() {
-        EventTestAssertions.expectEventNotFound(restore(accessToken, 999999L));
+    void shouldReturnOkWhenOnlyNotifyingJoinedParticipants() {
+        event = eventJpaRepository.save(EventTestFactory.createDeleted(1L, organizer));
+
+        UserEntity firstRecipient = userJpaRepository.save(UserTestFactory.createPrivateUser(2L, "Jane", "Doe"));
+        UserEntity secondRecipient = userJpaRepository.save(UserTestFactory.createPrivateUser(3L, "John", "Smith"));
+        UserEntity removedRecipient = userJpaRepository.save(UserTestFactory.createPrivateUser(4L, "John", "Pork"));
+
+        participantJpaRepository.saveAll(List.of(
+                ParticipantTestFactory.createJoined(event, firstRecipient),
+                ParticipantTestFactory.createJoined(event, secondRecipient),
+                ParticipantTestFactory.createRemoved(event, removedRecipient)
+        ));
+
+        restore().expectStatus().isOk();
+
+        assertEventNotifications(
+                NotificationType.EVENT_RESTORED,
+                List.of(firstRecipient, secondRecipient),
+                List.of(organizer, removedRecipient)
+        );
     }
 
     private RestTestClient.ResponseSpec restore() {
-        return restore(accessToken);
+        return restore(event.getPublicId());
     }
 
-    private RestTestClient.ResponseSpec restore(String accessToken) {
-        return restore(accessToken, event.getPublicId());
-    }
-
-    private RestTestClient.ResponseSpec restore(String accessToken, Long publicId) {
+    private RestTestClient.ResponseSpec restore(Long publicId) {
         return restTestClient.post()
                 .uri(restoreEventPath(publicId))
                 .headers(httpHeaders -> httpHeaders.setBearerAuth(accessToken))

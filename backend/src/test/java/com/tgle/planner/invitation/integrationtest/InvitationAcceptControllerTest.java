@@ -6,9 +6,6 @@ import com.tgle.planner.event.domain.enums.EventEntryType;
 import com.tgle.planner.event.factory.EventTestFactory;
 import com.tgle.planner.event.infrastructure.persistence.entity.EventEntity;
 import com.tgle.planner.helpers.ErrorTestAssertions;
-import com.tgle.planner.helpers.EventTestAssertions;
-import com.tgle.planner.helpers.InvitationTestAssertions;
-import com.tgle.planner.helpers.TicketTypeTestAssertions;
 import com.tgle.planner.invitation.baseintegration.BaseUserInvitationControllerTest;
 import com.tgle.planner.invitation.domain.enums.InvitationStatus;
 import com.tgle.planner.invitation.factory.InvitationTestFactory;
@@ -20,15 +17,11 @@ import com.tgle.planner.ticket.domain.enums.TicketStatus;
 import com.tgle.planner.ticket.factory.TicketTestFactory;
 import com.tgle.planner.ticket.factory.TicketTypeTestFactory;
 import com.tgle.planner.ticket.infrastructure.persistence.entity.TicketEntity;
-import com.tgle.planner.ticket.infrastructure.persistence.entity.TicketTypeEntity;
-import com.tgle.planner.ticket.infrastructure.persistence.repository.TicketJpaRepository;
-import com.tgle.planner.ticket.infrastructure.persistence.repository.TicketTypeJpaRepository;
 import com.tgle.planner.user.factory.UserTestFactory;
 import com.tgle.planner.user.infrastructure.persistence.entity.UserEntity;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.client.RestTestClient;
@@ -37,16 +30,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 public class InvitationAcceptControllerTest extends BaseUserInvitationControllerTest {
 
-    @Autowired
-    private TicketTypeJpaRepository ticketTypeJpaRepository;
-
-    @Autowired
-    private TicketJpaRepository ticketJpaRepository;
-
-    private TicketTypeEntity ticketType;
-
     @Nested
-    class WhenEventIsFree {
+    class EventIsFreeTests {
 
         @BeforeEach
         void setUpFreeEventAndInvite() {
@@ -81,6 +66,8 @@ public class InvitationAcceptControllerTest extends BaseUserInvitationController
                         assertThat(ticket.getCheckInToken()).isNotNull();
                         assertThat(ticket.getCheckedInAt()).isNull();
                     });
+
+            assertThat(awaitNotifications()).isEmpty();
         }
 
         @Test
@@ -102,7 +89,7 @@ public class InvitationAcceptControllerTest extends BaseUserInvitationController
     }
 
     @Nested
-    class WhenEventIsTicketed {
+    class EventIsTicketedTests {
 
         @BeforeEach
         void setUpTicketedEventAndInvite() {
@@ -140,6 +127,8 @@ public class InvitationAcceptControllerTest extends BaseUserInvitationController
                         assertThat(ticket.getCheckInToken()).isNotNull();
                         assertThat(ticket.getCheckedInAt()).isNull();
                     });
+
+            assertTicketPurchaseNotification(ticketType);
         }
 
         @Test
@@ -225,7 +214,7 @@ public class InvitationAcceptControllerTest extends BaseUserInvitationController
                     .entryType(EventEntryType.TICKET_REQUIRED).build());
             ticketType = ticketTypeJpaRepository.save(TicketTypeTestFactory.createDefault(1L, newEvent));
 
-            TicketTypeTestAssertions.expectTicketTypeNotFound(acceptInvitation(ticketPurchaseRequest().build()));
+            ErrorTestAssertions.expectNotFound(acceptInvitation(ticketPurchaseRequest().build()), "Ticket type");
 
             assertThat(participantJpaRepository.findAll()).isEmpty();
             assertThat(ticketJpaRepository.findAll()).isEmpty();
@@ -294,7 +283,7 @@ public class InvitationAcceptControllerTest extends BaseUserInvitationController
     void shouldReturnNotFoundWhenNoInvitation() {
         event = eventJpaRepository.save(EventTestFactory.createPublishedPrivate(1L, organizer));
 
-        InvitationTestAssertions.expectInvitationNotFound(acceptInvitation());
+        ErrorTestAssertions.expectNotFound(acceptInvitation(), "Invitation");
     }
 
     @Test
@@ -302,12 +291,12 @@ public class InvitationAcceptControllerTest extends BaseUserInvitationController
         event = eventJpaRepository.save(EventTestFactory.createDeletedPublishedPublic(1L, organizer));
         invitationJpaRepository.save(InvitationTestFactory.createPending(event, user));
 
-        EventTestAssertions.expectEventNotFound(acceptInvitation());
+        ErrorTestAssertions.expectNotFound(acceptInvitation(), "Event");
     }
 
     @Test
     void shouldReturnNotFoundWhenEventDoesNotExist() {
-        EventTestAssertions.expectEventNotFound(acceptInvitation(999999L, null));
+        ErrorTestAssertions.expectNotFound(acceptInvitation(999999L, null), "Event");
     }
 
     @Test
@@ -332,6 +321,8 @@ public class InvitationAcceptControllerTest extends BaseUserInvitationController
         invitationJpaRepository.save(InvitationTestFactory.createExpired(event, user));
 
         ErrorTestAssertions.expectConflict(acceptInvitation(), "Invitation has expired");
+
+        assertThat(awaitNotifications()).isEmpty();
     }
 
     @Test
@@ -369,10 +360,6 @@ public class InvitationAcceptControllerTest extends BaseUserInvitationController
     }
 
     private RestTestClient.ResponseSpec acceptInvitation(Long eventPublicId, Object body) {
-        return acceptInvitation(accessToken, eventPublicId, body);
-    }
-
-    private RestTestClient.ResponseSpec acceptInvitation(String accessToken, Long eventPublicId, Object body) {
         RestTestClient.RequestBodySpec spec = restTestClient.post()
                 .uri(acceptPath(eventPublicId))
                 .headers(headers -> headers.setBearerAuth(accessToken));

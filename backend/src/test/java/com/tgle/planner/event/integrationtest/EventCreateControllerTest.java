@@ -71,7 +71,7 @@ public class EventCreateControllerTest extends BaseEventControllerTest {
     }
 
     @Nested
-    class WhenCreatingEventTitles {
+    class CreatingEventTitlesTests {
 
         @Test
         void shouldReturnOkWhenOnlyTitleIsProvided() {
@@ -140,7 +140,7 @@ public class EventCreateControllerTest extends BaseEventControllerTest {
     }
 
     @Nested
-    class WhenCreatingEventTimes {
+    class CreatingEventTimesTest {
 
         @Test
         void shouldReturnBadRequestWhenTimeRangeIsInvalid() {

@@ -4,8 +4,6 @@ import com.tgle.planner.clock.TestClock;
 import com.tgle.planner.event.domain.enums.EventEntryType;
 import com.tgle.planner.event.factory.EventTestFactory;
 import com.tgle.planner.helpers.ErrorTestAssertions;
-import com.tgle.planner.helpers.EventTestAssertions;
-import com.tgle.planner.helpers.ParticipantTestAssertions;
 import com.tgle.planner.participant.baseintegration.BaseParticipantControllerTest;
 import com.tgle.planner.participant.domain.enums.ParticipantStatus;
 import com.tgle.planner.participant.factory.ParticipantTestFactory;
@@ -14,15 +12,11 @@ import com.tgle.planner.ticket.domain.enums.TicketStatus;
 import com.tgle.planner.ticket.factory.TicketTestFactory;
 import com.tgle.planner.ticket.factory.TicketTypeTestFactory;
 import com.tgle.planner.ticket.infrastructure.persistence.entity.TicketEntity;
-import com.tgle.planner.ticket.infrastructure.persistence.entity.TicketTypeEntity;
-import com.tgle.planner.ticket.infrastructure.persistence.repository.TicketJpaRepository;
-import com.tgle.planner.ticket.infrastructure.persistence.repository.TicketTypeJpaRepository;
 import com.tgle.planner.user.factory.UserTestFactory;
 import com.tgle.planner.user.infrastructure.persistence.entity.UserEntity;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.client.RestTestClient;
 
@@ -31,15 +25,6 @@ import java.util.List;
 import static org.assertj.core.api.Assertions.assertThat;
 
 public class ParticipantLeaveControllerTest extends BaseParticipantControllerTest {
-
-    @Autowired
-    private TicketTypeJpaRepository ticketTypeJpaRepository;
-
-    @Autowired
-    private TicketJpaRepository ticketJpaRepository;
-
-    private TicketTypeEntity ticketType;
-    private TicketEntity ticket;
 
     @Nested
     class FreeEventTests {
@@ -222,7 +207,7 @@ public class ParticipantLeaveControllerTest extends BaseParticipantControllerTes
         @Test
         void shouldReturnNotFoundWhenLeavingPublishedPublicEventAsNonParticipant() {
             ticketJpaRepository.save(TicketTestFactory.createVoid(event, user, null, "token", TestClock.DEFAULT_NOW));
-            ParticipantTestAssertions.expectParticipantNotFound(leaveEvent());
+            ErrorTestAssertions.expectNotFound(leaveEvent(), "Participant");
 
             assertNoParticipantCreated();
             assertThat(ticketJpaRepository.findByEventIdAndUserId(event.getId(), user.getId()))
@@ -235,7 +220,7 @@ public class ParticipantLeaveControllerTest extends BaseParticipantControllerTes
             participantJpaRepository.save(ParticipantTestFactory.createRemoved(event, user));
             ticketJpaRepository.save(TicketTestFactory.createVoid(event, user, null, "token", TestClock.DEFAULT_NOW));
 
-            ParticipantTestAssertions.expectParticipantNotFound(leaveEvent());
+            ErrorTestAssertions.expectNotFound(leaveEvent(), "Participant");
 
             assertParticipantStatus(event, user, ParticipantStatus.REMOVED);
             assertThat(ticketJpaRepository.findByEventIdAndUserId(event.getId(), user.getId()))
@@ -248,7 +233,7 @@ public class ParticipantLeaveControllerTest extends BaseParticipantControllerTes
             participantJpaRepository.save(ParticipantTestFactory.createJoined(event, organizer));
             ticketJpaRepository.save(TicketTestFactory.createActive(event, user, null, "token", TestClock.DEFAULT_NOW));
 
-            ParticipantTestAssertions.expectParticipantNotFound(leaveEvent());
+            ErrorTestAssertions.expectNotFound(leaveEvent(), "Participant");
 
             assertParticipantStatus(event, organizer, ParticipantStatus.JOINED);
             assertThat(ticketJpaRepository.findByEventIdAndUserId(event.getId(), user.getId()))
@@ -258,7 +243,7 @@ public class ParticipantLeaveControllerTest extends BaseParticipantControllerTes
     }
 
     @Nested
-    class WhenEventIsInvalidState {
+    class EventIsInvalidStateTests {
 
         @Test
         void shouldReturnNotFoundWhenLeavingDraftEvent() {
@@ -267,7 +252,7 @@ public class ParticipantLeaveControllerTest extends BaseParticipantControllerTes
             ticketType = ticketTypeJpaRepository.save(TicketTypeTestFactory.createDefault(1L, event));
             ticketJpaRepository.save(TicketTestFactory.createActive(event, user, ticketType, "token"));
 
-            EventTestAssertions.expectEventNotFound(leaveEvent());
+            ErrorTestAssertions.expectNotFound(leaveEvent(), "Event");
 
             assertParticipantStatus(event, user, ParticipantStatus.JOINED);
         }
@@ -279,14 +264,14 @@ public class ParticipantLeaveControllerTest extends BaseParticipantControllerTes
             ticketType = ticketTypeJpaRepository.save(TicketTypeTestFactory.createDefault(1L, event));
             ticketJpaRepository.save(TicketTestFactory.createActive(event, user, ticketType, "token"));
 
-            EventTestAssertions.expectEventNotFound(leaveEvent());
+            ErrorTestAssertions.expectNotFound(leaveEvent(), "Event");
 
             assertParticipantStatus(event, user, ParticipantStatus.JOINED);
         }
 
         @Test
         void shouldReturnNotFoundWhenEventDoesNotExist() {
-            EventTestAssertions.expectEventNotFound(leaveEvent(accessToken, 999999L));
+            ErrorTestAssertions.expectNotFound(leaveEvent(accessToken, 999999L), "Event");
         }
     }
 
