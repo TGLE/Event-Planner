@@ -8,6 +8,12 @@ import java.time.Duration;
 @ConfigurationProperties(prefix = "application.backend.invitation")
 public record InvitationProperties(
         @DefaultValue("7d")
-        Duration ttl
+        Duration ttl,
+
+        @DefaultValue("14d")
+        Duration retention,
+
+        @DefaultValue("0 15 3 * * *")
+        String cleanupCron
 ) {
 }

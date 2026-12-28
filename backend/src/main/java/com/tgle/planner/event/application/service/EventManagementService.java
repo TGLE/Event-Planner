@@ -13,6 +13,8 @@ import com.tgle.planner.event.domain.SnowflakeIdGenerator;
 import com.tgle.planner.event.domain.data.EventCreateData;
 import com.tgle.planner.event.domain.data.EventUpdateData;
 import com.tgle.planner.event.domain.enums.EventChange;
+import com.tgle.planner.event.domain.enums.EventState;
+import com.tgle.planner.event.domain.enums.EventStatus;
 import com.tgle.planner.event.domain.model.Event;
 import com.tgle.planner.event.domain.repository.EventRepository;
 import com.tgle.planner.image.application.ImageService;
@@ -94,6 +96,11 @@ public class EventManagementService {
         Event saved = eventRepository.save(deletedEvent);
         eventPublisher.publishEvent(new EventDeletedEvent(saved.getId(), saved.getPublicId(), saved.getTitle()));
         return saved;
+    }
+
+    @Transactional
+    public int finishExpiredEvents(Instant now) {
+        return eventRepository.finishExpiredEvents(EventStatus.FINISHED, EventStatus.PUBLISHED, EventState.ACTIVE, now);
     }
 
     @Transactional

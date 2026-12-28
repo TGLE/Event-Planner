@@ -5,6 +5,8 @@ import com.tgle.planner.event.application.projections.EventSummary;
 import com.tgle.planner.event.application.projections.PublicEventSummary;
 import com.tgle.planner.event.domain.criteria.EventSearchCriteria;
 import com.tgle.planner.event.domain.criteria.PublicEventSearchCriteria;
+import com.tgle.planner.event.domain.enums.EventState;
+import com.tgle.planner.event.domain.enums.EventStatus;
 import com.tgle.planner.event.domain.model.Event;
 import com.tgle.planner.event.domain.repository.EventRepository;
 import com.tgle.planner.event.infrastructure.persistence.entity.EventEntity;
@@ -19,6 +21,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Repository;
 
+import java.time.Instant;
 import java.util.*;
 import java.util.function.Function;
 import java.util.stream.Collectors;
@@ -75,6 +78,13 @@ public class EventRepositoryImpl implements EventRepository {
                 .as(PublicEventSummaryView.class)
                 .page(pageable))
                 .map(mapper::toSummary);
+    }
+
+    @Override
+    public int finishExpiredEvents(
+            EventStatus finishedStatus, EventStatus publishedStatus, EventState state, Instant now
+    ) {
+        return eventJpaRepository.finishExpiredEvents(finishedStatus, publishedStatus, state, now);
     }
 
     @Override

@@ -67,6 +67,11 @@ public class NotificationRepositoryImpl implements NotificationRepository {
     }
 
     @Override
+    public int deleteOldNotifications(Instant readNow, Instant undreadNow) {
+        return notificationJpaRepository.deleteOldNotifications(readNow, undreadNow);
+    }
+
+    @Override
     public Notification save(Notification notification) {
         if (notification.getId() == null) {
             NotificationEntity entity = mapper.toJpaEntity(notification);

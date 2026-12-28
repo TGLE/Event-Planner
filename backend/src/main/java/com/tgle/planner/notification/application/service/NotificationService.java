@@ -42,4 +42,9 @@ public class NotificationService {
     public long getUnreadCount(Long userId) {
         return notificationLookupService.countUnread(userId);
     }
+
+    @Transactional
+    public int cleanupOldNotifications() {
+        return notificationManagementService.cleanupOldNotifications(Instant.now(clock));
+    }
 }

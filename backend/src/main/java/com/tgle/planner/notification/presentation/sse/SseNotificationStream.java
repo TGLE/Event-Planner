@@ -1,6 +1,6 @@
 package com.tgle.planner.notification.presentation.sse;
 
-import com.tgle.planner.core.properties.NotificationProperties;
+import com.tgle.planner.core.properties.NotificationStreamProperties;
 import com.tgle.planner.notification.application.port.NotificationStream;
 import com.tgle.planner.notification.application.projections.NotificationSummary;
 import com.tgle.planner.notification.domain.Notification;
@@ -35,7 +35,7 @@ public class SseNotificationStream implements NotificationStream {
 
     private final Map<Long, Deque<SseEmitter>> emitters = new ConcurrentHashMap<>();
     private final Executor heartbeatExecutor = Executors.newVirtualThreadPerTaskExecutor();
-    private final NotificationProperties properties;
+    private final NotificationStreamProperties properties;
     private final NotificationMapper mapper;
 
     @Override

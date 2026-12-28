@@ -24,7 +24,7 @@ public class TicketNotificationListenerTest {
     private final Set<Long> failingRecipientIds = new HashSet<>();
 
     private final NotificationManagementService notificationManagementService =
-            new NotificationManagementService(null, null, null) {
+            new NotificationManagementService(null, null, null, null) {
                 public List<Notification> create(Collection<Long> recipientIds, NotificationData data) {
                     if (!Collections.disjoint(recipientIds, failingRecipientIds)) {
                         throw new RuntimeException("Failed to save notifications");

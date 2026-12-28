@@ -81,6 +81,11 @@ public class InvitationRepositoryImpl implements InvitationRepository {
     }
 
     @Override
+    public int deleteOldInvitations(InvitationStatus pendingStatus, InvitationStatus declinedStatus, Instant now) {
+        return invitationJpaRepository.deleteOldInvitations(pendingStatus, declinedStatus, now);
+    }
+
+    @Override
     public Invitation save(Invitation invitation) {
         if (invitation.getId() == null) {
             InvitationEntity entity = mapper.toJpaEntity(invitation);

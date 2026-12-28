@@ -57,21 +57,30 @@ security:
       expiration: ${PASSWORD_RESET_VERIFIED_EXPIRATION:5m}
       cookie-name: password-reset-token
     token-cleanup:
-      cleanup-cron: ${CLEANUP_CRON:0 0 3 * * *}
+      cleanup-cron: "0 0 3 * * *"
 
 application:
   name: planner
   backend:
     mail:
       sender: supportEP@gmail.com
-    invitation:
-      ttl: 7d
+    event:
+      finish-interval: 1m
+      finish-initial-delay: 30s
     check-in:
       lead: 2h
+    invitation:
+      ttl: 7d
+      retention: 14d
+      cleanup-cron: "0 15 3 * * *"
     notification:
-      sse-timeout: 30m
-      max-connections-per-user: 5
-      heartbeat-interval: 25s
+      read-retention: 30d
+      unread-retention: 90d
+      cleanup-cron: "0 30 3 * * *"
+      stream:
+        sse-timeout: 30m
+        max-connections-per-user: 5
+        heartbeat-interval: 25s
     storage:
       base-directory: /app/uploads/events
       event-image:

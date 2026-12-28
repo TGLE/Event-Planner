@@ -15,6 +15,7 @@ public interface NotificationRepository {
     Page<NotificationSummary> findNotifications(Long recipientId, NotificationReadFilter filter, Pageable pageable);
     long countUnread(Long recipientId);
     void markAllRead(Long recipientId, Instant now);
+    int deleteOldNotifications(Instant readNow, Instant undreadNow);
     Notification save(Notification notification);
     List<Notification> saveAll(List<Notification> notifications);
 }

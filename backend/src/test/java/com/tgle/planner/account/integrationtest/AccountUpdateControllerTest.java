@@ -44,11 +44,11 @@ public class AccountUpdateControllerTest extends BaseUserControllerTest {
                 });
 
         assertThat(userJpaRepository.findById(user.getId()))
-                .hasValueSatisfying(user -> {
-                    assertThat(user.getFirstName()).isEqualTo(updatedFirstName);
-                    assertThat(user.getLastName()).isEqualTo(updatedLastName);
-                    assertThat(user.getVisibility()).isEqualTo(updatedVisibility);
-                    assertThat(user.getEmail()).isEqualTo(originalEmail);
+                .hasValueSatisfying(saved -> {
+                    assertThat(saved.getFirstName()).isEqualTo(updatedFirstName);
+                    assertThat(saved.getLastName()).isEqualTo(updatedLastName);
+                    assertThat(saved.getVisibility()).isEqualTo(updatedVisibility);
+                    assertThat(saved.getEmail()).isEqualTo(originalEmail);
                 });
     }
 
@@ -78,11 +78,11 @@ public class AccountUpdateControllerTest extends BaseUserControllerTest {
                 });
 
         assertThat(userJpaRepository.findById(user.getId()))
-                .hasValueSatisfying(user -> {
-                    assertThat(user.getFirstName()).isEqualTo(updatedFirstName);
-                    assertThat(user.getLastName()).isEqualTo(originalLastName);
-                    assertThat(user.getVisibility()).isEqualTo(originalVisibility);
-                    assertThat(user.getEmail()).isEqualTo(originalEmail);
+                .hasValueSatisfying(saved -> {
+                    assertThat(saved.getFirstName()).isEqualTo(updatedFirstName);
+                    assertThat(saved.getLastName()).isEqualTo(originalLastName);
+                    assertThat(saved.getVisibility()).isEqualTo(originalVisibility);
+                    assertThat(saved.getEmail()).isEqualTo(originalEmail);
                 });
     }
 
@@ -116,15 +116,14 @@ public class AccountUpdateControllerTest extends BaseUserControllerTest {
                 "roles", List.of("ADMIN")
         );
 
-        update(body)
-                .expectStatus().isOk();
+        update(body).expectStatus().isOk();
 
         assertThat(userJpaRepository.findById(user.getId()))
-                .hasValueSatisfying(user -> {
-                    assertThat(user.getFirstName()).isEqualTo(updatedFirstName);
-                    assertThat(user.getEmail()).isEqualTo("JohnDoe@gmail.com");
-                    assertThat(user.getPassword()).isEqualTo(originalPassword);
-                    assertThat(user.getRoles()).containsExactly(Role.USER);
+                .hasValueSatisfying(saved -> {
+                    assertThat(saved.getFirstName()).isEqualTo(updatedFirstName);
+                    assertThat(saved.getEmail()).isEqualTo("JohnDoe@gmail.com");
+                    assertThat(saved.getPassword()).isEqualTo(originalPassword);
+                    assertThat(saved.getRoles()).containsExactly(Role.USER);
                 });
     }
 

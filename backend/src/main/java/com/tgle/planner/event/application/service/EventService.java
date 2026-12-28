@@ -47,7 +47,7 @@ public class EventService {
 
     @Transactional
     public EventResult updateEvent(EventUpdateCommand command) {
-        Event event = findModifiableEvent(command.publicId(), command.userId());
+        Event event = findLockedModifiableEvent(command.publicId(), command.userId());
         EventUpdateData data = mapper.toData(command);
         Event updatedEvent = eventManagementService.updateEvent(event, data, Instant.now(clock));
         return mapper.toResult(updatedEvent);
@@ -55,34 +55,35 @@ public class EventService {
 
     @Transactional
     public EventResult publishEvent(Long publicId, Long userId) {
-        Event event = eventLookupService.findByPublicId(publicId);
-        event.ensureModifiableBy(eventRoleResolver.resolve(event, userId));
+        Event event = findModifiableEvent(publicId, userId);
         Event publishedEvent = eventManagementService.publishEvent(event, Instant.now(clock));
         return mapper.toResult(publishedEvent);
     }
 
     @Transactional
     public EventResult cancelEvent(Long publicId, Long userId) {
-        Event event = eventLookupService.findByPublicId(publicId);
-        event.ensureModifiableBy(eventRoleResolver.resolve(event, userId));
+        Event event = findModifiableEvent(publicId, userId);
         Event cancelledEvent = eventManagementService.cancelEvent(event, Instant.now(clock));
         return mapper.toResult(cancelledEvent);
     }
 
     @Transactional
+    public EventResult restoreEvent(Long publicId, Long userId) {
+        Event event = findModifiableEvent(publicId, userId);
+        Event restoredEvent = eventManagementService.restoreEvent(event);
+        return mapper.toResult(restoredEvent);
+    }
+
+    @Transactional
     public EventResult deleteEvent(Long publicId, Long userId) {
-        Event event = eventLookupService.findByPublicId(publicId);
-        event.ensureModifiableBy(eventRoleResolver.resolve(event, userId));
+        Event event = findModifiableEvent(publicId, userId);
         Event deletedEvent = eventManagementService.deleteEvent(event, Instant.now(clock));
         return mapper.toResult(deletedEvent);
     }
 
     @Transactional
-    public EventResult restoreEvent(Long publicId, Long userId) {
-        Event event = eventLookupService.findByPublicId(publicId);
-        event.ensureModifiableBy(eventRoleResolver.resolve(event, userId));
-        Event restoredEvent = eventManagementService.restoreEvent(event);
-        return mapper.toResult(restoredEvent);
+    public int finishExpiredEvents() {
+        return eventManagementService.finishExpiredEvents(Instant.now(clock));
     }
 
     @Transactional(readOnly = true)

@@ -8,7 +8,6 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
 import java.time.Instant;
-import java.util.List;
 import java.util.Optional;
 
 public interface TokenJpaRepository extends JpaRepository<TokenEntity, Long> {
@@ -46,10 +45,6 @@ public interface TokenJpaRepository extends JpaRepository<TokenEntity, Long> {
     );
 
     @Modifying(clearAutomatically = true, flushAutomatically = true)
-    @Query("""
-            DELETE FROM TokenEntity t
-            WHERE t.type IN :types
-            AND t.expiresAt < :threshold
-            """)
-    int deleteExpiredTokensByTypes(List<TokenType> types, Instant threshold);
+    @Query("DELETE FROM TokenEntity t WHERE t.expiresAt <= :now")
+    int deleteExpiredTokens(@Param("now") Instant now);
 }

@@ -28,7 +28,7 @@ public class EventNotificationListenerTest {
     private final List<CreatedNotifications> createdNotifications = new ArrayList<>();
 
     private final NotificationManagementService notificationManagementService =
-            new NotificationManagementService(null, null, null) {
+            new NotificationManagementService(null, null, null, null) {
 
                 @Override
                 public List<Notification> create(Collection<Long> recipientIds, NotificationData data) {

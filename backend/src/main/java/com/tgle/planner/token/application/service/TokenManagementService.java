@@ -9,23 +9,20 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.time.Clock;
 import java.time.Instant;
-import java.util.List;
 
 @Service
 @RequiredArgsConstructor
-public class TokenStateService {
+public class TokenManagementService {
 
-    private final Clock clock;
     private final TokenRepository tokenRepository;
 
     @Transactional
-    public void activateToken(Token token) {
+    public void activateToken(Token token, Instant now) {
         if (token.isActive()) {
             return;
         }
-        Token activatedToken = token.activate(Instant.now(clock));
+        Token activatedToken = token.activate(now);
         tokenRepository.save(activatedToken);
     }
 
@@ -39,32 +36,31 @@ public class TokenStateService {
     }
 
     @Transactional
-    public Token useToken(Token token) {
-        Token usedToken = token.use(Instant.now(clock));
+    public Token useToken(Token token, Instant now) {
+        Token usedToken = token.use(now);
         return tokenRepository.save(usedToken);
     }
 
     @Transactional
-    public void revokeActiveTokensByTypeAndDeviceId(Long userId, TokenType type, String deviceId) {
+    public void revokeActiveTokensByTypeAndDeviceId(Long userId, TokenType type, String deviceId, Instant now) {
         tokenRepository.updateStatusForTokensWithDeviceId(
-                userId, type, deviceId, TokenStatus.ACTIVE, TokenStatus.REVOKED, Instant.now(clock)
-        );
+                userId, type, deviceId, TokenStatus.ACTIVE, TokenStatus.REVOKED, now);
     }
 
     @Transactional
-    public void revokeActiveTokensByType(Long userId, TokenType type) {
-        tokenRepository.updateStatusForTokens(userId, type, TokenStatus.ACTIVE, TokenStatus.REVOKED, Instant.now(clock));
+    public void revokeActiveTokensByType(Long userId, TokenType type, Instant now) {
+        tokenRepository.updateStatusForTokens(userId, type, TokenStatus.ACTIVE, TokenStatus.REVOKED, now);
     }
 
     @Transactional
-    public int deleteExpiredTokensByTypes(List<TokenType> tokenTypes, Instant threshold) {
-        return tokenRepository.deleteExpiredTokensByTypes(tokenTypes, threshold);
+    public int deleteExpiredTokens(Instant now) {
+        return tokenRepository.deleteExpiredTokens(now);
     }
 
     @Transactional(propagation = Propagation.REQUIRES_NEW)
-    public void revokeActiveTokensByTypeAndDeviceIdOnReuse(Long userId, TokenType type, String deviceId) {
+    public void revokeActiveTokensByTypeAndDeviceIdOnReuse(Long userId, TokenType type, String deviceId, Instant now) {
         tokenRepository.updateStatusForTokensWithDeviceId(
-                userId, type, deviceId, TokenStatus.ACTIVE, TokenStatus.REVOKED, Instant.now(clock)
+                userId, type, deviceId, TokenStatus.ACTIVE, TokenStatus.REVOKED, now
         );
     }
 }

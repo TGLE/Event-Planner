@@ -4,10 +4,13 @@ import com.tgle.planner.event.application.projections.EventSummary;
 import com.tgle.planner.event.application.projections.PublicEventSummary;
 import com.tgle.planner.event.domain.criteria.EventSearchCriteria;
 import com.tgle.planner.event.domain.criteria.PublicEventSearchCriteria;
+import com.tgle.planner.event.domain.enums.EventState;
+import com.tgle.planner.event.domain.enums.EventStatus;
 import com.tgle.planner.event.domain.model.Event;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 
+import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
 
@@ -18,6 +21,7 @@ public interface EventRepository {
     Page<EventSummary> findOrganizerEvents(Long organizerId, EventSearchCriteria criteria, Pageable pageable);
     Page<PublicEventSummary> findPublicEvents(PublicEventSearchCriteria criteria, Pageable pageable);
     Page<PublicEventSummary> findPublicEvents(Long organizerId, PublicEventSearchCriteria criteria, Pageable pageable);
+    int finishExpiredEvents(EventStatus finishedStatus, EventStatus publishedStatus, EventState state, Instant now);
     Event save(Event event);
     List<Event> saveAll(List<Event> events);
 }

@@ -1,6 +1,6 @@
 package com.tgle.planner.core.email;
 
-import com.tgle.planner.core.properties.ApplicationProperties;
+import com.tgle.planner.core.properties.EmailProperties;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
@@ -10,7 +10,7 @@ import java.util.Map;
 @RequiredArgsConstructor
 public class EmailAuthenticationService {
 
-    private final ApplicationProperties application;
+    private final EmailProperties properties;
     private final EmailTemplateBuilder emailTemplateBuilder;
     private final EmailService emailService;
 
@@ -51,7 +51,7 @@ public class EmailAuthenticationService {
 
     private void sendEmail(EmailTemplate template, String email, Map<String, Object> variables) {
         RenderedEmail renderedEmail = emailTemplateBuilder.buildEmail(template, variables);
-        emailService.sendEmail(application.backend().mail().sender(), email, renderedEmail.subject(), renderedEmail.body());
+        emailService.sendEmail(properties.sender(), email, renderedEmail.subject(), renderedEmail.body());
     }
 
     private String maskEmail(String email) {

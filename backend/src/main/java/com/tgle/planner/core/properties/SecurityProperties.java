@@ -1,6 +1,7 @@
 package com.tgle.planner.core.properties;
 
 import org.springframework.boot.context.properties.ConfigurationProperties;
+import org.springframework.boot.context.properties.bind.DefaultValue;
 
 import java.security.interfaces.RSAPrivateKey;
 import java.security.interfaces.RSAPublicKey;
@@ -63,6 +64,7 @@ public record SecurityProperties(
         }
 
         public record TokenCleanupProperties(
+                @DefaultValue("0 0 3 * * *")
                 String cleanupCron
         ) {
         }

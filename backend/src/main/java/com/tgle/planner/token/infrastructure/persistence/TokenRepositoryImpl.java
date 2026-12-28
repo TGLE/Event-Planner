@@ -62,8 +62,8 @@ public class TokenRepositoryImpl implements TokenRepository {
     }
 
     @Override
-    public int deleteExpiredTokensByTypes(List<TokenType> tokenTypes, Instant threshold) {
-        return tokenJpaRepository.deleteExpiredTokensByTypes(tokenTypes, threshold);
+    public int deleteExpiredTokens(Instant now) {
+        return tokenJpaRepository.deleteExpiredTokens(now);
     }
 
     @Override

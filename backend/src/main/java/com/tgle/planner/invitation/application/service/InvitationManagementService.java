@@ -6,6 +6,7 @@ import com.tgle.planner.invitation.application.dto.result.InviteeResult;
 import com.tgle.planner.invitation.application.event.InvitationCreatedEvent;
 import com.tgle.planner.invitation.application.event.InvitationRevokedEvent;
 import com.tgle.planner.invitation.domain.InviteContext;
+import com.tgle.planner.invitation.domain.enums.InvitationStatus;
 import com.tgle.planner.invitation.domain.enums.InviteeOutcome;
 import com.tgle.planner.invitation.domain.model.Invitation;
 import com.tgle.planner.invitation.domain.repository.InvitationRepository;
@@ -72,6 +73,11 @@ public class InvitationManagementService {
             eventPublisher.publishEvent(new InvitationRevokedEvent(
                     event.getPublicId(), event.getTitle(), invitation.getInviteeId()));
         }
+    }
+
+    public int cleanupOldInvitations(Instant now) {
+        return invitationRepository.deleteOldInvitations(
+                InvitationStatus.PENDING, InvitationStatus.DECLINED, now.minus(properties.retention()));
     }
 
     private @Nullable InviteeOutcome skipReason(

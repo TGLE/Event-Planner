@@ -26,4 +26,15 @@ public interface NotificationJpaRepository extends JpaRepository<NotificationEnt
             @Param("recipientId") Long recipientId,
             @Param("now")Instant now
     );
+
+    @Modifying(clearAutomatically = true, flushAutomatically = true)
+    @Query("""
+        DELETE FROM NotificationEntity n
+        WHERE (n.readAt IS NOT NULL AND n.readAt <= :readNow)
+        OR (n.readAt IS NULL AND n.createdAt <= :unreadNow)
+        """)
+    int deleteOldNotifications(
+            @Param("readNow") Instant readNow,
+            @Param("unreadNow") Instant unreadNow
+    );
 }

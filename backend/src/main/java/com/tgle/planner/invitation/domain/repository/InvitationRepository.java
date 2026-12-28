@@ -24,6 +24,7 @@ public interface InvitationRepository {
     Page<SentInvitationSummary> findSentInvitations(
             Long eventId, InvitationFilter filter, Instant now, Pageable pageable);
     void delete(Invitation invitation);
+    int deleteOldInvitations(InvitationStatus pendingStatus, InvitationStatus declinedStatus, Instant now);
     Invitation save(Invitation invitation);
     List<Invitation> saveAll(List<Invitation> invitations);
 }

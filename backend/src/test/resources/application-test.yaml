@@ -2,3 +2,18 @@ spring:
   jpa:
     hibernate:
       ddl-auto: create
+
+security:
+  token:
+    token-cleanup:
+      cleanup-cron: "-"
+
+application:
+  backend:
+    event:
+      finish-interval: 1h
+      finish-initial-delay: 1h
+      invitation:
+        cleanup-cron: "-"
+      notification:
+        cleanup-cron: "-"

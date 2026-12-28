@@ -35,10 +35,6 @@ public class AccountGetControllerTest extends BaseUserControllerTest {
     }
 
     private RestTestClient.ResponseSpec getAccount() {
-        return getAccount(accessToken);
-    }
-
-    private RestTestClient.ResponseSpec getAccount(String accessToken) {
         return restTestClient.get()
                 .uri(ACCOUNT_PATH)
                 .headers(httpHeaders -> httpHeaders.setBearerAuth(accessToken))

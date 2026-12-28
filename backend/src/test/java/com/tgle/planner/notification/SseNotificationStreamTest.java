@@ -1,6 +1,6 @@
 package com.tgle.planner.notification;
 
-import com.tgle.planner.core.properties.NotificationProperties;
+import com.tgle.planner.core.properties.NotificationStreamProperties;
 import com.tgle.planner.notification.domain.Notification;
 import com.tgle.planner.notification.factory.NotificationTestFactory;
 import com.tgle.planner.notification.presentation.NotificationMapper;
@@ -20,7 +20,7 @@ import static org.assertj.core.api.Assertions.assertThatCode;
 
 public class SseNotificationStreamTest {
 
-    private final NotificationProperties properties = new NotificationProperties(Duration.ofMinutes(5), 2);
+    private final NotificationStreamProperties properties = new NotificationStreamProperties(Duration.ofMinutes(5), 2);
     private final NotificationMapper mapper = Mappers.getMapper(NotificationMapper.class);
     private final Queue<RecordingSseEmitter> nextEmitters = new ArrayDeque<>();
 

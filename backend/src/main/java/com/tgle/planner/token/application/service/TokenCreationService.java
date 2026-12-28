@@ -31,15 +31,11 @@ public class TokenCreationService {
         return createToken(userId, type, null, Map.of());
     }
 
-    public String createToken(Long userId, TokenType type, String deviceId) {
-        return createToken(userId, type, deviceId, Map.of());
-    }
-
     public String createToken(Long userId, TokenType type, Map<String, Object> payload) {
         return createToken(userId, type, null, payload);
     }
 
-    public String createToken(Long userId, TokenType type, String deviceId, Map<String, Object> payload) {
+    private String createToken(Long userId, TokenType type, String deviceId, Map<String, Object> payload) {
         Instant now = Instant.now(clock);
         Instant expiration = now.plus(tokenProperties.getExpiration(type));
         return generateAndSaveToken(userId, type, expiration, deviceId, payload);

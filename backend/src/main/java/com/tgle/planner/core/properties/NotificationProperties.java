@@ -7,10 +7,13 @@ import java.time.Duration;
 
 @ConfigurationProperties(prefix = "application.backend.notification")
 public record NotificationProperties(
-        @DefaultValue("30m")
-        Duration sseTimeout,
+        @DefaultValue("30d")
+        Duration readRetention,
 
-        @DefaultValue("5")
-        int maxConnectionPerUser
+        @DefaultValue("90d")
+        Duration unreadRetention,
+
+        @DefaultValue("0 30 3 * * *")
+        String cleanupCron
 ) {
 }

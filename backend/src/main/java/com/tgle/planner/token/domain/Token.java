@@ -9,44 +9,37 @@ import lombok.Singular;
 
 import java.time.Instant;
 import java.util.Map;
+import java.util.Objects;
 
 @Getter
-@Builder(toBuilder = true)
 @EqualsAndHashCode(onlyExplicitlyIncluded = true)
 public class Token {
     @EqualsAndHashCode.Include
     private final Long id;
     private final String tokenValue;
     private final Instant expiresAt;
-    @Builder.Default
-    private final TokenStatus status = TokenStatus.ACTIVE;
+    private final TokenStatus status;
     private final TokenType type;
     private final String deviceId;
     private final Long userId;
-    @Singular("payload")
     private final Map<String, Object> payload;
 
-    public static Token create(
-            Long userId,
-            TokenType type,
-            String hashedValue,
-            Instant expiration,
-            String deviceId,
-            Map<String, Object> payload
+    @Builder(toBuilder = true)
+    private Token(Long id, String tokenValue, Instant expiresAt, TokenStatus status,
+                  TokenType type, String deviceId, Long userId, Map<String, Object> payload
     ) {
-        return Token.builder()
-                .tokenValue(hashedValue)
-                .expiresAt(expiration)
-                .type(type)
-                .userId(userId)
-                .deviceId(deviceId)
-                .payload(payload)
-                .build();
+        this.id = id;
+        this.tokenValue = Objects.requireNonNull(tokenValue, "Token value must not be null");
+        this.expiresAt = Objects.requireNonNull(expiresAt, "Expiration must not be null");
+        this.status = status != null ? status : TokenStatus.ACTIVE;
+        this.type = Objects.requireNonNull(type, "Token type must not be null");
+        this.deviceId = deviceId;
+        this.userId = userId;
+        this.payload = payload != null ? Map.copyOf(payload) : Map.of();
     }
 
     public static Token create(
             Long userId,
-            TokenStatus status,
             TokenType type,
             String hashedValue,
             Instant expiration,
@@ -56,7 +49,6 @@ public class Token {
         return Token.builder()
                 .tokenValue(hashedValue)
                 .expiresAt(expiration)
-                .status(status)
                 .type(type)
                 .userId(userId)
                 .deviceId(deviceId)
@@ -68,19 +60,15 @@ public class Token {
         if (isActive()) {
             return this;
         }
-
         if (isExpired(now)) {
             throw InvalidTokenException.expired(type);
         }
-
         if (isRevoked()) {
             throw InvalidTokenException.revoked(type);
         }
-
         if (isUsed()) {
             throw new TokenReuseException(type);
         }
-
         return toBuilder()
                 .status(TokenStatus.ACTIVE)
                 .build();
@@ -90,11 +78,9 @@ public class Token {
         if (isRevoked()) {
             return this;
         }
-
         if (isUsed()) {
             throw new TokenReuseException(type);
         }
-
         return toBuilder()
                 .status(TokenStatus.REVOKED)
                 .build();
@@ -104,15 +90,12 @@ public class Token {
         if (isUsed()) {
             throw new TokenReuseException(type);
         }
-
         if (isExpired(now)) {
             throw InvalidTokenException.expired(type);
         }
-
         if (isRevoked()) {
             throw InvalidTokenException.revoked(type);
         }
-
         return toBuilder()
                 .status(TokenStatus.USED)
                 .build();
@@ -134,10 +117,6 @@ public class Token {
         return status == TokenStatus.USED;
     }
 
-    public boolean isActiveAndExpired(Instant now) {
-        return isActive() && isExpired(now);
-    }
-
     public void ensureActive(Instant now) {
         switch (status) {
             case ACTIVE -> {
@@ -154,11 +133,9 @@ public class Token {
         if (deviceId == null) {
             throw InvalidTokenException.invalid("Device ID is missing");
         }
-
         if (this.deviceId == null) {
             throw InvalidTokenException.invalid("Token is missing device ID", type);
         }
-
         if (!deviceId.equals(this.deviceId)) {
             throw InvalidTokenException.invalid("Token does not match with device id", type);
         }

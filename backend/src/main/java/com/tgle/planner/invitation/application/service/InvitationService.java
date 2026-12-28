@@ -108,4 +108,9 @@ public class InvitationService {
         Event event = eventService.findModifiableEvent(eventPublicId, userId);
         return invitationLookupService.getSentInvitations(event.getId(), criteria, Instant.now(clock), pageable);
     }
+
+    @Transactional
+    public int cleanupOldInvitations() {
+        return invitationManagementService.cleanupOldInvitations(Instant.now(clock));
+    }
 }

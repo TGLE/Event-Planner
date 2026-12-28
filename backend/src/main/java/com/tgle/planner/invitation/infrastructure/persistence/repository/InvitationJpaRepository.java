@@ -4,6 +4,7 @@ import com.tgle.planner.invitation.domain.enums.InvitationStatus;
 import com.tgle.planner.invitation.infrastructure.persistence.entity.InvitationEntity;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
@@ -27,6 +28,18 @@ public interface InvitationJpaRepository extends JpaRepository<InvitationEntity,
     Set<Long> findInviteeIdsByEventIdAndStatus(
             @Param("eventId") Long eventId,
             @Param("status") InvitationStatus status,
+            @Param("now") Instant now
+    );
+
+    @Modifying(clearAutomatically = true, flushAutomatically = true)
+    @Query("""
+        DELETE FROM InvitationEntity i
+        WHERE (i.status = :pendingStatus AND i.expiresAt <= :now)
+        OR (i.status = :declinedStatus AND i.respondedAt <= :now)
+        """)
+    int deleteOldInvitations(
+            @Param("pendingStatus") InvitationStatus pendingStatus,
+            @Param("declinedStatus") InvitationStatus declinedStatus,
             @Param("now") Instant now
     );
 }

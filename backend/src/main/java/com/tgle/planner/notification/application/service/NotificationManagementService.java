@@ -1,5 +1,6 @@
 package com.tgle.planner.notification.application.service;
 
+import com.tgle.planner.core.properties.NotificationProperties;
 import com.tgle.planner.event.domain.SnowflakeIdGenerator;
 import com.tgle.planner.notification.application.event.NotificationCreatedEvent;
 import com.tgle.planner.notification.domain.Notification;
@@ -23,6 +24,7 @@ public class NotificationManagementService {
     private final NotificationRepository notificationRepository;
     private final SnowflakeIdGenerator snowflakeIdGenerator;
     private final ApplicationEventPublisher eventPublisher;
+    private final NotificationProperties properties;
 
     @Transactional(propagation = Propagation.REQUIRES_NEW)
     public List<Notification> create(Collection<Long> recipientIds, NotificationData data) {
@@ -48,5 +50,12 @@ public class NotificationManagementService {
     @Transactional
     public void markAllRead(Long recipientId, Instant now) {
         notificationRepository.markAllRead(recipientId, now);
+    }
+
+    @Transactional
+    public int cleanupOldNotifications(Instant now) {
+        Instant readNow = now.minus(properties.readRetention());
+        Instant unreadNow = now.minus(properties.unreadRetention());
+        return notificationRepository.deleteOldNotifications(readNow, unreadNow);
     }
 }
