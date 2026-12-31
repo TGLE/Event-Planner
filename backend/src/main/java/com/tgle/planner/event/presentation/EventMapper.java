@@ -1,6 +1,7 @@
 package com.tgle.planner.event.presentation;
 
 import com.tgle.planner.event.application.CapacityMapper;
+import com.tgle.planner.event.application.EventSummaryWithBookmark;
 import com.tgle.planner.event.application.PublicEventSummaryWithRole;
 import com.tgle.planner.event.application.dto.command.EventCreateCommand;
 import com.tgle.planner.event.application.dto.command.EventImageUploadCommand;
@@ -34,25 +35,27 @@ public interface EventMapper {
 
     EventSearchCriteria toCriteria(EventSearchRequest request);
 
-    @Mapping(target = "imageUrl", source = "imagePath")
-    EventSummaryResponse toResponse(EventSummary summary);
+    @Mapping(target = ".", source = "summary")
+    @Mapping(target = "imageUrl", source = "summary.imagePath")
+    EventSummaryResponse toResponse(EventSummaryWithBookmark summary);
 
     PublicEventSearchCriteria toCriteria(PublicEventSearchRequest request);
 
     @Mapping(target = ".", source = "summary")
     @Mapping(target = "imageUrl", source = "summary.imagePath")
     @Mapping(target = "viewerRole", source = "role")
-    PublicEventSummaryResponse toResponse(PublicEventSummaryWithRole summaryWithRole);
+    PublicEventSummaryResponse toResponse(PublicEventSummaryWithRole summary);
 
     @Mapping(target = "viewerRole", source = "role")
     @Mapping(target = "imageUrl", source = "event.imagePath")
-    EventResponse toResponse(Event event, EventRole role);
+    EventResponse toResponse(Event event, EventRole role, boolean bookmarked);
 
     @Mapping(target = "viewerRole", source = "role")
     @Mapping(target = "imageUrl", source = "event.imagePath")
-    PublicEventResponse toPublicResponse(Event event, EventRole role);
+    PublicEventResponse toPublicResponse(Event event, EventRole role, boolean bookmarked);
 
     @Mapping(target = "imageUrl", source = "imagePath")
+    @Mapping(target = "bookmarked", constant = "false")
     EventResponse toResponse(EventResult result);
     EventResult toResult(Event event);
 }

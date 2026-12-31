@@ -15,7 +15,7 @@ import java.time.Instant;
         uniqueConstraints = {
                 @UniqueConstraint(
                         name = "unique_event_bookmark",
-                        columnNames = {"user_id", "event_id"}
+                        columnNames = {"event_id", "user_id"}
                 )
         }
 )
@@ -32,12 +32,12 @@ public class BookmarkEntity {
     private Long id;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "user_id", nullable = false)
-    private UserEntity user;
-
-    @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "event_id", nullable = false)
     private EventEntity event;
+
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "user_id", nullable = false)
+    private UserEntity user;
 
     @CreatedDate
     @Column(name = "created_at", nullable = false, updatable = false)

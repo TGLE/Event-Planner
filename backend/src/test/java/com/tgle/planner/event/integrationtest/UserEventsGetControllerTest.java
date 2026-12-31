@@ -1,57 +1,56 @@
 package com.tgle.planner.event.integrationtest;
 
 import com.tgle.planner.ApiPaths;
+import com.tgle.planner.bookmark.factory.BookmarkTestFactory;
 import com.tgle.planner.event.baseintegration.BaseEventControllerTest;
+import com.tgle.planner.event.domain.enums.EventRole;
 import com.tgle.planner.event.factory.EventTestFactory;
+import com.tgle.planner.event.infrastructure.persistence.entity.EventEntity;
 import com.tgle.planner.event.presentation.dto.response.PublicEventSummaryResponse;
 import com.tgle.planner.helpers.ErrorTestAssertions;
 import com.tgle.planner.user.factory.UserTestFactory;
 import com.tgle.planner.user.infrastructure.persistence.entity.UserEntity;
 import com.tgle.planner.util.JsonPage;
+import org.assertj.core.groups.Tuple;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.test.web.servlet.client.RestTestClient;
 
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.tuple;
 
 public class UserEventsGetControllerTest extends BaseEventControllerTest {
 
+    private List<Long> expectedIds = new ArrayList<>();
+
     @Nested
-    class Filtering {
-        private UserEntity targetUser;
+    class FilteringUserEventsTests {
 
         @BeforeEach
         void setUpPublicUser() {
-            targetUser = userJpaRepository.save(
-                    UserTestFactory.createPublicUser(2L, "Jane", "Doe")
-            );
+            user = userJpaRepository.save(UserTestFactory.createPublicUser(2L, "Jane", "Doe"));
         }
 
         @Test
         void shouldReturnResultWhenFindingOnlyPublishedPublicEvent() {
             eventJpaRepository.saveAll(List.of(
-                    EventTestFactory.createPublishedPublic(1L, targetUser),
-                    EventTestFactory.createPublishedPrivate(2L, targetUser),
+                    EventTestFactory.createPublishedPublic(1L, user),
+                    EventTestFactory.createPublishedPrivate(2L, user),
                     EventTestFactory.createPublishedPublic(3L, organizer),
-                    EventTestFactory.createDraftPublic(4L, targetUser),
-                    EventTestFactory.createCancelledPublic(5L, targetUser),
-                    EventTestFactory.createFinishedPublic(6L, targetUser),
-                    EventTestFactory.createDeletedPublishedPublic(7L, targetUser)
+                    EventTestFactory.createDraftPublic(4L, user),
+                    EventTestFactory.createCancelledPublic(5L, user),
+                    EventTestFactory.createFinishedPublic(6L, user),
+                    EventTestFactory.createDeletedPublishedPublic(7L, user)
             ));
 
-            getUserEvents(targetUser.getPublicId())
-                    .expectStatus().isOk()
-                    .expectBody(new ParameterizedTypeReference<JsonPage<PublicEventSummaryResponse>>() {})
-                    .value(response -> {
-                        assertThat(response).isNotNull();
-                        assertThat(response.getContent())
-                                .extracting(PublicEventSummaryResponse::publicId)
-                                .containsExactly(1L);
-                    });
+            expectedIds = List.of(1L);
+            assertUserEventsUnauthenticated(getUserEvents(user.getPublicId()), expectedIds);
         }
 
         @Nested
@@ -60,13 +59,13 @@ public class UserEventsGetControllerTest extends BaseEventControllerTest {
             @BeforeEach
             void setUpPublishedPublicEvents() {
                 eventJpaRepository.saveAll(List.of(
-                        EventTestFactory.publishedPublicBuilder(1L, targetUser)
+                        EventTestFactory.publishedPublicBuilder(1L, user)
                                 .title("Spring Outdoor Party")
                                 .description("Summer dawn tales").build(),
-                        EventTestFactory.publishedPublicBuilder(2L, targetUser)
+                        EventTestFactory.publishedPublicBuilder(2L, user)
                                 .title("Summer Outdoor Concert")
                                 .description("Amazing night").build(),
-                        EventTestFactory.publishedPublicBuilder(3L, targetUser)
+                        EventTestFactory.publishedPublicBuilder(3L, user)
                                 .title("Winter Parade")
                                 .description("sPrInG VACATION!").build()
                 ));
@@ -74,7 +73,7 @@ public class UserEventsGetControllerTest extends BaseEventControllerTest {
 
             @Test
             void shouldReturnResultByTermsMatchingInTitleAndDescription() {
-                getUserEvents(targetUser.getPublicId(), "search", "spring")
+                getUserEvents(user.getPublicId(), "search", "spring")
                         .expectStatus().isOk()
                         .expectBody(new ParameterizedTypeReference<JsonPage<PublicEventSummaryResponse>>() {})
                         .value(response -> {
@@ -83,24 +82,21 @@ public class UserEventsGetControllerTest extends BaseEventControllerTest {
                                     .extracting(PublicEventSummaryResponse::publicId)
                                     .containsExactlyInAnyOrder(1L, 3L);
                         });
+
+                expectedIds = List.of(1L, 3L);
+                assertUserEventsUnauthenticated(getUserEvents(user.getPublicId(), "search", "spring"), expectedIds);
             }
 
             @Test
             void shouldReturnResultWhenExcludingByTitleAndDescription() {
-                getUserEvents(targetUser.getPublicId(), "search", "outdoor party")
-                        .expectStatus().isOk()
-                        .expectBody(new ParameterizedTypeReference<JsonPage<PublicEventSummaryResponse>>() {})
-                        .value(response -> {
-                            assertThat(response).isNotNull();
-                            assertThat(response.getContent())
-                                    .extracting(PublicEventSummaryResponse::publicId)
-                                    .containsExactly(1L);
-                        });
+                expectedIds = List.of(1L);
+                assertUserEventsUnauthenticated(
+                        getUserEvents(user.getPublicId(), "search", "outdoor party"), expectedIds);
             }
 
             @Test
             void shouldReturnResultByMultipleTermsMatchingInTitlesAndDescriptions() {
-                getUserEvents(targetUser.getPublicId(), "search", "summer -concert")
+                getUserEvents(user.getPublicId(), "search", "summer -concert")
                         .expectStatus().isOk()
                         .expectBody(new ParameterizedTypeReference<JsonPage<PublicEventSummaryResponse>>() {})
                         .value(response -> {
@@ -109,18 +105,22 @@ public class UserEventsGetControllerTest extends BaseEventControllerTest {
                                     .extracting(PublicEventSummaryResponse::publicId)
                                     .containsExactly(1L);
                         });
+
+                expectedIds = List.of(1L);
+                assertUserEventsUnauthenticated(
+                        getUserEvents(user.getPublicId(), "search", "summer -concert"), expectedIds);
             }
         }
 
         @Test
         void shouldReturnOkWhenIgnoringVisibilityAndStatusParameters() {
             eventJpaRepository.saveAll(List.of(
-                    EventTestFactory.createPublishedPublic(1L, targetUser),
-                    EventTestFactory.createPublishedPrivate(2L, targetUser),
-                    EventTestFactory.createDraftPublic(3L, targetUser)
+                    EventTestFactory.createPublishedPublic(1L, user),
+                    EventTestFactory.createPublishedPrivate(2L, user),
+                    EventTestFactory.createDraftPublic(3L, user)
             ));
 
-            getUserEvents(targetUser.getPublicId(), "visibility", "PRIVATE", "status", "DRAFT")
+            getUserEvents(user.getPublicId(), "visibility", "PRIVATE", "status", "DRAFT")
                     .expectStatus().isOk()
                     .expectBody(new ParameterizedTypeReference<JsonPage<PublicEventSummaryResponse>>() {})
                     .value(response -> {
@@ -129,39 +129,66 @@ public class UserEventsGetControllerTest extends BaseEventControllerTest {
                                 .extracting(PublicEventSummaryResponse::publicId)
                                 .containsExactly(1L);
                     });
+
+            expectedIds = List.of(1L);
+            assertUserEventsUnauthenticated(
+                    getUserEvents(user.getPublicId(), "visibility", "PRIVATE", "status", "DRAFT"), expectedIds);
         }
 
         @Test
         void shouldReturnEmptyResultWhenNoEventsMatch() {
-            getUserEvents(targetUser.getPublicId(), "search", "Empty")
-                    .expectStatus().isOk()
-                    .expectBody(new ParameterizedTypeReference<JsonPage<PublicEventSummaryResponse>>() {})
-                    .value(response -> {
-                        assertThat(response).isNotNull();
-                        assertThat(response.getContent()).isEmpty();
-                    });
+            assertUserEventsUnauthenticated(getUserEvents(user.getPublicId(), "search", "Empty"), List.of());
         }
     }
 
     @Nested
-    class Visibility {
+    class ViewingUserEventsTests {
+
+        private EventEntity firstEvent;
+        private EventEntity secondEvent;
+
+        @BeforeEach
+        void setUpEvents() {
+            user = userJpaRepository.save(UserTestFactory.createPublicUser(2L, "Jane", "Doe"));
+            firstEvent = eventJpaRepository.save(EventTestFactory.createPublishedPublic(1L, user));
+            secondEvent = eventJpaRepository.save(EventTestFactory.createPublishedPublic(2L, user));
+            expectedIds = List.of(1L, 2L);
+        }
+
+        @Test
+        void shouldReturnOkWithMixedBookmarksForAuthenticatedViewer() {
+            bookmarkJpaRepository.save(BookmarkTestFactory.createDefault(firstEvent, organizer));
+
+            assertUserEvents(getUserEventsAuthenticated(user.getPublicId()),
+                    tuple(firstEvent.getPublicId(), EventRole.VISITOR, true),
+                    tuple(secondEvent.getPublicId(), EventRole.VISITOR, false));
+        }
+
+        @Test
+        void shouldReturnOkWithUnbookmarkedForAnonymousViewer() {
+            bookmarkJpaRepository.saveAll(List.of(
+                    BookmarkTestFactory.createDefault(firstEvent, organizer),
+                    BookmarkTestFactory.createDefault(secondEvent, user)
+            ));
+
+            assertUserEventsUnauthenticated(getUserEvents(user.getPublicId()), expectedIds);
+        }
+    }
+
+    @Nested
+    class VisibilityTests {
 
         @BeforeEach
         void setUpPublishedPublicEvent() {
-            eventJpaRepository.save(EventTestFactory.createPublishedPublic(1L, organizer));
+            event = eventJpaRepository.save(EventTestFactory.createPublishedPublic(1L, organizer));
         }
 
         @Test
         void shouldReturnResultWhenProfileIsPrivateAndViewerIsOwner() {
-            getUserEventsAuthenticated(organizer.getPublicId())
-                    .expectStatus().isOk()
-                    .expectBody(new ParameterizedTypeReference<JsonPage<PublicEventSummaryResponse>>() {})
-                    .value(response -> {
-                        assertThat(response).isNotNull();
-                        assertThat(response.getContent())
-                                .extracting(PublicEventSummaryResponse::publicId)
-                                .containsExactly(1L);
-                    });
+            bookmarkJpaRepository.save(BookmarkTestFactory.createDefault(event, organizer));
+
+            assertUserEvents(getUserEventsAuthenticated(
+                    organizer.getPublicId()), EventRole.ORGANIZER, List.of(1L), Set.of(1L));
         }
 
         @Test
@@ -173,6 +200,39 @@ public class UserEventsGetControllerTest extends BaseEventControllerTest {
     @Test
     void shouldReturnNotFoundWhenUserDoesNotExist() {
         ErrorTestAssertions.expectNotFound(getUserEvents(999999L), "User");
+    }
+
+    private void assertUserEventsUnauthenticated(
+            RestTestClient.ResponseSpec responseSpec, List<Long> expectedIds
+    ) {
+        assertUserEvents(responseSpec, EventRole.VISITOR, expectedIds, Set.of());
+    }
+
+    private void assertUserEvents(
+            RestTestClient.ResponseSpec responseSpec, EventRole role, List<Long> expectedIds, Set<Long> bookmarkedIds
+    ) {
+        Tuple[] expectedTuples = expectedIds.stream()
+                .map(publicId -> tuple(publicId, role, bookmarkedIds.contains(publicId)))
+                .toArray(Tuple[]::new);
+        assertUserEvents(responseSpec, expectedTuples);
+    }
+
+    private void assertUserEvents(
+            RestTestClient.ResponseSpec responseSpec, Tuple... expectedEvents
+    ) {
+        responseSpec
+                .expectStatus().isOk()
+                .expectBody(new ParameterizedTypeReference<JsonPage<PublicEventSummaryResponse>>() {})
+                .value(response -> {
+                    assertThat(response).isNotNull();
+                    assertThat(response.getContent())
+                            .extracting(
+                                    PublicEventSummaryResponse::publicId,
+                                    PublicEventSummaryResponse::viewerRole,
+                                    PublicEventSummaryResponse::bookmarked
+                            )
+                            .containsExactlyInAnyOrder(expectedEvents);
+                });
     }
 
     private RestTestClient.ResponseSpec getUserEvents(Long userPublicId, Object... queryParams) {

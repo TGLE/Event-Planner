@@ -8,6 +8,7 @@ import com.tgle.planner.event.domain.enums.EventVisibility;
 import java.time.Instant;
 
 public record EventSummaryView(
+        Long id,
         Long publicId,
         String title,
         String location,

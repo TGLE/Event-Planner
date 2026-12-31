@@ -13,7 +13,7 @@ import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-@TestPropertySource(properties = "application.backend.notification.sse-timeout=200ms")
+@TestPropertySource(properties = "application.backend.notification.stream.sse-timeout=200ms")
 public class NotificationStreamReplayControllerTest extends BaseNotificationStreamControllerTest {
 
     @Test

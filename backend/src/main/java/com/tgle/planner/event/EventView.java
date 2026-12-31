@@ -5,6 +5,7 @@ import com.tgle.planner.event.domain.model.Event;
 
 public record EventView(
         Event event,
-        EventRole role
+        EventRole role,
+        boolean bookmarked
 ) {
 }

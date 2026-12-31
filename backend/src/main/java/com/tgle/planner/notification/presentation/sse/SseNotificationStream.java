@@ -73,7 +73,7 @@ public class SseNotificationStream implements NotificationStream {
         userEmitters.forEach(emitter -> send(userId, emitter, notificationEvent(response)));
     }
 
-    @Scheduled(fixedDelayString = "${application.backend.notification.heartbeat-interval:25s}")
+    @Scheduled(fixedDelayString = "${application.backend.notification.stream.heartbeat-interval:25s}")
     public void heartbeat() {
         emitters.forEach((userId, userEmitters) -> userEmitters.forEach(
                 emitter -> heartbeatExecutor.execute(() ->

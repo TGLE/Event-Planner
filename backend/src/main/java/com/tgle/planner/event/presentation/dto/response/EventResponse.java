@@ -18,7 +18,8 @@ public record EventResponse(
         EventStatus status,
         EventState state,
         EventDatesResponse dates,
-        EventRole viewerRole
+        EventRole viewerRole,
+        boolean bookmarked
 ) {
     public record EventDatesResponse(
             Instant publishedAt,

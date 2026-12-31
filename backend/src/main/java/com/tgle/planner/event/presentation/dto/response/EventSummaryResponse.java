@@ -18,6 +18,7 @@ public record EventSummaryResponse(
         EventEntryType entryType,
         EventStatus status,
         EventState state,
-        Instant createdAt
+        Instant createdAt,
+        boolean bookmarked
 ) {
 }

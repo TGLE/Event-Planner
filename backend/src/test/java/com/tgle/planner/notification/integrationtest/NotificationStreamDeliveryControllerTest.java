@@ -22,7 +22,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.awaitility.Awaitility.await;
 
-@TestPropertySource(properties = "application.backend.notification.sse-timeout=1500ms")
+@TestPropertySource(properties = "application.backend.notification.stream.sse-timeout=1500ms")
 public class NotificationStreamDeliveryControllerTest extends BaseNotificationStreamControllerTest {
 
     @Autowired

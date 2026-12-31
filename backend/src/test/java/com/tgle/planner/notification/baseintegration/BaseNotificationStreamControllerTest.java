@@ -18,7 +18,7 @@ public class BaseNotificationStreamControllerTest extends BaseNotificationContro
 
     protected RestTestClient.ResponseSpec stream(String lastEventId) {
         return restTestClient.get()
-                .uri(ApiPaths.NOTIFICATIONS + "/stream")
+                .uri(ApiPaths.STREAM)
                 .headers(httpHeaders -> {
                     httpHeaders.setBearerAuth(accessToken);
                     httpHeaders.setAccept(List.of(MediaType.TEXT_EVENT_STREAM));

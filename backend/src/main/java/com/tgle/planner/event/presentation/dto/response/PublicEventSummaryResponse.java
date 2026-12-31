@@ -14,6 +14,7 @@ public record PublicEventSummaryResponse(
         Instant endTime,
         EventEntryType entryType,
         Instant publishedAt,
-        EventRole viewerRole
+        EventRole viewerRole,
+        boolean bookmarked
 ) {
 }

@@ -6,6 +6,7 @@ import com.tgle.planner.event.domain.enums.EventStatus;
 import java.time.Instant;
 
 public record ParticipationSummaryView(
+        Long eventId,
         Long eventPublicId,
         String eventTitle,
         String eventLocation,

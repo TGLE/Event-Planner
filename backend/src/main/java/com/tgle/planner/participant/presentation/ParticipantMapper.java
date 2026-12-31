@@ -1,5 +1,6 @@
 package com.tgle.planner.participant.presentation;
 
+import com.tgle.planner.participant.application.ParticipationSummaryWithBookmark;
 import com.tgle.planner.participant.application.dto.result.ParticipantResult;
 import com.tgle.planner.participant.application.projections.ParticipantSummary;
 import com.tgle.planner.participant.application.projections.ParticipationSummary;
@@ -20,7 +21,8 @@ public interface ParticipantMapper {
     ParticipantSummaryResponse toResponse(ParticipantSummary summary);
     ParticipationSearchCriteria toCriteria(ParticipationSearchRequest request);
 
-    @Mapping(target = "imageUrl", source = "imagePath")
+    @Mapping(target = ".", source = "summary")
+    @Mapping(target = "imageUrl", source = "summary.imagePath")
     @Mapping(target = "viewerRole", constant = "PARTICIPANT")
-    ParticipationSummaryResponse toResponse(ParticipationSummary summary);
+    ParticipationSummaryResponse toResponse(ParticipationSummaryWithBookmark summary);
 }

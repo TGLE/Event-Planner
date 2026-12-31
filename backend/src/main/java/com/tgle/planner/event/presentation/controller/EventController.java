@@ -1,6 +1,7 @@
 package com.tgle.planner.event.presentation.controller;
 
 import com.tgle.planner.event.EventView;
+import com.tgle.planner.event.application.EventSummaryWithBookmark;
 import com.tgle.planner.event.application.PublicEventSummaryWithRole;
 import com.tgle.planner.event.application.dto.command.EventCreateCommand;
 import com.tgle.planner.event.application.dto.command.EventImageUploadCommand;
@@ -93,17 +94,6 @@ public class EventController {
         return ResponseEntity.ok(mapper.toResponse(result));
     }
 
-    @GetMapping("/me")
-    public ResponseEntity<Page<EventSummaryResponse>> getOrganizerEvents(
-            @Valid EventSearchRequest request,
-            @AuthenticationPrincipal UserPrincipal userPrincipal,
-            Pageable pageable
-    ) {
-        EventSearchCriteria criteria = mapper.toCriteria(request);
-        Page<EventSummary> result = eventService.getOrganizerEvents(userPrincipal.getId(), criteria, pageable);
-        return ResponseEntity.ok(result.map(mapper::toResponse));
-    }
-
     @GetMapping
     public ResponseEntity<Page<PublicEventSummaryResponse>> getPublicEvents(
             @Valid PublicEventSearchRequest request,
@@ -125,9 +115,10 @@ public class EventController {
         EventView eventView = eventService.getEvent(publicId, userId);
         Event event = eventView.event();
         EventRole role = eventView.role();
+        boolean bookmarked = eventView.bookmarked();
         return ResponseEntity.ok(role == EventRole.ORGANIZER
-                ? mapper.toResponse(event, role)
-                : mapper.toPublicResponse(event, role));
+                ? mapper.toResponse(event, role, bookmarked)
+                : mapper.toPublicResponse(event, role, bookmarked));
     }
 
     @PatchMapping("/{publicId}/image")

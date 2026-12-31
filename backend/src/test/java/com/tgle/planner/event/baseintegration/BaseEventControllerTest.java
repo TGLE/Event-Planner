@@ -2,6 +2,7 @@ package com.tgle.planner.event.baseintegration;
 
 import com.tgle.planner.ApiPaths;
 import com.tgle.planner.BaseControllerTest;
+import com.tgle.planner.bookmark.infrastructure.persistence.repository.BookmarkJpaRepository;
 import com.tgle.planner.event.infrastructure.persistence.entity.EventEntity;
 import com.tgle.planner.event.infrastructure.persistence.repository.EventJpaRepository;
 import com.tgle.planner.notification.domain.enums.NotificationResourceType;
@@ -26,6 +27,9 @@ public abstract class BaseEventControllerTest extends BaseControllerTest {
 
     @Autowired
     protected EventJpaRepository eventJpaRepository;
+
+    @Autowired
+    protected BookmarkJpaRepository bookmarkJpaRepository;
 
     @Autowired
     protected ParticipantJpaRepository participantJpaRepository;

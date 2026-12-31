@@ -5,6 +5,7 @@ import com.tgle.planner.event.domain.enums.EventRole;
 
 public record PublicEventSummaryWithRole(
         PublicEventSummary summary,
-        EventRole role
+        EventRole role,
+        boolean bookmarked
 ) {
 }

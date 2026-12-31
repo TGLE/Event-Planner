@@ -29,7 +29,7 @@ public class UserInvitationController {
     private final InvitationMapper invitationMapper;
     private final TicketMapper ticketMapper;
 
-    @PostMapping("{eventPublicId}/accept")
+    @PostMapping("/{eventPublicId}/accept")
     public ResponseEntity<InvitationResponse> accept(
             @PathVariable Long eventPublicId,
             @Valid @RequestBody(required = false) TicketPurchaseRequest request,

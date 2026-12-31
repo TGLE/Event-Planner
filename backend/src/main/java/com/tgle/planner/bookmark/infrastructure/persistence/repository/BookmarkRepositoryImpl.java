@@ -4,10 +4,18 @@ import com.tgle.planner.bookmark.domain.model.Bookmark;
 import com.tgle.planner.bookmark.domain.repository.BookmarkRepository;
 import com.tgle.planner.bookmark.infrastructure.persistence.entity.BookmarkEntity;
 import com.tgle.planner.bookmark.infrastructure.persistence.mapper.BookmarkPersistenceMapper;
+import com.tgle.planner.bookmark.infrastructure.persistence.projections.BookmarkedEventSummaryView;
+import com.tgle.planner.bookmark.infrastructure.persistence.specifications.BookmarkSpecifications;
 import com.tgle.planner.core.errorhandling.exception.ResourceNotFoundException;
+import com.tgle.planner.event.application.projections.PublicEventSummary;
+import com.tgle.planner.event.domain.criteria.PublicEventSearchCriteria;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Repository;
 
+import java.time.Instant;
 import java.util.*;
 import java.util.function.Function;
 import java.util.stream.Collectors;
@@ -20,15 +28,40 @@ public class BookmarkRepositoryImpl implements BookmarkRepository {
     private final BookmarkPersistenceMapper mapper;
 
     @Override
-    public Bookmark save(Bookmark bookmark) {
-        if (bookmark.getId() == null) {
-            BookmarkEntity entity = mapper.toJpaEntity(bookmark);
-            return mapper.toDomainEntity(bookmarkJpaRepository.save(entity));
-        }
-        BookmarkEntity existingEntity = bookmarkJpaRepository.findById(bookmark.getId())
-                .orElseThrow(() -> new ResourceNotFoundException("Bookmark"));
-        mapper.updateJpaEntity(bookmark, existingEntity);
-        return mapper.toDomainEntity(existingEntity);
+    public Optional<Bookmark> findByEventIdAndUserId(Long eventId, Long userId) {
+        return bookmarkJpaRepository.findByEventIdAndUserId(eventId, userId)
+                .map(mapper::toDomainEntity);
+    }
+
+    @Override
+    public Page<PublicEventSummary> findBookmarkedEvents(
+            Long userId, PublicEventSearchCriteria criteria, Pageable pageable
+    ) {
+        Specification<BookmarkEntity> specification = BookmarkSpecifications.filter(userId, criteria);
+        return bookmarkJpaRepository.findBy(specification, query -> query
+                .as(BookmarkedEventSummaryView.class)
+                .page(pageable))
+                .map(mapper::toSummary);
+    }
+
+    @Override
+    public Set<Long> findBookmarkEventIdsByUserId(Long userId, Collection<Long> eventIds) {
+        return bookmarkJpaRepository.findBookmarkEventIdsByUserId(userId, eventIds);
+    }
+
+    @Override
+    public boolean existsByEventIdAndUserId(Long eventId, Long userId) {
+        return bookmarkJpaRepository.existsByEventIdAndUserId(eventId, userId);
+    }
+
+    @Override
+    public void saveIfAbsent(Bookmark bookmark, Instant now) {
+        bookmarkJpaRepository.insertIfAbsent(bookmark.getEventId(), bookmark.getUserId(), now);
+    }
+
+    @Override
+    public void deleteByEventIdAndUserId(Long eventId, Long userId) {
+        bookmarkJpaRepository.deleteByEventIdAndUserId(eventId, userId);
     }
 
     @Override

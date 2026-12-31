@@ -4,22 +4,33 @@ import lombok.Builder;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
 
+import java.time.Instant;
+import java.util.Objects;
+
 @Getter
-@Builder(toBuilder = true)
 @EqualsAndHashCode(onlyExplicitlyIncluded = true)
 public class Bookmark {
     @EqualsAndHashCode.Include
     private final Long id;
-    private final Long userId;
     private final Long eventId;
+    private final Long userId;
+    private final Instant createdAt;
+
+    @Builder(toBuilder = true)
+    private Bookmark(Long id, Long eventId, Long userId, Instant createdAt) {
+        this.id = id;
+        this.eventId = Objects.requireNonNull(eventId, "Event ID must not be null");
+        this.userId = Objects.requireNonNull(userId, "User ID must not be null");
+        this.createdAt = createdAt;
+    }
 
     public static Bookmark create(
-            Long userId,
-            Long eventId
+            Long eventId,
+            Long userId
     ) {
         return Bookmark.builder()
-                .userId(userId)
                 .eventId(eventId)
+                .userId(userId)
                 .build();
     }
 }

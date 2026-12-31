@@ -16,6 +16,7 @@ public record ParticipationSummaryResponse(
         EventEntryType entryType,
         EventStatus status,
         Instant joinedAt,
-        EventRole viewerRole
+        EventRole viewerRole,
+        boolean bookmarked
 ) {
 }

@@ -5,7 +5,6 @@ import com.tgle.planner.core.errorhandling.exception.TokenReuseException;
 import lombok.Builder;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
-import lombok.Singular;
 
 import java.time.Instant;
 import java.util.Map;

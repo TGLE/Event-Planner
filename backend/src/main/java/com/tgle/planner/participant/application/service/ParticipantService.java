@@ -1,9 +1,12 @@
 package com.tgle.planner.participant.application.service;
 
+import com.tgle.planner.event.application.port.BookmarkChecker;
+import com.tgle.planner.event.application.projections.EventSummary;
 import com.tgle.planner.event.application.service.EventLookupService;
 import com.tgle.planner.event.domain.enums.EventRole;
 import com.tgle.planner.event.domain.model.Event;
 import com.tgle.planner.participant.application.EventRoleResolver;
+import com.tgle.planner.participant.application.ParticipationSummaryWithBookmark;
 import com.tgle.planner.participant.application.dto.result.ParticipantResult;
 import com.tgle.planner.participant.application.projections.ParticipantSummary;
 import com.tgle.planner.participant.application.projections.ParticipationSummary;
@@ -21,6 +24,8 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Clock;
 import java.time.Instant;
+import java.util.List;
+import java.util.Set;
 
 @Service
 @RequiredArgsConstructor
@@ -30,6 +35,7 @@ public class ParticipantService {
     private final ParticipantLookupService participantLookupService;
     private final EventLookupService eventLookupService;
     private final EventRoleResolver eventRoleResolver;
+    private final BookmarkChecker bookmarkChecker;
     private final TicketService ticketService;
     private final ParticipantMapper mapper;
     private final Clock clock;
@@ -75,10 +81,14 @@ public class ParticipantService {
     }
 
     @Transactional(readOnly = true)
-    public Page<ParticipationSummary> getParticipation(
+    public Page<ParticipationSummaryWithBookmark> getParticipation(
             Long userId, ParticipationSearchCriteria criteria, Pageable pageable
     ) {
-        return participantLookupService.getParticipation(userId, criteria, pageable);
+        Page<ParticipationSummary> page = participantLookupService.getParticipation(userId, criteria, pageable);
+        List<Long> eventIds = page.getContent().stream().map(ParticipationSummary::eventId).toList();
+        Set<Long> bookmarkedIds = bookmarkChecker.findBookmarkedEventIds(userId, eventIds);
+        return page.map(summary -> new ParticipationSummaryWithBookmark(
+                summary, bookmarkedIds.contains(summary.eventId())));
     }
 
     @Transactional

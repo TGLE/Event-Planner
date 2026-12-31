@@ -1,19 +1,24 @@
 package com.tgle.planner.event.integrationtest;
 
+import com.tgle.planner.ApiPaths;
+import com.tgle.planner.bookmark.factory.BookmarkTestFactory;
 import com.tgle.planner.clock.TestClock;
 import com.tgle.planner.core.errorhandling.ErrorCode;
 import com.tgle.planner.core.errorhandling.ErrorResponse;
 import com.tgle.planner.event.baseintegration.BaseEventControllerTest;
 import com.tgle.planner.event.domain.criteria.EventSortOption;
+import com.tgle.planner.event.domain.enums.EventRole;
 import com.tgle.planner.event.domain.enums.EventState;
 import com.tgle.planner.event.domain.enums.EventStatus;
 import com.tgle.planner.event.domain.enums.EventVisibility;
 import com.tgle.planner.event.factory.EventTestFactory;
+import com.tgle.planner.event.infrastructure.persistence.entity.EventEntity;
 import com.tgle.planner.event.presentation.dto.response.EventSummaryResponse;
 import com.tgle.planner.event.presentation.dto.response.PublicEventSummaryResponse;
 import com.tgle.planner.user.factory.UserTestFactory;
 import com.tgle.planner.user.infrastructure.persistence.entity.UserEntity;
 import com.tgle.planner.util.JsonPage;
+import org.assertj.core.groups.Tuple;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
@@ -21,13 +26,16 @@ import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.test.web.servlet.client.RestTestClient;
 
 import java.time.Duration;
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.tuple;
 
 public class OrganizerEventsGetControllerTest extends BaseEventControllerTest {
 
-    private static final String MY_EVENT_PATH = EVENT_PATH + "/me";
+    private List<Long> expectedIds = new ArrayList<>();
 
     @Test
     void shouldReturnResultWhenFindingEventsRegardlessOfStatus() {
@@ -39,15 +47,8 @@ public class OrganizerEventsGetControllerTest extends BaseEventControllerTest {
                 EventTestFactory.createFinished(5L, organizer)
         ));
 
-        getOrganizerEvents()
-                .expectStatus().isOk()
-                .expectBody(new ParameterizedTypeReference<JsonPage<EventSummaryResponse>>() {})
-                .value(response -> {
-                    assertThat(response).isNotNull();
-                    assertThat(response.getContent())
-                            .extracting(EventSummaryResponse::publicId)
-                            .containsExactlyInAnyOrder(1L, 2L, 3L, 4L, 5L);
-                });
+        expectedIds = List.of(1L, 2L, 3L, 4L, 5L);
+        assertOrganizerEvents(getOrganizerEvents(), expectedIds);
     }
 
     @Test
@@ -60,15 +61,8 @@ public class OrganizerEventsGetControllerTest extends BaseEventControllerTest {
                 EventTestFactory.createPublishedPublic(3L, otherUser)
         ));
 
-        getOrganizerEvents()
-                .expectStatus().isOk()
-                .expectBody(new ParameterizedTypeReference<JsonPage<EventSummaryResponse>>() {})
-                .value(response -> {
-                    assertThat(response).isNotNull();
-                    assertThat(response.getContent())
-                            .extracting(EventSummaryResponse::publicId)
-                            .containsExactly(1L);
-                });
+        expectedIds = List.of(1L);
+        assertOrganizerEvents(getOrganizerEvents(), expectedIds);
     }
 
     @Test
@@ -78,15 +72,37 @@ public class OrganizerEventsGetControllerTest extends BaseEventControllerTest {
                 EventTestFactory.createDeleted(2L, organizer)
         ));
 
-        getOrganizerEvents()
-                .expectStatus().isOk()
-                .expectBody(new ParameterizedTypeReference<JsonPage<EventSummaryResponse>>() {})
-                .value(response -> {
-                    assertThat(response).isNotNull();
-                    assertThat(response.getContent())
-                            .extracting(EventSummaryResponse::publicId)
-                            .containsExactly(1L);
-                });
+        expectedIds = List.of(1L);
+        assertOrganizerEvents(getOrganizerEvents(), expectedIds);
+    }
+
+    @Test
+    void shouldReturnResultWhenFindingEventsWithMixedBookmarks() {
+        EventEntity draft = eventJpaRepository.save(EventTestFactory.createDefault(1L, organizer));
+        EventEntity bookmarkedDraft = eventJpaRepository.save(EventTestFactory.createDefault(2L, organizer));
+        EventEntity published = eventJpaRepository.save(EventTestFactory.createPublishedPublic(3L, organizer));
+        EventEntity bookmarkedPublished = eventJpaRepository.save(EventTestFactory.createPublishedPrivate(4L, organizer));
+        EventEntity deleted = eventJpaRepository.save(EventTestFactory.createDeleted(5L, organizer));
+        EventEntity bookmarkedDeleted = eventJpaRepository.save(EventTestFactory.createDeleted(6L, organizer));
+
+        List<EventEntity> bookmarkedEvents = List.of(bookmarkedDraft, bookmarkedPublished, bookmarkedDeleted);
+        bookmarkJpaRepository.saveAll(bookmarkedEvents.stream()
+                .map(saved -> BookmarkTestFactory.createDefault(saved, organizer))
+                .toList());
+
+        assertOrganizerEvents(
+                getOrganizerEvents(),
+                tuple(draft.getPublicId(), false),
+                tuple(bookmarkedDraft.getPublicId(), true),
+                tuple(published.getPublicId(), false),
+                tuple(bookmarkedPublished.getPublicId(), true)
+        );
+
+        assertOrganizerEvents(
+                getOrganizerEvents("state", EventState.DELETED),
+                tuple(deleted.getPublicId(), false),
+                tuple(bookmarkedDeleted.getPublicId(), true)
+        );
     }
 
     @Nested
@@ -109,41 +125,20 @@ public class OrganizerEventsGetControllerTest extends BaseEventControllerTest {
 
         @Test
         void shouldReturnResultByTermsMatchingInTitleAndDescription() {
-            getOrganizerEvents("search", "spring")
-                    .expectStatus().isOk()
-                    .expectBody(new ParameterizedTypeReference<JsonPage<EventSummaryResponse>>() {})
-                    .value(response -> {
-                        assertThat(response).isNotNull();
-                        assertThat(response.getContent())
-                                .extracting(EventSummaryResponse::publicId)
-                                .containsExactlyInAnyOrder(1L, 3L);
-                    });
+            expectedIds = List.of(1L, 3L);
+            assertOrganizerEvents(getOrganizerEvents("search", "spring"), expectedIds);
         }
 
         @Test
         void shouldReturnResultWhenExcludingByTitleAndDescription() {
-            getOrganizerEvents("search", "outdoor party")
-                    .expectStatus().isOk()
-                    .expectBody(new ParameterizedTypeReference<JsonPage<EventSummaryResponse>>() {})
-                    .value(response -> {
-                        assertThat(response).isNotNull();
-                        assertThat(response.getContent())
-                                .extracting(EventSummaryResponse::publicId)
-                                .containsExactly(1L);
-                    });
+            expectedIds = List.of(1L);
+            assertOrganizerEvents(getOrganizerEvents("search", "outdoor party"), expectedIds);
         }
 
         @Test
         void shouldReturnResultByMultipleTermsMatchingInTitlesAndDescriptions() {
-            getOrganizerEvents("search", "summer -concert")
-                    .expectStatus().isOk()
-                    .expectBody(new ParameterizedTypeReference<JsonPage<EventSummaryResponse>>() {})
-                    .value(response -> {
-                        assertThat(response).isNotNull();
-                        assertThat(response.getContent())
-                                .extracting(EventSummaryResponse::publicId)
-                                .containsExactly(1L);
-                    });
+            expectedIds = List.of(1L);
+            assertOrganizerEvents(getOrganizerEvents("search", "summer -concert"), expectedIds);
         }
     }
 
@@ -161,15 +156,8 @@ public class OrganizerEventsGetControllerTest extends BaseEventControllerTest {
                             .location("SUMMER City").build()
             ));
 
-            getOrganizerEvents("location", "summer")
-                    .expectStatus().isOk()
-                    .expectBody(new ParameterizedTypeReference<JsonPage<EventSummaryResponse>>() {})
-                    .value(response -> {
-                        assertThat(response).isNotNull();
-                        assertThat(response.getContent())
-                                .extracting(EventSummaryResponse::publicId)
-                                .containsExactlyInAnyOrder(1L, 3L);
-                    });
+            expectedIds = List.of(1L, 3L);
+            assertOrganizerEvents(getOrganizerEvents("location", "summer"), expectedIds);
         }
 
         @Test
@@ -179,15 +167,8 @@ public class OrganizerEventsGetControllerTest extends BaseEventControllerTest {
                     EventTestFactory.createPublishedPublic(2L, organizer)
             ));
 
-            getOrganizerEvents("visibility", EventVisibility.PRIVATE)
-                    .expectStatus().isOk()
-                    .expectBody(new ParameterizedTypeReference<JsonPage<EventSummaryResponse>>() {})
-                    .value(response -> {
-                        assertThat(response).isNotNull();
-                        assertThat(response.getContent())
-                                .extracting(EventSummaryResponse::publicId)
-                                .containsExactly(1L);
-                    });
+            expectedIds = List.of(1L);
+            assertOrganizerEvents(getOrganizerEvents("visibility", EventVisibility.PRIVATE), expectedIds);
         }
 
         @Test
@@ -198,15 +179,8 @@ public class OrganizerEventsGetControllerTest extends BaseEventControllerTest {
                     EventTestFactory.createPublishedPublic(3L, organizer)
             ));
 
-            getOrganizerEvents("status", EventStatus.PUBLISHED)
-                    .expectStatus().isOk()
-                    .expectBody(new ParameterizedTypeReference<JsonPage<EventSummaryResponse>>() {})
-                    .value(response -> {
-                        assertThat(response).isNotNull();
-                        assertThat(response.getContent())
-                                .extracting(EventSummaryResponse::publicId)
-                                .containsExactlyInAnyOrder(2L, 3L);
-                    });
+            expectedIds = List.of(2L, 3L);
+            assertOrganizerEvents(getOrganizerEvents("status", EventStatus.PUBLISHED), expectedIds);
         }
 
         @Test
@@ -216,66 +190,62 @@ public class OrganizerEventsGetControllerTest extends BaseEventControllerTest {
                     EventTestFactory.createDeleted(2L, organizer)
             ));
 
-            getOrganizerEvents("state", EventState.DELETED)
-                    .expectStatus().isOk()
-                    .expectBody(new ParameterizedTypeReference<JsonPage<EventSummaryResponse>>() {})
-                    .value(response -> {
-                        assertThat(response).isNotNull();
-                        assertThat(response.getContent())
-                                .extracting(EventSummaryResponse::publicId)
-                                .containsExactlyInAnyOrder(2L);
-                    });
+            expectedIds = List.of(2L);
+            assertOrganizerEvents(getOrganizerEvents("state", EventState.DELETED), expectedIds);
+        }
+
+        @Test
+        void shouldReturnEmptyResultWhenNoEventsMatch() {
+            assertOrganizerEvents(getOrganizerEvents("search", "Empty"), List.of());
+        }
+    }
+
+    @Nested
+    class SortingTests {
+
+        @BeforeEach
+        void setUpPublishedPublicEvents() {
+            for (long publicId = 1; publicId <= 5; publicId++) {
+                testClock.advance(Duration.ofDays(1));
+                eventJpaRepository.save(EventTestFactory.createPublishedPublic(publicId, organizer));
+            }
+            testClock.reset();
         }
 
         @Test
         void shouldReturnResultWhenSortingByNewestFirst() {
-            for (long publicId = 1; publicId <= 3; publicId++) {
-                testClock.advance(Duration.ofDays(1));
-                eventJpaRepository.save(EventTestFactory.createDefault(publicId, organizer));
-            }
-            testClock.reset();
+            expectedIds = List.of(5L, 4L, 3L, 2L, 1L);
 
             getOrganizerEvents("sortOption", EventSortOption.NEWEST)
                     .expectStatus().isOk()
                     .expectBody(new ParameterizedTypeReference<JsonPage<EventSummaryResponse>>() {})
                     .value(response -> {
                         assertThat(response).isNotNull();
-                        assertThat(response.getContent())
-                                .extracting(EventSummaryResponse::publicId)
-                                .containsExactly(3L, 2L, 1L);
+                        assertOrderedOrganizerEvents(response.getContent(), expectedIds);
                     });
         }
 
         @Test
         void shouldReturnResultWhenFilteringByPageNumberAndPageSize() {
-            for (long publicId = 1; publicId <= 5; publicId++) {
-                testClock.advance(Duration.ofDays(1));
-                eventJpaRepository.save(EventTestFactory.createDefault(publicId, organizer));
-            }
-            testClock.reset();
+            expectedIds = List.of(3L, 2L);
 
             getOrganizerEvents("page", 1, "size", 2)
                     .expectStatus().isOk()
-                    .expectBody(new ParameterizedTypeReference<JsonPage<PublicEventSummaryResponse>>() {})
+                    .expectBody(new ParameterizedTypeReference<JsonPage<EventSummaryResponse>>() {})
                     .value(response -> {
                         assertThat(response).isNotNull();
                         assertThat(response.getTotalElements()).isEqualTo(5);
                         assertThat(response.getTotalPages()).isEqualTo(3);
-                        assertThat(response.getContent())
-                                .extracting(PublicEventSummaryResponse::publicId)
-                                .containsExactlyInAnyOrder(3L, 2L);
+                        assertOrderedOrganizerEvents(response.getContent(), expectedIds);
                     });
         }
 
-        @Test
-        void shouldReturnEmptyResultWhenNoEventsMatch() {
-            getOrganizerEvents("search", "Empty")
-                    .expectStatus().isOk()
-                    .expectBody(new ParameterizedTypeReference<JsonPage<PublicEventSummaryResponse>>() {})
-                    .value(response -> {
-                        assertThat(response).isNotNull();
-                        assertThat(response.getContent()).isEmpty();
-                    });
+        private void assertOrderedOrganizerEvents(List<EventSummaryResponse> response, List<Long> expectedIds) {
+            assertThat(response)
+                    .satisfies(content -> assertThat(content)
+                            .extracting(EventSummaryResponse::publicId)
+                            .containsExactlyElementsOf(expectedIds))
+                    .allSatisfy(event -> assertThat(event.bookmarked()).isFalse());
         }
     }
 
@@ -307,11 +277,43 @@ public class OrganizerEventsGetControllerTest extends BaseEventControllerTest {
                 });
     }
 
+    private void assertOrganizerEvents(
+            RestTestClient.ResponseSpec responseSpec, List<Long> expectedIds
+    ) {
+        assertOrganizerEvents(responseSpec, expectedIds, Set.of());
+    }
+
+    private void assertOrganizerEvents(
+            RestTestClient.ResponseSpec responseSpec, List<Long> expectedIds, Set<Long> bookmarkedIds
+    ) {
+        Tuple[] expectedTuples = expectedIds.stream()
+                .map(publicId -> tuple(publicId, bookmarkedIds.contains(publicId)))
+                .toArray(Tuple[]::new);
+        assertOrganizerEvents(responseSpec, expectedTuples);
+    }
+
+    private void assertOrganizerEvents(
+            RestTestClient.ResponseSpec responseSpec, Tuple... expectedEvents
+    ) {
+        responseSpec
+                .expectStatus().isOk()
+                .expectBody(new ParameterizedTypeReference<JsonPage<EventSummaryResponse>>() {})
+                .value(response -> {
+                    assertThat(response).isNotNull();
+                    assertThat(response.getContent())
+                            .extracting(
+                                    EventSummaryResponse::publicId,
+                                    EventSummaryResponse::bookmarked
+                            )
+                            .containsExactlyInAnyOrder(expectedEvents);
+                });
+    }
+
     private RestTestClient.ResponseSpec getOrganizerEvents(Object... queryParams) {
         return restTestClient.get()
                 .uri(uriBuilder -> {
                     uriBuilder
-                            .path(MY_EVENT_PATH);
+                            .path(ApiPaths.MY_EVENTS);
                     for (int i = 0; i < queryParams.length; i += 2) {
                         String key = String.valueOf(queryParams[i]);
                         String value = String.valueOf(queryParams[i + 1]);

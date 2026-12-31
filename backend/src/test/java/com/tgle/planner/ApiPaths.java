@@ -12,6 +12,8 @@ public final class ApiPaths {
     public static final String STREAM = NOTIFICATIONS + "/stream";
     public static final String TICKET_TYPES = "/ticket-types";
     public static final String USERS = BASE + "/users";
+    public static final String MY_EVENTS = ACCOUNT + "/events";
+    public static final String MY_BOOKMARKS = ACCOUNT + "/bookmarks";
     public static final String MY_INVITATIONS = ACCOUNT + INVITATIONS;
     public static final String MY_PARTICIPATION = ACCOUNT + "/participation";
 

@@ -1,11 +1,13 @@
 package com.tgle.planner.event.application.service;
 
 import com.tgle.planner.event.EventView;
+import com.tgle.planner.event.application.EventSummaryWithBookmark;
 import com.tgle.planner.event.application.PublicEventSummaryWithRole;
 import com.tgle.planner.event.application.dto.command.EventCreateCommand;
 import com.tgle.planner.event.application.dto.command.EventImageUploadCommand;
 import com.tgle.planner.event.application.dto.command.EventUpdateCommand;
 import com.tgle.planner.event.application.dto.result.EventResult;
+import com.tgle.planner.event.application.port.BookmarkChecker;
 import com.tgle.planner.event.application.projections.EventSummary;
 import com.tgle.planner.event.application.projections.PublicEventSummary;
 import com.tgle.planner.event.domain.criteria.EventSearchCriteria;
@@ -26,6 +28,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Clock;
 import java.time.Instant;
+import java.util.List;
 import java.util.Set;
 
 @Service
@@ -35,6 +38,7 @@ public class EventService {
     private final EventManagementService eventManagementService;
     private final EventLookupService eventLookupService;
     private final EventRoleResolver eventRoleResolver;
+    private final BookmarkChecker bookmarkChecker;
     private final EventMapper mapper;
     private final Clock clock;
 
@@ -87,8 +91,13 @@ public class EventService {
     }
 
     @Transactional(readOnly = true)
-    public Page<EventSummary> getOrganizerEvents(Long organizerId, EventSearchCriteria criteria, Pageable pageable) {
-        return eventLookupService.getOrganizerEvents(organizerId, criteria, pageable);
+    public Page<EventSummaryWithBookmark> getOrganizerEvents(
+            Long organizerId, EventSearchCriteria criteria, Pageable pageable
+    ) {
+        Page<EventSummary> page = eventLookupService.getOrganizerEvents(organizerId, criteria, pageable);
+        List<Long> eventIds = page.getContent().stream().map(EventSummary::id).toList();
+        Set<Long> bookmarkedIds = bookmarkChecker.findBookmarkedEventIds(organizerId, eventIds);
+        return page.map(summary -> new EventSummaryWithBookmark(summary, bookmarkedIds.contains(summary.id())));
     }
 
     @Transactional(readOnly = true)
@@ -96,10 +105,12 @@ public class EventService {
             PublicEventSearchCriteria criteria, Pageable pageable, @Nullable Long userId
     ) {
         Page<PublicEventSummary> page = eventLookupService.getPublicEvents(criteria, pageable);
-        Set<Long> joined = eventRoleResolver.joinedEventIds(
-                userId, page.getContent().stream().map(PublicEventSummary::id).toList());
+        List<Long> eventIds = page.getContent().stream().map(PublicEventSummary::id).toList();
+        Set<Long> joined = eventRoleResolver.joinedEventIds(userId, eventIds);
+        Set<Long> bookmarkedIds = bookmarkChecker.findBookmarkedEventIds(userId, eventIds);
         return page.map(summary -> new PublicEventSummaryWithRole(
-                summary, eventRoleResolver.resolve(summary.organizerId(), summary.id(), userId, joined)));
+                summary, eventRoleResolver.resolve(summary.organizerId(), summary.id(), userId, joined),
+                bookmarkedIds.contains(summary.id())));
     }
 
     @Transactional(readOnly = true)
@@ -107,10 +118,12 @@ public class EventService {
             Long organizerId, PublicEventSearchCriteria criteria, Pageable pageable, @Nullable Long userId
     ) {
         Page<PublicEventSummary> page = eventLookupService.getPublicEvents(organizerId, criteria, pageable);
-        Set<Long> joined = eventRoleResolver.joinedEventIds(
-                userId, page.getContent().stream().map(PublicEventSummary::id).toList());
+        List<Long> eventIds = page.getContent().stream().map(PublicEventSummary::id).toList();
+        Set<Long> joined = eventRoleResolver.joinedEventIds(userId, eventIds);
+        Set<Long> bookmarkedIds = bookmarkChecker.findBookmarkedEventIds(userId, eventIds);
         return page.map(summary -> new PublicEventSummaryWithRole(
-                summary, eventRoleResolver.resolve(summary.organizerId(), summary.id(), userId, joined)));
+                summary, eventRoleResolver.resolve(summary.organizerId(), summary.id(), userId, joined),
+                bookmarkedIds.contains(summary.id())));
     }
 
     @Transactional(readOnly = true)
@@ -118,7 +131,8 @@ public class EventService {
         Event event = eventLookupService.findByPublicId(publicId);
         EventRole role = eventRoleResolver.resolve(event, userId);
         event.ensureViewableBy(role);
-        return new EventView(event, role);
+        boolean bookmarked = bookmarkChecker.isBookmarked(event.getId(), userId);
+        return new EventView(event, role, bookmarked);
     }
 
     @Transactional
