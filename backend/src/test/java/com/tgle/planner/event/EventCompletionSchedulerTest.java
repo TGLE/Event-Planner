@@ -1,16 +1,12 @@
 package com.tgle.planner.event;
 
-import com.tgle.planner.BaseIntegrationTest;
-import com.tgle.planner.clock.TestClock;
+import com.tgle.planner.BaseSchedulerIntegrationTest;
 import com.tgle.planner.event.domain.enums.EventState;
 import com.tgle.planner.event.domain.enums.EventStatus;
 import com.tgle.planner.event.factory.EventTestFactory;
 import com.tgle.planner.event.infrastructure.persistence.EventCompletionScheduler;
 import com.tgle.planner.event.infrastructure.persistence.entity.EventEntity;
-import com.tgle.planner.event.infrastructure.persistence.repository.EventJpaRepository;
 import com.tgle.planner.user.factory.UserTestFactory;
-import com.tgle.planner.user.infrastructure.persistence.entity.UserEntity;
-import com.tgle.planner.user.infrastructure.persistence.repository.UserJpaRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
@@ -22,20 +18,12 @@ import java.util.Set;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-public class EventCompletionSchedulerTest extends BaseIntegrationTest {
+public class EventCompletionSchedulerTest extends BaseSchedulerIntegrationTest {
 
     @Autowired
     private EventCompletionScheduler eventCompletionScheduler;
 
-    @Autowired
-    private EventJpaRepository eventJpaRepository;
-
-    @Autowired
-    private UserJpaRepository userJpaRepository;
-
     private EventEntity event;
-    private UserEntity organizer;
-    private final Instant now = TestClock.DEFAULT_NOW;
 
     @BeforeEach
     void setUp() {

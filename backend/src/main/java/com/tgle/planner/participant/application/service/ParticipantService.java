@@ -1,7 +1,6 @@
 package com.tgle.planner.participant.application.service;
 
 import com.tgle.planner.event.application.port.BookmarkChecker;
-import com.tgle.planner.event.application.projections.EventSummary;
 import com.tgle.planner.event.application.service.EventLookupService;
 import com.tgle.planner.event.domain.enums.EventRole;
 import com.tgle.planner.event.domain.model.Event;

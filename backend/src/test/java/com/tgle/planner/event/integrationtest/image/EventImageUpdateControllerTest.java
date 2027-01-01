@@ -8,7 +8,6 @@ import com.tgle.planner.event.infrastructure.persistence.entity.EventEntity;
 import com.tgle.planner.helpers.AuthenticatedUser;
 import com.tgle.planner.helpers.ErrorTestAssertions;
 import com.tgle.planner.helpers.EventTestAssertions;
-import com.tgle.planner.image.factory.ImageTestFactory;
 import com.tgle.planner.participant.factory.ParticipantTestFactory;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Nested;
@@ -49,7 +48,7 @@ public class EventImageUpdateControllerTest extends BaseEventImageControllerTest
                     String imagePath = event.getImagePath();
 
                     assertThat(imagePath).isNotNull();
-                    assertThat(tempDir.resolve(imagePath))
+                    assertThat(tempDir().resolve(imagePath))
                             .exists()
                             .isRegularFile();
                 });
@@ -62,7 +61,7 @@ public class EventImageUpdateControllerTest extends BaseEventImageControllerTest
 
         assertThat(oldImagePath).isNotNull();
 
-        Path oldImageFile = tempDir.resolve(oldImagePath);
+        Path oldImageFile = tempDir().resolve(oldImagePath);
 
         assertThat(oldImageFile)
                 .exists()
@@ -78,7 +77,7 @@ public class EventImageUpdateControllerTest extends BaseEventImageControllerTest
                     assertThat(newImagePath)
                             .isNotNull()
                             .isNotEqualTo(oldImagePath);
-                    assertThat(tempDir.resolve(newImagePath))
+                    assertThat(tempDir().resolve(newImagePath))
                             .exists()
                             .isRegularFile();
                 });
@@ -102,7 +101,7 @@ public class EventImageUpdateControllerTest extends BaseEventImageControllerTest
 
         assertThat(imagePath).isNotNull();
 
-        Path imageFile = tempDir.resolve(imagePath);
+        Path imageFile = tempDir().resolve(imagePath);
 
         assertThat(imageFile)
                 .exists()
@@ -205,9 +204,9 @@ public class EventImageUpdateControllerTest extends BaseEventImageControllerTest
                             .isNotNull()
                             .isEqualTo(oldImagePath));
 
-            assertThat(tempDir.resolve(oldImagePath)).exists();
+            assertThat(tempDir().resolve(oldImagePath)).exists();
 
-            try (Stream<Path> files = Files.list(tempDir.resolve("events/2"))) {
+            try (Stream<Path> files = Files.list(tempDir().resolve("events/2"))) {
                 assertThat(files.count()).isEqualTo(1);
             }
         }
@@ -235,7 +234,7 @@ public class EventImageUpdateControllerTest extends BaseEventImageControllerTest
             assertThat(eventJpaRepository.findByPublicId(event.getPublicId()))
                     .hasValueSatisfying(event -> assertThat(event.getImagePath()).isEqualTo(oldImagePath));
 
-            assertThat(tempDir.resolve(oldImagePath)).exists();
+            assertThat(tempDir().resolve(oldImagePath)).exists();
             assertThat(listFiles()).isEqualTo(filesBefore);
         }
 
@@ -252,7 +251,7 @@ public class EventImageUpdateControllerTest extends BaseEventImageControllerTest
             assertThat(eventJpaRepository.findByPublicId(event.getPublicId()))
                     .hasValueSatisfying(event -> assertThat(event.getImagePath()).isEqualTo(oldImagePath));
 
-            assertThat(tempDir.resolve(oldImagePath)).exists();
+            assertThat(tempDir().resolve(oldImagePath)).exists();
             assertThat(listFiles()).isEqualTo(filesBefore);
         }
 
@@ -269,7 +268,7 @@ public class EventImageUpdateControllerTest extends BaseEventImageControllerTest
             assertThat(eventJpaRepository.findByPublicId(event.getPublicId()))
                     .hasValueSatisfying(event -> assertThat(event.getImagePath()).isEqualTo(oldImagePath));
 
-            assertThat(tempDir.resolve(oldImagePath)).exists();
+            assertThat(tempDir().resolve(oldImagePath)).exists();
             assertThat(listFiles()).isEqualTo(filesBefore);
         }
     }
@@ -375,7 +374,7 @@ public class EventImageUpdateControllerTest extends BaseEventImageControllerTest
     }
 
     private Set<Path> listFiles() throws IOException {
-        return listFiles(tempDir);
+        return listFiles(tempDir());
     }
 
     private Set<Path> listFiles(Path dir) throws IOException {

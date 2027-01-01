@@ -17,6 +17,7 @@ import com.tgle.planner.event.infrastructure.persistence.specifications.Organize
 import com.tgle.planner.event.infrastructure.persistence.specifications.PublicEventSpecifications;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Repository;
@@ -49,6 +50,11 @@ public class EventRepositoryImpl implements EventRepository {
     public Optional<Event> findLockedByPublicId(Long publicId) {
         return eventJpaRepository.findLockedByPublicId(publicId)
                 .map(mapper::toDomainEntity);
+    }
+
+    @Override
+    public List<Long> findPurgeCandidatePublicIds(Instant cutoff, int limit) {
+        return eventJpaRepository.findPurgeCandidatePublicIds(EventState.DELETED, cutoff, PageRequest.of(0, limit));
     }
 
     @Override
@@ -85,6 +91,11 @@ public class EventRepositoryImpl implements EventRepository {
             EventStatus finishedStatus, EventStatus publishedStatus, EventState state, Instant now
     ) {
         return eventJpaRepository.finishExpiredEvents(finishedStatus, publishedStatus, state, now);
+    }
+
+    @Override
+    public void delete(Event event) {
+        eventJpaRepository.deleteById(event.getId());
     }
 
     @Override

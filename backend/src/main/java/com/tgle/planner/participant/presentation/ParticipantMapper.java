@@ -3,7 +3,6 @@ package com.tgle.planner.participant.presentation;
 import com.tgle.planner.participant.application.ParticipationSummaryWithBookmark;
 import com.tgle.planner.participant.application.dto.result.ParticipantResult;
 import com.tgle.planner.participant.application.projections.ParticipantSummary;
-import com.tgle.planner.participant.application.projections.ParticipationSummary;
 import com.tgle.planner.participant.domain.criteria.ParticipationSearchCriteria;
 import com.tgle.planner.participant.domain.model.Participant;
 import com.tgle.planner.participant.presentation.dto.request.ParticipationSearchRequest;

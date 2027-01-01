@@ -1,22 +1,21 @@
 package com.tgle.planner.event.presentation.controller;
 
 import com.tgle.planner.event.EventView;
-import com.tgle.planner.event.application.EventSummaryWithBookmark;
 import com.tgle.planner.event.application.PublicEventSummaryWithRole;
 import com.tgle.planner.event.application.dto.command.EventCreateCommand;
 import com.tgle.planner.event.application.dto.command.EventImageUploadCommand;
 import com.tgle.planner.event.application.dto.command.EventUpdateCommand;
 import com.tgle.planner.event.application.dto.result.EventResult;
-import com.tgle.planner.event.application.projections.EventSummary;
 import com.tgle.planner.event.application.service.EventService;
-import com.tgle.planner.event.domain.criteria.EventSearchCriteria;
 import com.tgle.planner.event.domain.criteria.PublicEventSearchCriteria;
 import com.tgle.planner.event.domain.enums.EventRole;
 import com.tgle.planner.event.domain.model.Event;
 import com.tgle.planner.event.presentation.EventMapper;
-import com.tgle.planner.event.presentation.dto.request.*;
+import com.tgle.planner.event.presentation.dto.request.EventCreateRequest;
+import com.tgle.planner.event.presentation.dto.request.EventImageUploadRequest;
+import com.tgle.planner.event.presentation.dto.request.EventUpdateRequest;
+import com.tgle.planner.event.presentation.dto.request.PublicEventSearchRequest;
 import com.tgle.planner.event.presentation.dto.response.EventResponse;
-import com.tgle.planner.event.presentation.dto.response.EventSummaryResponse;
 import com.tgle.planner.event.presentation.dto.response.PublicEventSummaryResponse;
 import com.tgle.planner.user.infrastructure.security.UserPrincipal;
 import jakarta.validation.Valid;

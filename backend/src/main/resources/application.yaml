@@ -67,6 +67,8 @@ application:
     event:
       finish-interval: 1m
       finish-initial-delay: 30s
+      delete-retention: 30d
+      purge-cron: "0 0 4 * * *"
     check-in:
       lead: 2h
     invitation:

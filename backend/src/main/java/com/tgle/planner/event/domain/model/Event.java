@@ -289,6 +289,10 @@ public class Event {
         }
     }
 
+    public boolean isPurgeable(Instant cutoff) {
+        return isDeleted() && dates.getDeletedAt() != null && !dates.getDeletedAt().isAfter(cutoff);
+    }
+
     public boolean isOrganizer(Long userId) {
         return userId != null && userId.equals(organizerId);
     }
@@ -337,12 +341,6 @@ public class Event {
         return entryType == EventEntryType.FREE;
     }
 
-    private void ensureHasSpace(long joinedCount) {
-        if (!hasSpaceFor(joinedCount)) {
-            throw new ConflictException("The event is full");
-        }
-    }
-
     private boolean isViewableBy(EventRole role) {
         return isPubliclyVisible() || (role == EventRole.PARTICIPANT && isActive() && !isDraft());
     }
@@ -351,16 +349,22 @@ public class Event {
         return capacity.isUnlimited() || joinedCount < capacity.value();
     }
 
-    private void ensureOnlyDescriptionChanges(EventUpdateData data) {
-        if (hasChangesOtherThanDescription(data)) {
-            throw new IllegalEventStateException("Only the description can be changed for cancelled events");
-        }
-    }
-
     private boolean hasChangesOtherThanDescription(EventUpdateData data) {
         return data.title() != null || data.location().isPresent() || data.startTime().isPresent()
                 || data.endTime().isPresent() || data.capacity().isPresent()
                 || data.visibility().isPresent() || data.entryType().isPresent();
+    }
+
+    private void ensureHasSpace(long joinedCount) {
+        if (!hasSpaceFor(joinedCount)) {
+            throw new ConflictException("The event is full");
+        }
+    }
+
+    private void ensureOnlyDescriptionChanges(EventUpdateData data) {
+        if (hasChangesOtherThanDescription(data)) {
+            throw new IllegalEventStateException("Only the description can be changed for cancelled events");
+        }
     }
 
     private List<String> validateDraftUpdateRestrictions(EventUpdateData data, Instant now) {

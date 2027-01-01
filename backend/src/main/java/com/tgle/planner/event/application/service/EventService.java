@@ -73,7 +73,7 @@ public class EventService {
 
     @Transactional
     public EventResult restoreEvent(Long publicId, Long userId) {
-        Event event = findModifiableEvent(publicId, userId);
+        Event event = findLockedModifiableEvent(publicId, userId);
         Event restoredEvent = eventManagementService.restoreEvent(event);
         return mapper.toResult(restoredEvent);
     }

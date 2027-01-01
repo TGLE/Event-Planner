@@ -42,4 +42,8 @@ public interface InvitationJpaRepository extends JpaRepository<InvitationEntity,
             @Param("declinedStatus") InvitationStatus declinedStatus,
             @Param("now") Instant now
     );
+
+    @Modifying(clearAutomatically = true, flushAutomatically = true)
+    @Query("DELETE FROM InvitationEntity i WHERE i.event.id = :eventId")
+    void deleteByEventId(@Param("eventId") Long eventId);
 }

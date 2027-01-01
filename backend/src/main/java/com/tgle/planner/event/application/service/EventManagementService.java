@@ -2,10 +2,9 @@ package com.tgle.planner.event.application.service;
 
 import com.tgle.planner.core.errorhandling.exception.ImageProcessingException;
 import com.tgle.planner.core.properties.CheckInProperties;
-import com.tgle.planner.event.application.event.EventCancelledEvent;
-import com.tgle.planner.event.application.event.EventDeletedEvent;
-import com.tgle.planner.event.application.event.EventRestoredEvent;
-import com.tgle.planner.event.application.event.EventUpdatedEvent;
+import com.tgle.planner.event.application.event.*;
+import com.tgle.planner.event.application.port.EventDataPurger;
+import com.tgle.planner.event.application.port.PaidTicketChecker;
 import com.tgle.planner.event.application.port.ParticipantCounter;
 import com.tgle.planner.event.application.port.TicketTypeChecker;
 import com.tgle.planner.event.domain.EventValidator;
@@ -29,6 +28,7 @@ import org.springframework.web.multipart.MultipartFile;
 import java.io.IOException;
 import java.io.InputStream;
 import java.time.Instant;
+import java.util.List;
 import java.util.Set;
 
 @Service
@@ -43,6 +43,9 @@ public class EventManagementService {
     private final ImageValidator imageValidator;
     private final EventRepository eventRepository;
     private final ApplicationEventPublisher eventPublisher;
+
+    private final PaidTicketChecker paidTicketChecker;
+    private final List<EventDataPurger> dataPurgers;
 
     @Transactional
     public Event createEvent(EventCreateData data, Long organizerId, Instant now) {
@@ -121,6 +124,26 @@ public class EventManagementService {
     @Transactional(readOnly = true)
     public Resource getEventImage(Event event) {
         return imageService.loadImage(event.getImagePath());
+    }
+
+    @Transactional
+    public boolean purgeEvent(Event event, Instant cutoff) {
+        if (!event.isPurgeable(cutoff)) {
+            return false;
+        }
+        if (paidTicketChecker.existsPaidForEvent(event.getId())) {
+            return false;
+        }
+        for (EventDataPurger purger : dataPurgers) {
+            purger.purgeByEventId(event.getId());
+        }
+        eventRepository.delete(event);
+
+        String imagePath = event.getImagePath();
+        if (imagePath != null) {
+            eventPublisher.publishEvent(new EventPurgedEvent(imagePath));
+        }
+        return true;
     }
 
     private void validatePublishedEventCapacity(Event event, EventUpdateData data) {

@@ -43,4 +43,8 @@ public interface BookmarkJpaRepository extends JpaRepository<BookmarkEntity, Lon
             @Param("eventId") Long eventId,
             @Param("userId") Long userId
     );
+
+    @Modifying(flushAutomatically = true, clearAutomatically = true)
+    @Query("DELETE FROM BookmarkEntity b WHERE b.event.id = :eventId")
+    void deleteByEventId(@Param("eventId") Long eventId);
 }

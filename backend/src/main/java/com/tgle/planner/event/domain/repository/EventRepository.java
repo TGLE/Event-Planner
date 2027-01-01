@@ -18,10 +18,12 @@ public interface EventRepository {
     Optional<Event> findById(Long id);
     Optional<Event> findByPublicId(Long publicId);
     Optional<Event> findLockedByPublicId(Long publicId);
+    List<Long> findPurgeCandidatePublicIds(Instant cutoff, int limit);
     Page<EventSummary> findOrganizerEvents(Long organizerId, EventSearchCriteria criteria, Pageable pageable);
     Page<PublicEventSummary> findPublicEvents(PublicEventSearchCriteria criteria, Pageable pageable);
     Page<PublicEventSummary> findPublicEvents(Long organizerId, PublicEventSearchCriteria criteria, Pageable pageable);
     int finishExpiredEvents(EventStatus finishedStatus, EventStatus publishedStatus, EventState state, Instant now);
+    void delete(Event event);
     Event save(Event event);
     List<Event> saveAll(List<Event> events);
 }

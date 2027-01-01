@@ -1,4 +1,4 @@
-package com.tgle.planner.image.factory;
+package com.tgle.planner.event.integrationtest.image;
 
 import javax.imageio.ImageIO;
 import java.awt.image.BufferedImage;

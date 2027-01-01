@@ -1,6 +1,6 @@
 package com.tgle.planner.token;
 
-import com.tgle.planner.BaseIntegrationTest;
+import com.tgle.planner.BaseSchedulerIntegrationTest;
 import com.tgle.planner.token.domain.TokenStatus;
 import com.tgle.planner.token.domain.TokenType;
 import com.tgle.planner.token.factory.TokenTestFactory;
@@ -9,7 +9,6 @@ import com.tgle.planner.token.infrastructure.persistence.TokenEntity;
 import com.tgle.planner.token.infrastructure.persistence.TokenJpaRepository;
 import com.tgle.planner.user.factory.UserTestFactory;
 import com.tgle.planner.user.infrastructure.persistence.entity.UserEntity;
-import com.tgle.planner.user.infrastructure.persistence.repository.UserJpaRepository;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 
@@ -17,16 +16,13 @@ import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-public class TokenCleanupSchedulerTest extends BaseIntegrationTest {
+public class TokenCleanupSchedulerTest extends BaseSchedulerIntegrationTest {
 
     @Autowired
     private TokenCleanupScheduler tokenCleanupScheduler;
 
     @Autowired
     private TokenJpaRepository tokenJpaRepository;
-
-    @Autowired
-    private UserJpaRepository userJpaRepository;
 
     @Test
     void shouldSucceedDeletingExpiredTokensRegardlessOfStatus() {

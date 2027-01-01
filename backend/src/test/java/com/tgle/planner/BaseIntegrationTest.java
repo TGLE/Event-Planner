@@ -1,11 +1,8 @@
 package com.tgle.planner;
 
 import com.tgle.planner.clock.TestClock;
-import com.tgle.planner.config.DatabaseCleanerConfig;
-import com.tgle.planner.config.TestcontainersConfig;
-import com.tgle.planner.config.TimeTestConfig;
+import com.tgle.planner.config.*;
 import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.io.TempDir;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.boot.resttestclient.autoconfigure.AutoConfigureRestTestClient;
@@ -13,10 +10,9 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.scheduling.concurrent.ThreadPoolTaskExecutor;
 import org.springframework.test.context.ActiveProfiles;
-import org.springframework.test.context.DynamicPropertyRegistry;
-import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.test.web.servlet.client.RestTestClient;
 
+import java.io.IOException;
 import java.nio.file.Path;
 import java.time.Duration;
 import java.util.concurrent.ThreadPoolExecutor;
@@ -27,7 +23,7 @@ import static org.awaitility.Awaitility.await;
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 @AutoConfigureRestTestClient
 @ActiveProfiles("test")
-@Import({DatabaseCleanerConfig.class, TestcontainersConfig.class, TimeTestConfig.class})
+@Import({DatabaseCleanerConfig.class, StorageTestConfig.class, TestcontainersConfig.class, TimeTestConfig.class})
 public abstract class BaseIntegrationTest {
 
     @Autowired
@@ -43,18 +39,18 @@ public abstract class BaseIntegrationTest {
     @Qualifier("asyncExecutor")
     private ThreadPoolTaskExecutor asyncExecutor;
 
-    @TempDir
-    protected static Path tempDir;
+    @Autowired
+    private TestStorageDirectory testStorageDirectory;
 
-    @DynamicPropertySource
-    static void registerProperties(DynamicPropertyRegistry registry) {
-        registry.add("application.backend.storage.base-directory", tempDir::toString);
+    protected Path tempDir() {
+        return testStorageDirectory.path();
     }
 
     @BeforeEach
-    void resetTestState() {
+    void resetTestState() throws IOException {
         testClock.reset();
         databaseCleaner.clean();
+        testStorageDirectory.cleanContents();
     }
 
     public void awaitAsyncIdle() {

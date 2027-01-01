@@ -9,7 +9,6 @@ import com.tgle.planner.event.infrastructure.persistence.entity.EventEntity;
 import com.tgle.planner.event.presentation.dto.response.PublicEventSummaryResponse;
 import com.tgle.planner.helpers.ErrorTestAssertions;
 import com.tgle.planner.user.factory.UserTestFactory;
-import com.tgle.planner.user.infrastructure.persistence.entity.UserEntity;
 import com.tgle.planner.util.JsonPage;
 import org.assertj.core.groups.Tuple;
 import org.junit.jupiter.api.BeforeEach;

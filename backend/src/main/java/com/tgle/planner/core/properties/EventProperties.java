@@ -11,6 +11,12 @@ public record EventProperties(
         Duration finishInterval,
 
         @DefaultValue("30s")
-        Duration finishInitialDelay
+        Duration finishInitialDelay,
+
+        @DefaultValue("30d")
+        Duration deleteRetention,
+
+        @DefaultValue("0 0 4 * * *")
+        String purgeCron
 ) {
 }

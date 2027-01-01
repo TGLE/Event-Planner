@@ -1,4 +1,4 @@
-package com.tgle.planner.invitation.infrastructure.persistence;
+package com.tgle.planner.invitation.infrastructure;
 
 import com.tgle.planner.invitation.application.service.InvitationService;
 import lombok.RequiredArgsConstructor;

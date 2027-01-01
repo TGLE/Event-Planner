@@ -1,37 +1,18 @@
 package com.tgle.planner.event.baseintegration;
 
 import com.tgle.planner.event.infrastructure.persistence.entity.EventEntity;
+import com.tgle.planner.event.integrationtest.image.ImageTestFactory;
 import com.tgle.planner.image.application.ImageStorage;
-import com.tgle.planner.image.factory.ImageTestFactory;
-import org.junit.jupiter.api.AfterEach;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.test.annotation.DirtiesContext;
 
 import java.io.ByteArrayInputStream;
-import java.io.IOException;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.util.Comparator;
-import java.util.stream.Stream;
 
-@DirtiesContext(classMode = DirtiesContext.ClassMode.BEFORE_CLASS)
 public abstract class BaseEventImageControllerTest extends BaseEventControllerTest {
 
     protected final byte[] image = ImageTestFactory.createDefaultJpeg();
 
     @Autowired
     protected ImageStorage imageStorage;
-
-    @AfterEach
-    void cleanStorage() throws IOException {
-        try (Stream<Path> files = Files.walk(tempDir)) {
-            for (Path file: files.sorted(Comparator.reverseOrder()).toList()) {
-                if (!file.equals(tempDir)) {
-                    Files.delete(file);
-                }
-            }
-        }
-    }
 
     protected EventEntity saveEventWithImage(EventEntity.EventEntityBuilder eventBuilder) {
         return saveEventWithImage(eventBuilder, 1L);

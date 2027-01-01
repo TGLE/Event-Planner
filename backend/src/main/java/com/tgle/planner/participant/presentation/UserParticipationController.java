@@ -1,7 +1,6 @@
 package com.tgle.planner.participant.presentation;
 
 import com.tgle.planner.participant.application.ParticipationSummaryWithBookmark;
-import com.tgle.planner.participant.application.projections.ParticipationSummary;
 import com.tgle.planner.participant.application.service.ParticipantService;
 import com.tgle.planner.participant.domain.criteria.ParticipationSearchCriteria;
 import com.tgle.planner.participant.presentation.dto.request.ParticipationSearchRequest;

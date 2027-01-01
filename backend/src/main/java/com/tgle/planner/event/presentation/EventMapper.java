@@ -7,7 +7,6 @@ import com.tgle.planner.event.application.dto.command.EventCreateCommand;
 import com.tgle.planner.event.application.dto.command.EventImageUploadCommand;
 import com.tgle.planner.event.application.dto.command.EventUpdateCommand;
 import com.tgle.planner.event.application.dto.result.EventResult;
-import com.tgle.planner.event.application.projections.EventSummary;
 import com.tgle.planner.event.domain.criteria.EventSearchCriteria;
 import com.tgle.planner.event.domain.criteria.PublicEventSearchCriteria;
 import com.tgle.planner.event.domain.data.EventCreateData;

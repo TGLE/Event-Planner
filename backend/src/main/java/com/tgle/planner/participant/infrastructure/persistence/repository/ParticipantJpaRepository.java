@@ -5,10 +5,7 @@ import com.tgle.planner.participant.infrastructure.persistence.entity.Participan
 import com.tgle.planner.participant.infrastructure.persistence.projections.ParticipantSummaryView;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
-import org.springframework.data.jpa.repository.EntityGraph;
-import org.springframework.data.jpa.repository.JpaRepository;
-import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
-import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.jpa.repository.*;
 import org.springframework.data.repository.query.Param;
 
 import java.util.Collection;
@@ -52,6 +49,10 @@ public interface ParticipantJpaRepository extends JpaRepository<ParticipantEntit
             @Param("eventId") Long eventId,
             @Param("status") ParticipantStatus status
     );
+
+    @Modifying(clearAutomatically = true, flushAutomatically = true)
+    @Query("DELETE FROM ParticipantEntity p WHERE p.event.id = :eventId")
+    void deleteByEventId(@Param("eventId") Long eventId);
 
     long countByEventIdAndStatus(Long eventId, ParticipantStatus status);
     boolean existsByEventIdAndUserIdAndStatus(Long eventId, Long userId, ParticipantStatus status);

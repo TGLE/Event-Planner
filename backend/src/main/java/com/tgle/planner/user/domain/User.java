@@ -43,9 +43,9 @@ public class User {
         this.email = Objects.requireNonNull(email, "Email must not be null");
         this.password = Objects.requireNonNull(password, "Password must not be null");
 
-        Set<Role> assignedRoles = new HashSet<>(roles == null ? Set.of() : roles);
-        if (!assignedRoles.contains(Role.USER)) {
-            assignedRoles.add(Role.USER);
+        Set<Role> assignedRoles = EnumSet.of(Role.USER);
+        if (roles != null) {
+            assignedRoles.addAll(roles);
         }
         this.roles = Set.copyOf(assignedRoles);
 

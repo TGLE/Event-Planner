@@ -4,6 +4,7 @@ import com.tgle.planner.ticket.domain.enums.TicketStatus;
 import com.tgle.planner.ticket.infrastructure.persistence.entity.TicketEntity;
 import com.tgle.planner.ticket.infrastructure.persistence.projections.TicketSoldCountView;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
@@ -11,8 +12,9 @@ import java.util.List;
 import java.util.Optional;
 
 public interface TicketJpaRepository extends JpaRepository<TicketEntity, Long> {
-    long countByTicketTypeId(Long ticketTypeId);
-    long countByTicketTypeIdAndStatus(Long ticketTypeId, TicketStatus status);
+    Optional<TicketEntity> findByEventIdAndUserIdAndStatus(Long eventId, Long userId, TicketStatus status);
+    Optional<TicketEntity> findByEventIdAndUserId(Long eventId, Long userId);
+    Optional<TicketEntity> findByEventIdAndCheckInToken(Long eventId, String checkInToken);
 
     @Query("""
         SELECT t.ticketType.id, COUNT(t)
@@ -25,9 +27,11 @@ public interface TicketJpaRepository extends JpaRepository<TicketEntity, Long> {
             @Param("status") TicketStatus status
     );
 
-    Optional<TicketEntity> findByEventIdAndUserIdAndStatus(Long eventId, Long userId, TicketStatus status);
+    long countByTicketTypeId(Long ticketTypeId);
+    long countByTicketTypeIdAndStatus(Long ticketTypeId, TicketStatus status);
+    boolean existsByEventIdAndPaymentReferenceIsNotNull(Long eventId);
 
-    Optional<TicketEntity> findByEventIdAndUserId(Long eventId, Long userId);
-
-    Optional<TicketEntity> findByEventIdAndCheckInToken(Long eventId, String checkInToken);
+    @Modifying(clearAutomatically = true, flushAutomatically = true)
+    @Query("DELETE FROM TicketEntity t WHERE t.event.id = :eventId")
+    void deleteByEventId(@Param("eventId") Long eventId);
 }

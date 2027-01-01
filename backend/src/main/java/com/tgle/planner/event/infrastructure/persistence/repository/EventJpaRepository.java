@@ -4,10 +4,12 @@ import com.tgle.planner.event.domain.enums.EventState;
 import com.tgle.planner.event.domain.enums.EventStatus;
 import com.tgle.planner.event.infrastructure.persistence.entity.EventEntity;
 import jakarta.persistence.LockModeType;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.*;
 import org.springframework.data.repository.query.Param;
 
 import java.time.Instant;
+import java.util.List;
 import java.util.Optional;
 
 public interface EventJpaRepository extends JpaRepository<EventEntity, Long>, JpaSpecificationExecutor<EventEntity> {
@@ -15,6 +17,17 @@ public interface EventJpaRepository extends JpaRepository<EventEntity, Long>, Jp
 
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     Optional<EventEntity> findLockedByPublicId(Long publicId);
+
+    @Query("""
+            SELECT e.publicId FROM EventEntity e
+            WHERE e.state = :deletedState AND e.dates.deletedAt <= :cutoff
+            ORDER BY e.dates.deletedAt ASC
+            """)
+    List<Long> findPurgeCandidatePublicIds(
+            @Param("deletedState") EventState deletedState,
+            @Param("cutoff") Instant cutoff,
+            Pageable pageable
+    );
 
     @Modifying(clearAutomatically = true, flushAutomatically = true)
     @Query("""

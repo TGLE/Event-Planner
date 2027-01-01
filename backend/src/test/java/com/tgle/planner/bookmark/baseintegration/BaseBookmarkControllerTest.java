@@ -1,12 +1,10 @@
 package com.tgle.planner.bookmark.baseintegration;
 
 import com.tgle.planner.bookmark.infrastructure.persistence.entity.BookmarkEntity;
-import com.tgle.planner.bookmark.infrastructure.persistence.repository.BookmarkJpaRepository;
 import com.tgle.planner.event.baseintegration.BaseEventControllerTest;
 import com.tgle.planner.user.factory.UserTestFactory;
 import com.tgle.planner.user.infrastructure.persistence.entity.UserEntity;
 import org.junit.jupiter.api.BeforeEach;
-import org.springframework.beans.factory.annotation.Autowired;
 
 import static org.assertj.core.api.Assertions.assertThat;
 

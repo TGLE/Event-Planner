@@ -1,7 +1,6 @@
 package com.tgle.planner.bookmark.infrastructure.persistence.specifications;
 
 import com.tgle.planner.bookmark.infrastructure.persistence.entity.BookmarkEntity;
-import com.tgle.planner.event.domain.criteria.EventSortOption;
 import com.tgle.planner.event.domain.criteria.PublicEventSearchCriteria;
 import com.tgle.planner.event.domain.enums.EventStatus;
 import com.tgle.planner.event.domain.enums.EventVisibility;

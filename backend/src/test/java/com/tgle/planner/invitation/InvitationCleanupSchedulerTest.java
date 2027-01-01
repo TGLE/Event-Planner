@@ -1,16 +1,13 @@
 package com.tgle.planner.invitation;
 
-import com.tgle.planner.BaseIntegrationTest;
+import com.tgle.planner.BaseSchedulerIntegrationTest;
 import com.tgle.planner.event.factory.EventTestFactory;
 import com.tgle.planner.event.infrastructure.persistence.entity.EventEntity;
-import com.tgle.planner.event.infrastructure.persistence.repository.EventJpaRepository;
 import com.tgle.planner.invitation.factory.InvitationTestFactory;
-import com.tgle.planner.invitation.infrastructure.persistence.InvitationCleanupScheduler;
+import com.tgle.planner.invitation.infrastructure.InvitationCleanupScheduler;
 import com.tgle.planner.invitation.infrastructure.persistence.entity.InvitationEntity;
-import com.tgle.planner.invitation.infrastructure.persistence.repository.InvitationJpaRepository;
 import com.tgle.planner.user.factory.UserTestFactory;
 import com.tgle.planner.user.infrastructure.persistence.entity.UserEntity;
-import com.tgle.planner.user.infrastructure.persistence.repository.UserJpaRepository;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 
@@ -20,19 +17,10 @@ import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-public class InvitationCleanupSchedulerTest extends BaseIntegrationTest {
+public class InvitationCleanupSchedulerTest extends BaseSchedulerIntegrationTest {
 
     @Autowired
     private InvitationCleanupScheduler invitationCleanupScheduler;
-
-    @Autowired
-    private InvitationJpaRepository invitationJpaRepository;
-
-    @Autowired
-    private EventJpaRepository eventJpaRepository;
-
-    @Autowired
-    private UserJpaRepository userJpaRepository;
 
     @Test
     void shouldSucceedDeletingOnlyOldExpiredAndDeclinedInvitations() {

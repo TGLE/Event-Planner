@@ -8,7 +8,6 @@ import java.util.Map;
 import java.util.Optional;
 
 public interface TicketRepository {
-
     long countByTicketTypeId(Long ticketTypeId);
     long countByTicketTypeIdAndStatus(Long ticketTypeId, TicketStatus status);
     Optional<Ticket> findByEventIdAndUserIdAndStatus(Long eventId, Long userId, TicketStatus status);

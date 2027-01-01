@@ -1,13 +1,11 @@
 package com.tgle.planner.notification;
 
-import com.tgle.planner.BaseIntegrationTest;
+import com.tgle.planner.BaseSchedulerIntegrationTest;
 import com.tgle.planner.notification.factory.NotificationTestFactory;
 import com.tgle.planner.notification.infrastructure.NotificationCleanupScheduler;
 import com.tgle.planner.notification.infrastructure.persistence.model.NotificationEntity;
-import com.tgle.planner.notification.infrastructure.persistence.repository.NotificationJpaRepository;
 import com.tgle.planner.user.factory.UserTestFactory;
 import com.tgle.planner.user.infrastructure.persistence.entity.UserEntity;
-import com.tgle.planner.user.infrastructure.persistence.repository.UserJpaRepository;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 
@@ -16,16 +14,10 @@ import java.time.Instant;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-public class NotificationCleanupSchedulerTest extends BaseIntegrationTest {
+public class NotificationCleanupSchedulerTest extends BaseSchedulerIntegrationTest {
 
     @Autowired
     private NotificationCleanupScheduler notificationCleanupScheduler;
-
-    @Autowired
-    private NotificationJpaRepository notificationJpaRepository;
-
-    @Autowired
-    private UserJpaRepository userJpaRepository;
 
     @Test
     void shouldSucceedDeletingOnlyOldReadAndUndreadNotifications() {

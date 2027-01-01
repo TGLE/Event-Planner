@@ -1,4 +1,4 @@
-package com.tgle.planner.bookmark.infrastructure;
+package com.tgle.planner.bookmark.infrastructure.adapter;
 
 import com.tgle.planner.bookmark.application.port.EventLookup;
 import com.tgle.planner.event.application.service.EventLookupService;
